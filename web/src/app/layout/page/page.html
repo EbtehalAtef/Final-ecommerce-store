@@ -1,0 +1,8 @@
+<div class="container">
+  @if(notFound){
+  <h2>Page not found</h2>
+  } @else if(myPage){
+  <h1>{{myPage.title}}</h1>
+  <p style="white-space: pre-line">{{myPage.content}}</p>
+  }
+</div>

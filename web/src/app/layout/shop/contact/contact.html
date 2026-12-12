@@ -1,0 +1,61 @@
+<div class="container" style="max-width: 520px">
+  <div class="page-head"><h1>Contact us</h1></div>
+  @if(store.contactEmail || store.contactPhone || store.contactAddress){
+  <div class="panel">
+    @if(store.contactEmail){
+    <p class="mb-1">
+      Email:
+      <a [href]="'mailto:' + store.contactEmail">{{store.contactEmail}}</a>
+    </p>
+    } @if(store.contactPhone){
+    <p class="mb-1">
+      Phone: <a [href]="'tel:' + store.contactPhone">{{store.contactPhone}}</a>
+    </p>
+    } @if(store.contactAddress){
+    <p class="mb-0">Address: {{store.contactAddress}}</p>
+    }
+  </div>
+  } @if(!auth.isLoggedIn){
+  <p>Please <a routerLink="/login">login</a> to send a message.</p>
+  } @else if(auth.isAdmin){
+  <div class="alert alert-info">
+    Sending a message from this form is for customers only. You are logged in as
+    an admin: the customer messages are in the admin panel under Messages.
+  </div>
+  <p><a routerLink="/admin/messages">Open the messages</a></p>
+  } @else{ @if(message){
+  <div class="alert alert-success">{{message}}</div>
+  } @if(error){
+  <div class="alert alert-danger" role="alert">{{error}}</div>
+  }
+  <form [formGroup]="contactForm" (ngSubmit)="send()">
+    <select
+      class="form-select mb-2"
+      formControlName="orderId"
+      aria-label="The order this message is about (optional)"
+    >
+      <option value="">Not about an order</option>
+      @for(o of ordersList; track o._id){
+      <option [value]="o._id">
+        Order {{o._id.slice(-6)}} - {{o.status}} - {{o.total}} EGP
+      </option>
+      }
+    </select>
+    <textarea
+      maxlength="2000"
+      class="form-control mb-2"
+      rows="5"
+      formControlName="message"
+      placeholder="Your message"
+      aria-label="Your message"
+    ></textarea>
+    @if(contactForm.controls.message.touched &&
+    contactForm.controls.message.invalid){
+    <p class="text-danger small">Write your message first.</p>
+    }
+    <button class="btn btn-primary" type="submit" [disabled]="sending">
+      {{sending ? 'Sending...' : 'Send'}}
+    </button>
+  </form>
+  }
+</div>

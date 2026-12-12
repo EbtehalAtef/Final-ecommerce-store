@@ -1,0 +1,21 @@
+<app-confirm-delete
+  title="Delete home section"
+  listPath="/admin/home-sections"
+  entityLabel="section"
+  loadUrl="/home/sections"
+  removeUrl="/home/sections/"
+  invalidMessage="Invalid section ID."
+  notFoundMessage="Could not load this section. It may no longer exist. Return to the list and try again."
+>
+  <ng-template #details let-r>
+    <div><strong>{{r.title}}</strong></div>
+    <div class="small text-muted">Slug: {{r.slug}}</div>
+    <div class="small text-muted">
+      Order on the home page: {{r.sortOrder ?? 0}} | Visible: {{r.isVisible}}
+    </div>
+    <div class="small text-muted">
+      Products in the section: {{r.products.length}} (the products themselves
+      are not deleted)
+    </div>
+  </ng-template>
+</app-confirm-delete>

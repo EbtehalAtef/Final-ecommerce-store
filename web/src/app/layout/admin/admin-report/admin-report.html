@@ -1,0 +1,122 @@
+<h3>Sales report</h3>
+<form [formGroup]="reportForm" (ngSubmit)="load()" class="row g-2 mb-3">
+  <div class="col-md-3">
+    <input
+      class="form-control"
+      type="date"
+      formControlName="from"
+      aria-label="From date"
+      (input)="clearProblems()"
+    />
+    @if(fromProblem){
+    <p class="text-danger small mb-0">{{fromProblem}}</p>
+    }
+  </div>
+  <div class="col-md-3">
+    <input
+      class="form-control"
+      type="date"
+      formControlName="to"
+      aria-label="To date"
+      (input)="clearProblems()"
+    />
+    @if(toProblem){
+    <p class="text-danger small mb-0">{{toProblem}}</p>
+    }
+  </div>
+  <div class="col-md-2">
+    <button class="btn btn-primary" type="submit" [disabled]="loading">
+      {{loading ? 'Loading...' : 'Show'}}
+    </button>
+  </div>
+</form>
+<p class="text-muted">
+  Every order counts on the day it was delivered, whatever its status today, so
+  a returned order keeps its sale and its return is subtracted in the same
+  period. Discounts and bundle savings are taken off the gross sales, and
+  returns come from the return record of those orders. The period uses Cairo
+  days (Africa/Cairo), both dates included. Prices and unit costs are the ones
+  saved on the order at the time of sale.
+</p>
+@if(error){
+<div class="alert alert-danger" role="alert">{{error}}</div>
+} @if(report){
+<p>
+  Orders: <strong>{{report.ordersCount}}</strong> | Items sold:
+  <strong>{{report.itemsSold}}</strong>
+</p>
+@if(report.money){
+<div class="border rounded p-2 mb-2">
+  <div>
+    Gross sales (before discounts):
+    <strong>{{report.money.grossSales}} EGP</strong>
+  </div>
+  <div>
+    Discounts and bundle savings:
+    <strong>-{{report.money.discounts}} EGP</strong>
+  </div>
+  <div>
+    Returns: <strong>-{{report.money.returns}} EGP</strong>
+    <span class="text-muted">({{report.money.returnsCount}} return(s))</span>
+  </div>
+  <div>Net sales: <strong>{{report.money.netSales}} EGP</strong></div>
+  <div>
+    Cost of the sold pieces: <strong>{{report.money.costTotal}} EGP</strong>
+  </div>
+  <div>
+    Margin: <strong>{{report.money.margin}} EGP</strong>
+    <span class="text-muted"
+      >({{report.money.marginPercent}}% of net sales)</span
+    >
+  </div>
+  <div class="text-muted small">{{report.money.note}}</div>
+</div>
+} @if(report.products?.length){
+<h5 class="mt-3">
+  Top selling products <small class="text-muted">(by revenue)</small>
+</h5>
+@for(p of report.products.slice(0,5); track p.productId){
+<div class="border rounded p-2 mb-2">
+  <strong>{{p.name}}</strong>
+  <div>Sold: {{p.quantity}} | Revenue: {{p.total}} EGP</div>
+</div>
+} } @if(report.cancellation){
+<h5 class="mt-3">Cancellation rate</h5>
+<div class="border rounded p-2 mb-2">
+  <div>
+    Orders created in this period: {{report.cancellation.ordersCreated}}
+  </div>
+  <div>
+    Cancelled by customer: {{report.cancellation.cancelledByUser}} | Cancelled
+    by admin: {{report.cancellation.cancelledByAdmin}} | Rejected:
+    {{report.cancellation.rejected}}
+  </div>
+  <div>
+    Cancellation rate:
+    <strong>{{report.cancellation.cancellationRate}}%</strong>
+    <span class="text-muted"
+      >(rejected orders are not counted as cancelled)</span
+    >
+  </div>
+</div>
+} @if(report.topUsers?.length){
+<h5 class="mt-3">Top customers</h5>
+@for(u of report.topUsers; track u.email){
+<div class="border rounded p-2 mb-2">
+  <strong>{{u.name}}</strong> ({{u.email}})
+  <div>
+    Spent: {{u.totalSpent}} EGP | Orders: {{u.totalPurchases}} | Items:
+    {{u.totalQuantity}}
+  </div>
+</div>
+} } @if(report.monthlySales?.length){
+<h5 class="mt-3">Sales by month</h5>
+@for(m of report.monthlySales; track m.year + '-' + m.month){
+<div class="border rounded p-2 mb-2">
+  <strong>{{m.year}}-{{m.month}}</strong>
+  <div>
+    Revenue: {{m.totalRevenue}} EGP | Orders: {{m.totalPurchases}} | Items:
+    {{m.totalQuantity}}
+  </div>
+</div>
+} } }

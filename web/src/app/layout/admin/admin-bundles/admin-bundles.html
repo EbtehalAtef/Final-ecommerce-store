@@ -1,0 +1,154 @@
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h3 class="mb-0">Bundles</h3>
+</div>
+@if(message){
+<div class="alert alert-danger" role="alert">{{message}}</div>
+} @if(saved){
+<div class="alert alert-success" role="status">{{saved}}</div>
+}
+
+<div class="panel mb-3">
+  <h4 class="h6">Put a bundle together</h4>
+  <div class="row g-2 align-items-end mb-2">
+    <div class="col-sm-5">
+      <label class="form-label" for="bundle-name">Name</label>
+      <input
+        id="bundle-name"
+        class="form-control"
+        [(ngModel)]="name"
+        placeholder="Weekend set"
+      />
+    </div>
+    <div class="col-sm-3">
+      <label class="form-label" for="bundle-price"
+        >Price for the whole set (optional)</label
+      >
+      <input
+        id="bundle-price"
+        class="form-control"
+        type="number"
+        min="0"
+        [(ngModel)]="price"
+        placeholder="leave it empty to add the pieces up"
+      />
+    </div>
+    <div class="col-sm-4">
+      <span class="text-muted small">Pieces add up to {{chosenSum}} EGP</span>
+    </div>
+  </div>
+  <div class="row g-2 align-items-end mb-2">
+    <div class="col-sm-6">
+      <label class="form-label" for="bundle-product-search"
+        >Find a product</label
+      >
+      <input
+        id="bundle-product-search"
+        class="form-control"
+        [(ngModel)]="productSearch"
+        placeholder="Type a name and press Enter"
+      />
+    </div>
+    <div class="col-sm-2">
+      <button
+        class="btn btn-outline-primary w-100"
+        type="button"
+        (click)="searchProducts()"
+      >
+        Search
+      </button>
+    </div>
+  </div>
+  @if(searchMessage){
+  <div class="alert alert-warning" role="status">
+    {{searchMessage}}
+    <button
+      class="btn btn-sm btn-link"
+      type="button"
+      (click)="searchProducts()"
+    >
+      Try again
+    </button>
+  </div>
+  }
+  <p class="text-muted small">
+    The list starts with the first hundred products; search to reach any of
+    them.
+  </p>
+  @for(piece of chosen; track $index){
+  <div class="row g-2 align-items-end mb-2">
+    <div class="col-sm-6">
+      <label class="form-label" [attr.for]="'piece-' + $index">Product</label>
+      <select
+        class="form-select"
+        [id]="'piece-' + $index"
+        [(ngModel)]="piece.product"
+      >
+        <option value="">choose a product</option>
+        @for(p of products; track p._id){
+        <option [value]="p._id">{{p.name}} - {{p.price}} EGP</option>
+        }
+      </select>
+    </div>
+    <div class="col-sm-2">
+      <label class="form-label" [attr.for]="'qty-' + $index">Quantity</label>
+      <input
+        class="form-control"
+        [id]="'qty-' + $index"
+        type="number"
+        min="1"
+        [(ngModel)]="piece.quantity"
+      />
+    </div>
+    <div class="col-sm-2">
+      <button
+        class="btn btn-outline-danger w-100"
+        type="button"
+        (click)="removePiece($index)"
+      >
+        Remove
+      </button>
+    </div>
+  </div>
+  }
+  <button
+    class="btn btn-outline-primary me-2"
+    type="button"
+    (click)="addPiece()"
+  >
+    Add another piece
+  </button>
+  <button
+    class="btn btn-primary"
+    type="button"
+    [disabled]="!name.trim() || creating"
+    (click)="save()"
+  >
+    {{creating ? 'Saving...' : 'Save bundle'}}
+  </button>
+</div>
+
+@if(bundles.length == 0 && !message){
+<div class="alert alert-info">No bundles yet.</div>
+} @for(b of bundles; track b._id){
+<div class="border rounded p-2 mb-2">
+  <div class="d-flex align-items-center justify-content-between">
+    <strong>{{b.name}}</strong>
+    <span>
+      @if(b.saving > 0){
+      <span class="badge bg-success me-2">saves {{b.saving}} EGP</span> }
+      @if(!b.inStock){
+      <span class="badge bg-warning text-dark me-2"
+        >a piece is out of stock</span
+      >
+      }
+      <button class="btn btn-sm btn-danger" type="button" (click)="remove(b)">
+        Delete
+      </button>
+    </span>
+  </div>
+  <div class="small text-muted">
+    {{b.price}} EGP for the set (pieces {{b.piecesSum}} EGP): @for(p of
+    b.pieces; track p.product){ {{p.quantity}} x {{p.name}} }
+  </div>
+</div>
+}

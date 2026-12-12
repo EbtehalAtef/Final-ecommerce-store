@@ -1,0 +1,45 @@
+<div class="container">
+  <footer class="site-footer">
+    <div class="footer-cols">
+      <div>
+        <h6>{{store().storeName || 'Store'}}</h6>
+        @if(store().contactAddress){
+        <p class="small text-muted mb-1">{{store().contactAddress}}</p>
+        } @if(store().contactEmail){
+        <p class="small mb-1">
+          <a [href]="'mailto:' + store().contactEmail"
+            >{{store().contactEmail}}</a
+          >
+        </p>
+        } @if(store().contactPhone){
+        <p class="small mb-0">
+          <a [href]="'tel:' + store().contactPhone">{{store().contactPhone}}</a>
+        </p>
+        }
+      </div>
+      <div>
+        <h6>Help</h6>
+        <p class="mb-1"><a routerLink="/faq">Questions and answers</a></p>
+        <p class="mb-1"><a routerLink="/contact">Contact us</a></p>
+        <p class="mb-1">
+          <a routerLink="/page/terms">Terms &amp; Conditions</a>
+        </p>
+        <p class="mb-0"><a routerLink="/page/privacy">Privacy Policy</a></p>
+      </div>
+      <div>
+        <h6>Follow</h6>
+        @for(social of socialList(); track social._id){
+        <p class="mb-1">
+          <a [href]="social.url" target="_blank" rel="noopener"
+            >{{social.name}}</a
+          >
+        </p>
+        }
+        <p class="mb-0"><a routerLink="/page/copyrights">Copyrights</a></p>
+      </div>
+    </div>
+    <div class="footer-bottom d-flex flex-wrap justify-content-between gap-2">
+      <span>{{store().storeName || 'Store'}} - all rights reserved</span>
+    </div>
+  </footer>
+</div>

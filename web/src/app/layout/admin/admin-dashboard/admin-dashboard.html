@@ -1,0 +1,39 @@
+<h3>Dashboard</h3>
+@if(loadError){
+<div class="alert alert-warning" role="alert">
+  {{loadError}}
+  <button class="btn btn-sm btn-link" type="button" (click)="load()">
+    Try again
+  </button>
+</div>
+} @if(data){
+<div class="row">
+  <div class="col-md-4">
+    <div class="border rounded p-3 mb-3">
+      <h5>Orders</h5>
+      <div class="fs-2">{{data.orders.count}}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="border rounded p-3 mb-3">
+      <h5>Reviews waiting</h5>
+      <div class="fs-2">{{data.pendingTestimonials.count}}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="border rounded p-3 mb-3">
+      <h5>New messages</h5>
+      <div class="fs-2">{{data.unseenMessages.count}}</div>
+    </div>
+  </div>
+</div>
+@for(o of data.orders.list; track o._id){
+<div class="border rounded p-3 mb-3">
+  <div>
+    Status: <strong>{{o.status}}</strong> | Products:
+    <strong>{{o.itemsCount}}</strong> | Total: <strong>{{o.total}} EGP</strong>
+  </div>
+  <div class="text-muted">{{o.addressLabel}}: {{o.addressText}}</div>
+  <div class="text-muted">Phone: {{o.phone}}</div>
+</div>
+} }

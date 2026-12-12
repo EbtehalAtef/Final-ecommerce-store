@@ -1,0 +1,121 @@
+<h3>Orders</h3>
+@if(message){
+<div class="alert alert-danger" role="alert">{{message}}</div>
+} @if(loadError){
+<div class="alert alert-danger" role="alert">{{loadError}}</div>
+}
+<div class="row g-2 mb-3 align-items-end">
+  <div class="col-md-3">
+    <label class="form-label small mb-0">Status</label>
+    <select
+      class="form-select"
+      (change)="filter($event)"
+      aria-label="Filter by status"
+    >
+      <option value="">All statuses</option>
+      @for(s of statuses; track s){
+      <option [value]="s" [selected]="s == filterStatus">{{s}}</option>
+      }
+    </select>
+  </div>
+  <div class="col-md-2">
+    <label class="form-label small mb-0">From</label>
+    <input
+      #fromBox
+      type="date"
+      class="form-control"
+      [value]="filterFrom"
+      aria-label="Orders from this date"
+    />
+  </div>
+  <div class="col-md-2">
+    <label class="form-label small mb-0">To</label>
+    <input
+      #toBox
+      type="date"
+      class="form-control"
+      [value]="filterTo"
+      aria-label="Orders up to this date"
+    />
+  </div>
+  <div class="col-md-3">
+    <label class="form-label small mb-0">Customer (name or email)</label>
+    <input
+      #customerBox
+      type="text"
+      class="form-control"
+      [value]="filterCustomer"
+      (keyup.enter)="applyFilters(fromBox.value,toBox.value,customerBox.value)"
+      aria-label="Customer name or email"
+    />
+  </div>
+  <div class="col-md-2 d-flex gap-1">
+    <button
+      type="button"
+      class="btn btn-primary"
+      (click)="applyFilters(fromBox.value,toBox.value,customerBox.value)"
+    >
+      Search
+    </button>
+    <button
+      type="button"
+      class="btn btn-outline-secondary"
+      (click)="clearFilters()"
+      aria-label="Clear the filters"
+    >
+      X
+    </button>
+  </div>
+</div>
+@if(ordersList.length == 0 && !loadError){
+<app-empty-state
+  message="No orders found."
+  hint="Try another status or a wider date range."
+></app-empty-state>
+} @for(o of ordersList; track o._id){
+<div class="border rounded p-3 mb-3">
+  <div><strong>{{o.userName}}</strong> {{o.userEmail}}</div>
+  <div>
+    Total: <strong>{{o.total}} EGP</strong> | {{cairoDate(o.createdAt)}} |
+    Phone: {{o.phoneSnapshot}}@if(o.tax){ | Products {{o.subtotal}} + tax
+    {{o.tax}} ({{o.taxRate}}%)}
+  </div>
+  <ul class="mb-1">
+    @for(i of o.items; track i.productId){
+    <li>{{i.name}} x {{i.quantity}} at {{i.price}} EGP</li>
+    }
+  </ul>
+  <div class="text-muted mb-2">{{o.addressLabel}}: {{o.addressText}}</div>
+  <select
+    class="form-select"
+    style="max-width: 240px"
+    (change)="changeStatus(o,$event)"
+    [attr.aria-label]="'Change the status of the order of ' + o.userName"
+  >
+    <option [value]="o.status" selected>{{o.status}}</option>
+    @for(s of o.allowedNext; track s){
+    <option [value]="s">{{s}}</option>
+    }
+  </select>
+  @if(o.allowedNext.length == 0){
+  <div class="text-muted small mt-1">
+    This status is final. No more changes.
+  </div>
+  }
+  <details class="mt-2">
+    <summary class="small text-muted">Status history</summary>
+    <ul class="small mb-0">
+      @for(h of o.statusHistory; track $index){
+      <li>
+        {{h.from || 'new'}} &rarr; {{h.to}} | {{h.byRole}} | {{cairoDate(h.at)}}
+      </li>
+      }
+    </ul>
+  </details>
+</div>
+}
+<app-pager
+  [page]="page"
+  [pages]="pages"
+  (pageChange)="changePage($event)"
+></app-pager>

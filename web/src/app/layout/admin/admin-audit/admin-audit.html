@@ -1,0 +1,54 @@
+@if(message){
+<div class="alert alert-danger" role="alert">{{message}}</div>
+}
+<h3>Audit log</h3>
+<select
+  class="form-select mb-3"
+  style="max-width: 260px"
+  [disabled]="loading"
+  (change)="setFilter($event)"
+  aria-label="Filter the log by action"
+>
+  <option value="">All actions</option>
+  @for(a of actions; track a){
+  <option [value]="a">{{a}}</option>
+  }
+</select>
+<div class="table-responsive">
+  <table class="table table-sm align-middle">
+    <thead>
+      <tr>
+        <th>When</th>
+        <th>Admin</th>
+        <th>Action</th>
+        <th>What</th>
+        <th>From</th>
+        <th>To</th>
+        <th>Note</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for(r of rows; track r._id){
+      <tr>
+        <td>{{when(r.createdAt)}}</td>
+        <td>{{r.adminName}}</td>
+        <td>{{r.action}}</td>
+        <td>{{r.entity}} {{r.entityName}}</td>
+        <td>{{r.from}}</td>
+        <td>{{r.to}}</td>
+        <td>{{r.note}}</td>
+      </tr>
+      }
+    </tbody>
+  </table>
+</div>
+@if(loading){
+<p class="text-muted">Loading the log...</p>
+} @else if(rows.length == 0){
+<p>No rows.</p>
+}
+<app-pager
+  [page]="page"
+  [pages]="pages"
+  (pageChange)="changePage($event)"
+></app-pager>

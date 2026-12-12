@@ -1,0 +1,71 @@
+export interface IUser {
+  id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  role: string;
+}
+
+export interface IAddress {
+  _id: string;
+  label: string;
+  country: string;
+  governorate: string;
+  area: string;
+  street: string;
+  floor?: string;
+  phone?: string;
+  isDefault: boolean;
+}
+
+export function addressText(a: IAddress): string {
+  let text = [a.street, a.area, a.governorate, a.country]
+    .filter((p) => p)
+    .join(", ");
+  if (a.floor) {
+    text = text + " - Floor " + a.floor;
+  }
+  return text;
+}
+
+export interface IAddressInput {
+  label?: string | null;
+  country?: string | null;
+  governorate?: string | null;
+  area?: string | null;
+  street?: string | null;
+  floor?: string | null;
+  phone?: string | null;
+  isDefault?: boolean;
+}
+
+export interface IOrderLine {
+  productId: string;
+  name: string;
+  quantity: number;
+  price: number;
+  returnable?: number;
+}
+
+export interface IOrderStatusStep {
+  from: string | null;
+  to: string;
+  byRole: string;
+  at: string;
+}
+
+export interface IOrder {
+  _id: string;
+  items: IOrderLine[];
+  addressLabel: string;
+  addressText: string;
+  phoneSnapshot: string;
+  subtotal?: number;
+  taxRate?: number;
+  tax?: number;
+  total: number;
+  status: string;
+  allowedNext?: string[];
+  statusHistory?: IOrderStatusStep[];
+  createdAt: string;
+}

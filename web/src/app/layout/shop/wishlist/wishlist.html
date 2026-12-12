@@ -1,0 +1,52 @@
+<div class="container py-4">
+  <div class="account-nav">
+    <a routerLink="/profile" routerLinkActive="active">My profile</a>
+    <a routerLink="/orders" routerLinkActive="active">My orders</a>
+    <a routerLink="/wishlist" routerLinkActive="active">Wishlist</a>
+    <a routerLink="/addresses" routerLinkActive="active">Addresses</a>
+    <a routerLink="/notifications" routerLinkActive="active">Notifications</a>
+  </div>
+  <div class="page-head"><h1>My Wishlist</h1></div>
+  @if(!auth.isLoggedIn){
+  <p>Please <a routerLink="/login">login</a> to see your wishlist.</p>
+  } @else{ @if(message){
+  <div
+    class="alert"
+    [class.alert-success]="messageKind == 'ok'"
+    [class.alert-danger]="messageKind == 'bad'"
+    [attr.role]="messageKind == 'bad' ? 'alert' : 'status'"
+  >
+    {{message}}
+  </div>
+  } @if(customerNote){
+  <div class="alert alert-info">{{customerNote}}</div>
+  } @else if(listState == 'loading'){
+  <p class="text-muted">Loading your wishlist...</p>
+  } @else if(listState == 'failed'){
+  <div class="alert alert-danger" role="alert">{{listError}}</div>
+  <button class="btn btn-primary" type="button" (click)="load()">
+    Try again
+  </button>
+  } @else if(productsList.length == 0){
+  <p>
+    Nothing saved yet. Press the heart on a product to save it.
+    <a routerLink="/products">Go to products</a>
+  </p>
+  }
+  <div class="row">
+    @for(product of productsList; track product._id){
+    <div class="col-md-3 mb-3">
+      <app-product-card
+        [myProduct]="product"
+        (addEvent)="addToCart($event)"
+      ></app-product-card>
+    </div>
+    }
+  </div>
+  <app-pager
+    [page]="page"
+    [pages]="pages"
+    (pageChange)="changePage($event)"
+  ></app-pager>
+  }
+</div>

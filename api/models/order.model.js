@@ -1,0 +1,95 @@
+const mongoose = require("mongoose");
+
+const { allowedNext } = require("../utils/orderTransitions.util");
+const statuses = [
+  "Pending",
+  "Preparing",
+  "Shipped",
+  "Delivered",
+  "Failed Delivery",
+  "Returned",
+  "Rejected",
+  "Cancelled by Admin",
+  "Cancelled by User",
+  "Refund",
+];
+
+const orderSchema = new mongoose.Schema(
+  {
+    user: { type: String, required: true },
+    items: [
+      {
+        productId: { type: String, required: true },
+        name: String,
+        quantity: {
+          type: Number,
+          required: true,
+          min: 1,
+          validate: {
+            validator: Number.isInteger,
+            message: "quantity must be a whole number",
+          },
+        },
+        price: { type: Number, required: true, min: 0 },
+        unitCost: { type: Number, default: null, min: 0 },
+        lineSubtotal: { type: Number, min: 0 },
+        allocatedTax: { type: Number, min: 0 },
+        lineTotal: { type: Number, min: 0 },
+        lineDiscount: { type: Number, min: 0 },
+        unitTotals: [{ type: Number, min: 0 }],
+        unitDiscounts: [{ type: Number, min: 0 }],
+      },
+    ],
+    addressId: String,
+    addressLabel: String,
+    addressText: String,
+    deliveredAt: { type: Date, default: null },
+    everShipped: { type: Boolean, default: false },
+    stockReturned: { type: Boolean, default: false },
+    phoneSnapshot: { type: String, required: true },
+    subtotal: { type: Number, min: 0 },
+    taxRate: { type: Number, min: 0, max: 100 },
+    tax: { type: Number, min: 0 },
+    discount: { type: Number, default: 0, min: 0 },
+    couponCode: { type: String, default: "" },
+    promotionSaving: { type: Number, default: 0, min: 0 },
+    bundleSaving: { type: Number, default: 0, min: 0 },
+    total: { type: Number, required: true, min: 0 },
+    idempotencyKey: { type: String },
+    idempotencyFingerprint: { type: String },
+    returnRequests: { type: Number, default: 0 },
+    refundMoves: { type: Number, default: 0 },
+    status: { type: String, enum: statuses, default: "Pending" },
+    statusHistory: [
+      {
+        _id: false,
+        from: { type: String, default: null },
+        to: { type: String, required: true },
+        by: { type: String, default: "" },
+        byRole: { type: String, default: "" },
+        at: { type: Date, default: Date.now },
+      },
+    ],
+  },
+  {
+    timestamps: true,
+    toJSON: { virtuals: true },
+    toObject: { virtuals: true },
+    id: false,
+  },
+);
+orderSchema.virtual("allowedNext").get(function () {
+  return allowedNext(this.status);
+});
+orderSchema.index({ user: 1, createdAt: -1 });
+orderSchema.index({ status: 1, createdAt: -1 });
+orderSchema.index(
+  { user: 1, idempotencyKey: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { idempotencyKey: { $type: "string" } },
+  },
+);
+orderSchema.index({ deliveredAt: 1 });
+orderSchema.statics.statuses = statuses;
+module.exports = mongoose.model("Order", orderSchema);

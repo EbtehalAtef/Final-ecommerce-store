@@ -1,0 +1,243 @@
+<div class="container">
+  @if(loadError){
+  <div class="alert alert-warning" role="alert">{{loadError}}</div>
+  } @if(store.heroTitle || store.heroText || store.heroImage){
+  <section class="hero">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-6">
+        <h1>{{store.heroTitle || store.storeName}}</h1>
+        @if(store.heroText){
+        <p>{{store.heroText}}</p>
+        }
+        <a routerLink="/products" class="btn btn-primary btn-lg"
+          >Shop the collection</a
+        >
+      </div>
+      @if(store.heroImage && heroBroken !== store.heroImage){
+      <div class="col-lg-6">
+        <img
+          [src]="staticURL + store.heroImage"
+          class="img-fluid rounded"
+          [alt]="store.heroTitle || store.storeName"
+          (error)="heroBroken = store.heroImage"
+        />
+      </div>
+      }
+    </div>
+  </section>
+  } @else{
+  <section class="hero">
+    <h1>{{store.storeName || 'Store'}}</h1>
+    <p>Browse the products and order what you like.</p>
+    <a routerLink="/products" class="btn btn-primary btn-lg"
+      >Shop the collection</a
+    >
+  </section>
+  } @if(message){
+  <div
+    class="alert"
+    [class.alert-success]="messageKind == 'ok'"
+    [class.alert-danger]="messageKind == 'bad'"
+    [attr.role]="messageKind == 'bad' ? 'alert' : 'status'"
+  >
+    {{message}}
+  </div>
+  } @if(collections.length > 0){
+  <div class="collections">
+    @for(c of collections; track c._id){
+    <a
+      class="collection"
+      [routerLink]="['/products']"
+      [queryParams]="{category:c.slug}"
+    >
+      @if(c.imgURL && !brokenTiles.has(c.slug)){
+      <img
+        [src]="staticURL + c.imgURL"
+        [alt]="c.name"
+        (error)="tileFailed(c.slug)"
+      />
+      } @else{
+      <span class="tile-placeholder" aria-hidden="true"></span>
+      }
+      <strong>{{c.name}}</strong>
+      <span>Shop {{c.name}}</span>
+    </a>
+    }
+  </div>
+  } @for(section of newArrivals; track section._id){
+  <section class="section-strip">
+    <div class="section-title">
+      <h2>{{section.title}}</h2>
+      <a [routerLink]="['/products']" [queryParams]="{section:section.slug}"
+        >See all</a
+      >
+    </div>
+    <div class="row g-3">
+      @for(product of section.products; track product._id){
+      <div class="col-6 col-md-4 col-lg-3">
+        <app-product-card
+          [myProduct]="product"
+          (addEvent)="addToCart($event)"
+        ></app-product-card>
+      </div>
+      }
+    </div>
+  </section>
+  } @for(section of bestSellers; track section._id){
+  <section class="section-strip">
+    <div class="section-title">
+      <h2>{{section.title}}</h2>
+      <a [routerLink]="['/products']" [queryParams]="{section:section.slug}"
+        >See all</a
+      >
+    </div>
+    <div class="row g-3">
+      @for(product of section.products; track product._id){
+      <div class="col-6 col-md-4 col-lg-3">
+        <app-product-card
+          [myProduct]="product"
+          (addEvent)="addToCart($event)"
+        ></app-product-card>
+      </div>
+      }
+    </div>
+  </section>
+  } @for(section of seasonal; track section._id){
+  <section class="section-strip">
+    <div class="section-title">
+      <h2>{{section.title}}</h2>
+      <a [routerLink]="['/products']" [queryParams]="{section:section.slug}"
+        >See all</a
+      >
+    </div>
+    <div class="row g-3">
+      @for(product of section.products; track product._id){
+      <div class="col-6 col-md-4 col-lg-3">
+        <app-product-card
+          [myProduct]="product"
+          (addEvent)="addToCart($event)"
+        ></app-product-card>
+      </div>
+      }
+    </div>
+  </section>
+  } @for(section of others; track section._id){
+  <section class="section-strip">
+    <div class="section-title">
+      <h2>{{section.title}}</h2>
+      <a [routerLink]="['/products']" [queryParams]="{section:section.slug}"
+        >See all</a
+      >
+    </div>
+    <div class="row g-3">
+      @for(product of section.products; track product._id){
+      <div class="col-6 col-md-4 col-lg-3">
+        <app-product-card
+          [myProduct]="product"
+          (addEvent)="addToCart($event)"
+        ></app-product-card>
+      </div>
+      }
+    </div>
+  </section>
+  } @for(section of offers; track section._id){
+  <section class="section-strip">
+    <div class="section-title">
+      <h2>{{section.title}}</h2>
+      <a [routerLink]="['/products']" [queryParams]="{section:section.slug}"
+        >See all</a
+      >
+    </div>
+    <div class="row g-3">
+      @for(product of section.products; track product._id){
+      <div class="col-6 col-md-4 col-lg-3">
+        <app-product-card
+          [myProduct]="product"
+          (addEvent)="addToCart($event)"
+        ></app-product-card>
+      </div>
+      }
+    </div>
+  </section>
+  } @if(testimonialsList.length > 0){
+  <section class="section-strip">
+    <div class="section-title"><h2>Customer Reviews</h2></div>
+    <div class="row g-3">
+      @for(t of testimonialsList; track t._id){
+      <div class="col-md-4">
+        <div class="panel h-100 mb-0">
+          <div class="mb-1">
+            <strong>{{t.name}}</strong>
+            <span class="text-muted small">{{t.rank}} / 5</span>
+          </div>
+          <p class="mb-0">{{t.message}}</p>
+        </div>
+      </div>
+      }
+    </div>
+  </section>
+  } @if(auth.isLoggedIn && !auth.isAdmin){
+  <section class="panel">
+    <h3>Write a review about the store</h3>
+    @if(reviewMessage){
+    <div class="alert alert-info" role="status">{{reviewMessage}}</div>
+    }
+    <form
+      [formGroup]="reviewForm"
+      (ngSubmit)="sendReview()"
+      style="max-width: 420px"
+    >
+      <input
+        class="form-control mb-2"
+        formControlName="name"
+        placeholder="Your name"
+        aria-label="Your name"
+        maxlength="60"
+      />
+      <select
+        class="form-select mb-2"
+        formControlName="rank"
+        aria-label="Stars"
+      >
+        <option [value]="5">5 stars</option>
+        <option [value]="4">4 stars</option>
+        <option [value]="3">3 stars</option>
+        <option [value]="2">2 stars</option>
+        <option [value]="1">1 star</option>
+      </select>
+      <textarea
+        class="form-control mb-2"
+        rows="3"
+        formControlName="message"
+        placeholder="Your review"
+        aria-label="Your review"
+        maxlength="500"
+      ></textarea>
+      @if(reviewForm.touched && reviewForm.invalid){
+      <p class="text-danger small">
+        Your name, the stars and the review are all needed.
+      </p>
+      }
+      <button class="btn btn-primary" type="submit" [disabled]="sendingReview">
+        {{sendingReview ? 'Sending...' : 'Send review'}}
+      </button>
+    </form>
+  </section>
+  }
+
+  <section class="newsletter">
+    <h2>New arrivals and offers, first</h2>
+    <p>
+      Write to us and we will add you to the list. You can leave it at any time.
+    </p>
+    @if(store.contactEmail){
+    <a
+      class="btn btn-primary"
+      [href]="'mailto:' + store.contactEmail + '?subject=Newsletter'"
+      >Join the list</a
+    >
+    } @else{
+    <a class="btn btn-outline-secondary" routerLink="/contact">Write to us</a>
+    }
+  </section>
+</div>

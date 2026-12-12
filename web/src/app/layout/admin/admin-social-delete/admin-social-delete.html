@@ -1,0 +1,14 @@
+<app-confirm-delete
+  title="Delete social link"
+  listPath="/admin/social"
+  entityLabel="social link"
+  loadUrl="/social"
+  removeUrl="/social/"
+  invalidMessage="Invalid link ID."
+  notFoundMessage="Could not load this link. It may no longer exist. Return to the list and try again."
+>
+  <ng-template #details let-r>
+    <div><strong>{{r.name}}</strong></div>
+    <div class="small text-muted">{{r.url}}</div>
+  </ng-template>
+</app-confirm-delete>

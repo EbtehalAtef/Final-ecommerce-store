@@ -1,0 +1,68 @@
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h3 class="mb-0">Products</h3>
+  <a class="btn btn-primary" routerLink="/admin/products/add">Add product</a>
+</div>
+@if(message){
+<div class="alert alert-danger" role="alert">{{message}}</div>
+} @if(loading){
+<p class="text-muted">Loading the products...</p>
+} @else if(productsList.length == 0 && !message){
+<div class="alert alert-info">
+  No products yet. Use "Add product" to add the first one.
+</div>
+}
+<div class="table-responsive">
+  <table class="table align-middle">
+    <thead>
+      <tr>
+        <th></th>
+        <th>Name</th>
+        <th>SKU</th>
+        <th>Brand</th>
+        <th>Price</th>
+        <th>Stock</th>
+        <th>Available</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for(p of productsList; track p._id){
+      <tr>
+        <td>
+          <img
+            loading="lazy"
+            [src]="staticURL + p.imgURL"
+            width="50"
+            [alt]="p.name"
+          />
+        </td>
+        <td>{{p.name}}</td>
+        <td>{{p.sku}}</td>
+        <td>{{p.brand}}</td>
+        <td>
+          {{p.price}} EGP @if(p.compareAtPrice){
+          <s class="text-muted">{{p.compareAtPrice}}</s> }
+        </td>
+        <td>{{p.stock}}</td>
+        <td>{{p.isAvailable}}</td>
+        <td>
+          <a
+            class="btn btn-sm btn-outline-primary me-1"
+            [routerLink]="['/admin/products/edit',p._id]"
+            >Edit</a
+          ><a
+            class="btn btn-sm btn-danger"
+            [routerLink]="['/admin/products/delete',p._id]"
+            >Delete</a
+          >
+        </td>
+      </tr>
+      }
+    </tbody>
+  </table>
+</div>
+<app-pager
+  [page]="page"
+  [pages]="pages"
+  (pageChange)="changePage($event)"
+></app-pager>

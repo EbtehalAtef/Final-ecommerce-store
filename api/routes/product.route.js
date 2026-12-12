@@ -1,0 +1,74 @@
+const {
+  getAllProducts,
+  addProduct,
+  updateProduct,
+  deleteProduct,
+  relatedProducts,
+  getProductBySlug,
+  getPriceHistory,
+  subscribeStockAlert,
+  unsubscribeStockAlert,
+  frequentlyBought,
+  recentlyViewed,
+  recordView,
+  addProductImage,
+} = require("../controllers/product.controller");
+const { upload, checkImage } = require("../middlewares/upload.middleware");
+const { optionalAuth } = require("../middlewares/optionalauth.middleware");
+const express = require("express");
+const router = express.Router();
+const { authenticate } = require("../middlewares/auth.middleware");
+const { authorize } = require("../middlewares/role.middleware");
+const {
+  uploadLimiter,
+  alertLimiter,
+} = require("../middlewares/ratelimit.middleware");
+
+router.get("/", optionalAuth, getAllProducts);
+router.get("/related/:slug", optionalAuth, relatedProducts);
+router.get("/recently-viewed", optionalAuth, recentlyViewed);
+router.get("/:id/frequently-bought", optionalAuth, frequentlyBought);
+router.get(
+  "/:id/price-history",
+  authenticate,
+  authorize("admin"),
+  getPriceHistory,
+);
+router.post(
+  "/:id/stock-alert",
+  optionalAuth,
+  alertLimiter,
+  subscribeStockAlert,
+);
+router.post("/stock-alert/unsubscribe", unsubscribeStockAlert);
+router.post("/:id/view", optionalAuth, recordView);
+router.get("/:slug", optionalAuth, getProductBySlug);
+router.post(
+  "/",
+  authenticate,
+  authorize("admin"),
+  uploadLimiter,
+  upload.single("img"),
+  checkImage,
+  addProduct,
+);
+router.put(
+  "/:id/images",
+  authenticate,
+  authorize("admin"),
+  uploadLimiter,
+  upload.single("img"),
+  checkImage,
+  addProductImage,
+);
+router.put(
+  "/:id",
+  authenticate,
+  authorize("admin"),
+  uploadLimiter,
+  upload.single("img"),
+  checkImage,
+  updateProduct,
+);
+router.delete("/:id", authenticate, authorize("admin"), deleteProduct);
+module.exports = router;

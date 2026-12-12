@@ -1,0 +1,278 @@
+<div class="container py-4">
+  <div class="page-head"><h1>My Cart</h1></div>
+
+  @if(newOrder){
+  <div class="alert alert-success" role="status">
+    Order placed. Total {{newOrder.total}} EGP, status {{newOrder.status}}. See
+    <a routerLink="/orders">My Orders</a>.
+  </div>
+  } @if(error){
+  <div class="alert alert-danger" role="alert">{{error}}</div>
+  } @if(customerNote){
+  <div class="alert alert-info">{{customerNote}}</div>
+  <p><a routerLink="/admin">Go to the admin panel</a></p>
+  } @else if(cartState == 'loading'){
+  <div class="panel">
+    <p class="mb-0">Loading your cart...</p>
+  </div>
+  } @else if(cartState == 'failed'){
+  <div class="panel">
+    <div class="alert alert-danger" role="alert">{{cartError}}</div>
+    <button class="btn btn-outline-primary" type="button" (click)="retryCart()">
+      Try again
+    </button>
+  </div>
+  } @else if(rowsList.length == 0){
+  <div class="panel">
+    <p class="mb-0">
+      Your cart is empty. <a routerLink="/products">Go to products</a>
+    </p>
+  </div>
+  } @else{ @if(hasUnavailable){
+  <div class="alert alert-danger" role="alert">
+    Some products are not available. Remove them to place the order.
+  </div>
+  } @if(hasOverStock){
+  <div class="alert alert-danger" role="alert">
+    The quantity of some products is more than what is in stock. Lower it to
+    place the order.
+  </div>
+  } @if(hasPriceChanges){
+  <div class="alert alert-warning" role="alert">
+    The price of some products changed since you added them. The current price
+    is the one you pay.
+  </div>
+  }
+
+  <div class="panel">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr>
+            <th></th>
+            <th>Product</th>
+            <th>Price</th>
+            <th>Quantity</th>
+            <th>Total</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for(row of rowsList; track row.productId){
+          <tr>
+            <td>
+              @if(row.imgURL){
+              <img
+                loading="lazy"
+                [src]="staticURL + row.imgURL"
+                width="60"
+                [alt]="row.name"
+              />
+              }
+            </td>
+            <td>
+              {{row.name}} @if(row.isUnavailable){
+              <span class="text-danger"> ({{reasonText(row)}})</span>
+              } @if(row.overStock){
+              <span class="text-danger">
+                (only {{row.stockLeft}} in stock, lower the quantity)</span
+              >
+              }
+            </td>
+            <td>
+              @if(row.isPriceChanged){
+              <span class="text-decoration-line-through text-muted me-3"
+                >{{row.priceWhenAdded}} EGP</span
+              >
+              <span
+                [class]="row.priceChange == 'up' ? 'text-danger fw-bold' : 'text-success fw-bold'"
+                >{{row.currentPrice}} EGP</span
+              >
+              <button
+                class="btn btn-sm btn-outline-secondary ms-1"
+                (click)="acceptPrice(row)"
+                [disabled]="isBusy(row.productId)"
+                aria-label="Accept the new price"
+              >
+                OK
+              </button>
+              } @else{ {{row.currentPrice}} EGP }
+            </td>
+            <td>
+              <input
+                type="number"
+                min="1"
+                [value]="row.quantity"
+                (change)="changeQuantity(row,$event)"
+                [disabled]="isBusy(row.productId)"
+                style="width: 70px"
+                aria-label="Quantity of {{row.name}}"
+              />
+            </td>
+            <td>{{row.isUnavailable ? "-" : rowTotal(row) + " EGP"}}</td>
+            <td>
+              <button
+                class="btn btn-sm btn-outline-secondary me-1"
+                type="button"
+                (click)="keepForLater(row)"
+                [disabled]="isBusy(row.productId)"
+              >
+                Keep for later</button
+              ><button
+                class="btn btn-sm btn-outline-danger"
+                (click)="deleteItem(row)"
+                [disabled]="isBusy(row.productId)"
+              >
+                Remove
+              </button>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  @if(savedList.length){
+  <div class="panel mb-3">
+    <h5>Kept for later</h5>
+    @for(row of savedList; track row.productId){
+    <div
+      class="d-flex align-items-center justify-content-between border rounded p-2 mb-2"
+    >
+      <span>{{row.name}} - {{row.currentPrice}} EGP x {{row.quantity}}</span>
+      <button
+        class="btn btn-sm btn-outline-primary"
+        type="button"
+        (click)="moveBack(row)"
+        [disabled]="isBusy(row.productId)"
+      >
+        Move back to the cart
+      </button>
+    </div>
+    }
+  </div>
+  }
+  <div class="panel">
+    <div class="d-flex justify-content-between">
+      <span>Products</span><span>{{shownProducts}} EGP</span>
+    </div>
+    @if(shownTaxRate > 0){
+    <div class="d-flex justify-content-between">
+      <span>Tax ({{shownTaxRate}}%)</span><span>{{shownTax}} EGP</span>
+    </div>
+    } @if(shownAutoDiscount > 0){
+    <div class="d-flex justify-content-between">
+      <span>Automatic offer</span><span>-{{shownAutoDiscount}} EGP</span>
+    </div>
+    } @if(shownCouponDiscount > 0){
+    <div class="d-flex justify-content-between">
+      <span>Coupon {{appliedCode}}</span
+      ><span>-{{shownCouponDiscount}} EGP</span>
+    </div>
+    }
+    <div class="d-flex justify-content-between align-items-baseline mt-2">
+      <h4 class="mb-0">Total</h4>
+      <h4 class="mb-0">{{shownFinal}} EGP</h4>
+    </div>
+
+    @if(auth.isLoggedIn){
+    <hr />
+    <h5>Coupon code</h5>
+    @if(couponMessage){
+    <div class="alert alert-warning" role="status">{{couponMessage}}</div>
+    }
+    <form
+      [formGroup]="couponForm"
+      (ngSubmit)="applyCoupon()"
+      class="d-flex gap-2"
+      style="max-width: 420px"
+    >
+      <input
+        class="form-control"
+        formControlName="code"
+        placeholder="Coupon code"
+        aria-label="Coupon code"
+      />
+      <button
+        class="btn btn-outline-primary"
+        type="submit"
+        [disabled]="applyingCoupon"
+      >
+        {{applyingCoupon ? 'Checking...' : 'Apply'}}
+      </button>
+      @if(appliedCode){
+      <button
+        class="btn btn-outline-secondary"
+        type="button"
+        (click)="clearCoupon()"
+      >
+        Clear
+      </button>
+      }
+    </form>
+    }
+
+    <hr />
+
+    @if(auth.isLoggedIn){
+    <h3>Checkout</h3>
+    @if(addressState == 'loading'){
+    <p class="mb-0">Loading your addresses...</p>
+    } @else if(addressState == 'failed'){
+    <div class="alert alert-danger" role="alert">{{addressError}}</div>
+    <button
+      class="btn btn-outline-primary btn-sm"
+      type="button"
+      (click)="loadAddresses()"
+    >
+      Try again
+    </button>
+    } @else if(addressesList.length == 0){
+    <p class="mb-0">
+      You need an address first. <a routerLink="/addresses">Add address</a>
+    </p>
+    } @else{
+    <form
+      [formGroup]="checkoutForm"
+      (ngSubmit)="checkout()"
+      style="max-width: 420px"
+    >
+      <label class="form-label" for="addressId">Deliver to</label>
+      <select
+        id="addressId"
+        class="form-select mb-2"
+        formControlName="addressId"
+        (change)="fillPhone()"
+      >
+        @for(a of addressesList; track a._id){
+        <option [value]="a._id">{{a.label}} - {{text(a)}}</option>
+        }
+      </select>
+      <label class="form-label" for="phone">Phone number</label>
+      <input
+        id="phone"
+        class="form-control mb-1"
+        formControlName="phone"
+        placeholder="Phone number (example +201001234567)"
+        aria-label="Phone number (example +201001234567)"
+      />
+      <p class="text-muted small mb-3">
+        Egyptian (01012345678) or international (+201012345678).
+      </p>
+      <button
+        class="btn btn-primary"
+        type="submit"
+        [disabled]="hasUnavailable || hasOverStock || placing"
+      >
+        {{placing ? 'Placing the order...' : 'Place order'}}
+      </button>
+    </form>
+    } } @else{
+    <p class="text-muted mb-0">
+      Checkout needs a login. <a routerLink="/login">Login</a>
+    </p>
+    }
+  </div>
+  }
+</div>

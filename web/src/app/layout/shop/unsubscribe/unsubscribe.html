@@ -1,0 +1,14 @@
+<div class="container">
+  <div class="page-head"><h1>Stock alerts</h1></div>
+  @if(state == 'working'){
+  <p class="text-muted">Turning the alert off...</p>
+  } @if(state == 'done'){
+  <div class="alert alert-success" role="status">{{message}}</div>
+  <p><a routerLink="/products">Back to the shop</a></p>
+  } @if(state == 'failed'){
+  <div class="alert alert-danger" role="alert">{{message}}</div>
+  <button class="btn btn-outline-primary" type="button" (click)="send()">
+    Try again
+  </button>
+  }
+</div>

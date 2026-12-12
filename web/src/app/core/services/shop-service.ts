@@ -1,0 +1,179 @@
+import { environment } from "../../../environments/environment";
+import { HttpClient, HttpHeaders } from "@angular/common/http";
+import { inject, Service } from "@angular/core";
+import { ICartRow, ICouponQuote } from "../models/cart.model";
+import { IAddress, IAddressInput, IOrder } from "../models/user.model";
+import { IItemResponse, IPagedResponse } from "../models/api.model";
+import { IRefund, IReturn } from "../models/return.model";
+import { customerOnly } from "../customer-only";
+
+@Service()
+export class ShopService {
+  private apiURL = environment.apiURL;
+  private _http = inject(HttpClient);
+
+  getCart() {
+    return this._http.get<{
+      message: string;
+      data: { items: ICartRow[]; hasPriceChanges: boolean; taxRate: number };
+    }>(this.apiURL + "/cart", { context: customerOnly() });
+  }
+  addItem(productId: string) {
+    return this._http.post(
+      this.apiURL + "/cart/items",
+      { productId, quantity: 1 },
+      { context: customerOnly() },
+    );
+  }
+  mergeCart(items: { productId: string; quantity: number }[]) {
+    return this._http.post<{
+      message: string;
+      notes?: string[];
+      data: { merged?: string[]; failed?: string[] };
+    }>(this.apiURL + "/cart/merge", { items }, { context: customerOnly() });
+  }
+  setQuantity(productId: string, quantity: number) {
+    return this._http.put(
+      this.apiURL + "/cart/items/" + productId,
+      { quantity },
+      { context: customerOnly() },
+    );
+  }
+  saveForLater(productId: string, saved: boolean) {
+    return this._http.put<IItemResponse<unknown>>(
+      this.apiURL + "/cart/items/" + productId + "/save-for-later",
+      { saved },
+    );
+  }
+  deleteItem(productId: string) {
+    return this._http.delete(this.apiURL + "/cart/items/" + productId, {
+      context: customerOnly(),
+    });
+  }
+  acceptPrices(productId: string) {
+    return this._http.post(
+      this.apiURL + "/cart/accept-prices",
+      { productId },
+      { context: customerOnly() },
+    );
+  }
+
+  getAddresses() {
+    return this._http.get<{ message: string; data: IAddress[] }>(
+      this.apiURL + "/address",
+    );
+  }
+  addAddress(body: IAddressInput) {
+    return this._http.post(this.apiURL + "/address", body);
+  }
+  updateAddress(id: string, body: IAddressInput) {
+    return this._http.put(this.apiURL + "/address/" + id, body);
+  }
+  deleteAddress(id: string) {
+    return this._http.delete(this.apiURL + "/address/" + id);
+  }
+
+  checkCoupon(body: {
+    code: string;
+    subtotal: number;
+    items: {
+      productId: string;
+      price: number;
+      quantity: number;
+      category?: string;
+      bundleSaving?: number;
+    }[];
+  }) {
+    return this._http.post<{ message: string; data: ICouponQuote }>(
+      this.apiURL + "/coupon/check",
+      body,
+      { context: customerOnly() },
+    );
+  }
+
+  placeOrder(
+    addressId: string,
+    phone: string,
+    expectedTotal: number,
+    key: string,
+    couponCode: string,
+  ) {
+    return this._http.post<{ message: string; data: IOrder }>(
+      this.apiURL + "/order",
+      { addressId, phone, expectedTotal, couponCode: couponCode || "" },
+      {
+        headers: new HttpHeaders({ "Idempotency-Key": key }),
+        context: customerOnly(),
+      },
+    );
+  }
+  getMyOrdersForChoice() {
+    return this._http.get<{
+      message: string;
+      data: IOrder[];
+      page: number;
+      pages: number;
+      total: number;
+    }>(this.apiURL + "/order/mine?limit=50", { context: customerOnly() });
+  }
+  getMyOrders(page: number) {
+    return this._http.get<{
+      message: string;
+      data: IOrder[];
+      page: number;
+      pages: number;
+      total: number;
+    }>(this.apiURL + "/order/mine?page=" + page, { context: customerOnly() });
+  }
+  cancelOrder(id: string) {
+    return this._http.put(
+      this.apiURL + "/order/mine/" + id + "/cancel",
+      {},
+      { context: customerOnly() },
+    );
+  }
+  requestReturn(
+    orderId: string,
+    items: { productId: string; quantity: number }[],
+    reason: string,
+    key: string,
+  ) {
+    return this._http.post<IItemResponse<IReturn>>(
+      this.apiURL + "/return",
+      { orderId, items, reason },
+      { headers: { "Idempotency-Key": key }, context: customerOnly() },
+    );
+  }
+  getMyReturns(page: number) {
+    return this._http.get<IPagedResponse<IReturn>>(
+      this.apiURL + "/return/mine?page=" + page,
+      { context: customerOnly() },
+    );
+  }
+  getMyRefunds(page: number) {
+    return this._http.get<IPagedResponse<IRefund>>(
+      this.apiURL + "/refund/mine?page=" + page,
+      { context: customerOnly() },
+    );
+  }
+
+  sendMessage(message: string, orderId?: string) {
+    return this._http.post(
+      this.apiURL + "/contact",
+      { message, ...(orderId ? { orderId } : {}) },
+      { context: customerOnly() },
+    );
+  }
+  sendTestimonial(
+    name: string,
+    rank: number,
+    message: string,
+    productId?: string,
+  ) {
+    return this._http.post(
+      this.apiURL + "/testimonial",
+      { name, rank, message, ...(productId ? { productId } : {}) },
+      { context: customerOnly() },
+    );
+  }
+}

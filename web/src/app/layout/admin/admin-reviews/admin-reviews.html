@@ -1,0 +1,36 @@
+@if(message){
+<div class="alert alert-danger" role="alert">{{message}}</div>
+} @if(loadError){
+<div class="alert alert-warning" role="alert">
+  {{loadError}}
+  <button class="btn btn-sm btn-link" type="button" (click)="load()">
+    Try again
+  </button>
+</div>
+}
+<h3>Reviews</h3>
+@for(r of reviewsList; track r._id){
+<div class="border rounded p-3 mb-2">
+  <strong>{{r.name}}</strong> - {{r.rank}} / 5 -
+  <em>{{r.status}}</em> @if(r.productName){
+  <span class="badge bg-secondary">Product: {{r.productName}}</span> }
+  @if(r.verifiedPurchase){
+  <span class="badge bg-success">Verified purchase</span> }@else{
+  <span class="badge bg-secondary">Not verified</span> }
+  <p class="mb-1">{{r.message}}</p>
+  <button class="btn btn-sm btn-success me-1" (click)="setStatus(r,'Accepted')">
+    Accept
+  </button>
+  <button
+    class="btn btn-sm btn-outline-danger"
+    (click)="setStatus(r,'Rejected')"
+  >
+    Reject
+  </button>
+</div>
+}
+<app-pager
+  [page]="page"
+  [pages]="pages"
+  (pageChange)="changePage($event)"
+></app-pager>

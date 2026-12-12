@@ -1,0 +1,50 @@
+<h3>Tax</h3>
+@if(loadError){
+<div class="alert alert-warning" role="alert">
+  {{loadError}}
+  <button class="btn btn-sm btn-link" type="button" (click)="load()">
+    Try again
+  </button>
+</div>
+}
+<p>
+  The tax rate (in percent) that is added to the products of every new order. 0
+  means no tax. Old orders keep the tax they were made with.
+</p>
+@if(message){
+<div class="alert alert-danger" role="alert">{{message}}</div>
+} @if(ok){
+<div class="alert alert-success">{{ok}}</div>
+}
+<p>Now: <strong>{{current}}%</strong></p>
+@if(problem){
+<p class="text-muted small">{{problem}}</p>
+}
+<form
+  [formGroup]="taxForm"
+  (ngSubmit)="save()"
+  class="row g-2"
+  style="max-width: 360px"
+>
+  <div class="col-8">
+    <input
+      class="form-control"
+      type="number"
+      step="0.01"
+      min="0"
+      max="100"
+      formControlName="taxRate"
+      placeholder="Tax rate %"
+      aria-label="Tax rate %"
+    />
+  </div>
+  <div class="col-4">
+    <button
+      class="btn btn-primary"
+      type="submit"
+      [disabled]="saving || !!problem || !!loadError"
+    >
+      {{saving ? 'Saving...' : 'Save'}}
+    </button>
+  </div>
+</form>

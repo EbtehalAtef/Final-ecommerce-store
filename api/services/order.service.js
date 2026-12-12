@@ -1,0 +1,833 @@
+const mongoose = require("mongoose");
+const crypto = require("crypto");
+const Order = require("../models/order.model");
+const Cart = require("../models/cart.model");
+const Product = require("../models/product.model");
+const Return = require("../models/return.model");
+const Refund = require("../models/refund.model");
+const Address = require("../models/address.model");
+const User = require("../models/user.model");
+const Movement = require("../models/inventory.model");
+const {
+  getPaging,
+  getCursorPaging,
+  readCursor,
+  cursorCondition,
+  totalOf,
+} = require("../config/paging");
+const { cairoMidnight } = require("../utils/cairoTime.util");
+const { record } = require("../utils/audit.util");
+const logger = require("../utils/logger.util");
+const mail = require("../utils/mail.util");
+const { notifyUser, notifyAdmins } = require("../utils/notify.util");
+const { getCurrentSeason, isInSeason } = require("../config/season");
+const AppError = require("../utils/appError.util");
+const { hiddenCategoryIds } = require("../utils/categoryTree.util");
+const { formatAddress } = require("../utils/addressFormat.util");
+const cache = require("../utils/memoryCache");
+const { getTaxRate, calcPrice, splitMoney } = require("../config/tax");
+const couponService = require("./coupon.service");
+const { canMove, allowedNext } = require("../utils/orderTransitions.util");
+const v = require("../utils/validate.util");
+
+const round2 = (n) => Math.round(n * 100) / 100;
+const shortId = (id) => String(id).slice(-6);
+
+const stopCheckout = (status, message, data) => {
+  const err = new AppError(message, status);
+  err.data = data;
+  return err;
+};
+
+const fingerprintOf = (rows, address, phoneNumber, total) => {
+  const pieces = rows
+    .map((r) => ({
+      p: String(r.productId),
+      q: Number(r.quantity),
+      pr: Math.round(Number(r.price) * 100),
+    }))
+    .sort((a, b) => (a.p < b.p ? -1 : 1));
+  return crypto
+    .createHash("sha256")
+    .update(
+      JSON.stringify({
+        pieces,
+        address: String(address),
+        phone: String(phoneNumber),
+        total: Math.round(Number(total) * 100),
+      }),
+    )
+    .digest("hex");
+};
+
+const readCheckout = (body, rawKey) => {
+  const { addressId, phone, expectedTotal } = body;
+  if (phone !== undefined && phone !== null && typeof phone !== "string") {
+    throw stopCheckout(400, "phone must be text (string), not a number");
+  }
+  if (typeof expectedTotal !== "number" || isNaN(expectedTotal)) {
+    throw stopCheckout(
+      400,
+      "expectedTotal (the total the customer saw) is required",
+    );
+  }
+  if (!mongoose.isValidObjectId(addressId)) {
+    throw stopCheckout(404, "address not found");
+  }
+  if (typeof phone === "string" && phone.trim() !== "") {
+    const problem = v.phoneProblem(phone);
+    if (problem) {
+      throw stopCheckout(400, problem);
+    }
+  }
+  return {
+    addressId: String(addressId),
+    phone,
+    expectedTotal,
+    key: v.idempotencyKey(rawKey),
+  };
+};
+
+const currentRows = async (cart, { session } = {}) => {
+  const ids = cart.items
+    .map((i) => i.productId)
+    .filter((id) => mongoose.isValidObjectId(id));
+  const found =
+    ids.length > 0
+      ? await Product.find({ _id: { $in: ids } }).session(session || null)
+      : [];
+  const byId = new Map(found.map((p) => [String(p._id), p]));
+  return cart.items.map((row) => ({
+    productId: row.productId,
+    quantity: row.quantity,
+    price: byId.has(String(row.productId))
+      ? byId.get(String(row.productId)).price
+      : 0,
+  }));
+};
+
+const sendOrderCreatedMail = async (myOrder, customer) => {
+  if (!customer || !customer.email) {
+    return;
+  }
+  const lines = myOrder.items.map(
+    (i) =>
+      `${i.quantity} x ${i.name} - ${round2(Number(i.lineTotal) || Number(i.price) * Number(i.quantity))} EGP`,
+  );
+  const text =
+    `Hello ${customer.name || ""},\n\nThank you, your order ${shortId(myOrder._id)} is with us.\n\n` +
+    lines.join("\n") +
+    `\n\nSubtotal: ${myOrder.subtotal} EGP\nTax: ${myOrder.tax} EGP\nTotal: ${myOrder.total} EGP\n\n` +
+    `We will send it to: ${myOrder.addressText}\nPhone: ${myOrder.phoneSnapshot}\n\n` +
+    `You can follow the order in "My Orders" on our website. We will write to you again when the status changes.\n`;
+  try {
+    await mail.sendMailWithRetry({
+      to: customer.email,
+      subject: `Your order ${shortId(myOrder._id)} is confirmed`,
+      text,
+    });
+  } catch (err) {
+    logger.error(`order confirmation email failed: ${err.message}`);
+  }
+};
+
+const checkout = async ({ user, body, key }) => {
+  const userId = String(user._id);
+  const { addressId, phone, expectedTotal } = readCheckout(body, key);
+  const couponCode =
+    typeof body.couponCode === "string" ? body.couponCode.trim() : "";
+  let myOrder;
+  let repeated = false;
+  try {
+    await mongoose.connection.transaction(async (session) => {
+      repeated = false;
+      if (key) {
+        const before = await Order.findOne({
+          user: userId,
+          idempotencyKey: key,
+        }).session(session);
+        if (before) {
+          if (String(before.addressId) !== String(addressId)) {
+            throw stopCheckout(
+              409,
+              "this checkout key was already used with another address, start the checkout again",
+            );
+          }
+          if (
+            Math.round(Number(expectedTotal) * 100) !==
+            Math.round(Number(before.total) * 100)
+          ) {
+            throw stopCheckout(
+              409,
+              "this checkout key was already used with another total, start the checkout again",
+            );
+          }
+          const cartNow = await Cart.findOne({ user: userId }).session(session);
+          if (
+            cartNow &&
+            cartNow.items.length > 0 &&
+            before.idempotencyFingerprint
+          ) {
+            const rows = await currentRows(cartNow, { session });
+            const addressNow = await Address.findOne({
+              _id: addressId,
+              user: userId,
+            }).session(session);
+            const phoneNow =
+              (typeof phone === "string" && phone.trim()) ||
+              (addressNow && addressNow.phone) ||
+              user.phone ||
+              before.phoneSnapshot;
+            const nowFingerprint = fingerprintOf(
+              rows,
+              addressId,
+              phoneNow,
+              before.total,
+            );
+            if (nowFingerprint !== before.idempotencyFingerprint) {
+              throw stopCheckout(
+                409,
+                "this checkout key was already used with another cart, start the checkout again",
+              );
+            }
+          }
+          myOrder = before;
+          repeated = true;
+          return;
+        }
+      }
+      const sales = [];
+      const myAddress = await Address.findOne({
+        _id: addressId,
+        user: userId,
+      }).session(session);
+      if (!myAddress) {
+        throw stopCheckout(404, "address not found");
+      }
+      const usedPhone =
+        (typeof phone === "string" && phone.trim()) ||
+        myAddress.phone ||
+        user.phone;
+      if (!usedPhone) {
+        throw stopCheckout(400, "phone number is required");
+      }
+      const myCart = await Cart.findOne({ user: userId }).session(session);
+      const activeItems = myCart
+        ? myCart.items.filter((i) => !i.savedForLater)
+        : [];
+      if (!myCart || activeItems.length === 0) {
+        throw stopCheckout(400, "cart is empty");
+      }
+      const items = [];
+      let total = 0;
+      const currentSeason = await getCurrentSeason(session);
+      const hiddenIds = await hiddenCategoryIds(session);
+      const cartIds = activeItems
+        .map((i) => i.productId)
+        .filter((id) => mongoose.isValidObjectId(id));
+      const productsNow =
+        cartIds.length > 0
+          ? await Product.find({
+              _id: { $in: cartIds },
+              isDeleted: false,
+            }).session(session)
+          : [];
+      const byId = new Map(productsNow.map((p) => [String(p._id), p]));
+      for (const item of activeItems) {
+        const myProduct = byId.get(String(item.productId)) || null;
+        if (
+          !myProduct ||
+          !myProduct.isAvailable ||
+          !isInSeason(myProduct, currentSeason) ||
+          (myProduct.category && hiddenIds.includes(String(myProduct.category)))
+        ) {
+          const why = !myProduct
+            ? "was deleted"
+            : !isInSeason(myProduct, currentSeason)
+              ? "is not available in this season"
+              : "is not available";
+          throw stopCheckout(
+            409,
+            `${myProduct ? myProduct.name : "a product in your cart"} ${why}. Remove it from the cart and try again`,
+            { productId: item.productId },
+          );
+        }
+        if (myProduct.stock < item.quantity) {
+          throw stopCheckout(
+            409,
+            `${myProduct.name}: only ${myProduct.stock} in stock now, you have ${item.quantity} in the cart. Change the quantity and try again`,
+            { productId: item.productId, stock: myProduct.stock },
+          );
+        }
+        const taken = await Product.findOneAndUpdate(
+          {
+            _id: myProduct._id,
+            isDeleted: false,
+            stock: { $gte: item.quantity },
+          },
+          { $inc: { stock: -item.quantity } },
+          { session, new: true },
+        );
+        if (!taken) {
+          throw stopCheckout(
+            409,
+            `${myProduct.name}: only ${myProduct.stock} in stock now, you have ${item.quantity} in the cart. Change the quantity and try again`,
+            { productId: item.productId, stock: myProduct.stock },
+          );
+        }
+        sales.push({
+          product: String(taken._id),
+          productName: taken.name,
+          type: "SALE",
+          quantity: -item.quantity,
+          stockAfter: taken.stock,
+          referenceType: "ORDER",
+          reason: "order",
+          by: userId,
+        });
+        items.push({
+          productId: item.productId,
+          name: myProduct.name,
+          quantity: item.quantity,
+          price: myProduct.price,
+          unitCost:
+            myProduct.costPrice === null || myProduct.costPrice === undefined
+              ? null
+              : Number(myProduct.costPrice),
+        });
+        total = round2(total + myProduct.price * item.quantity);
+      }
+      const price = calcPrice(total, await getTaxRate(session));
+      const itemsForOffers = items.map((i) => ({
+        ...i,
+        category: (byId.get(String(i.productId)) || {}).category,
+      }));
+      const automatic = await couponService.autoDiscount({
+        items: itemsForOffers,
+      });
+      const bundleSaving = round2(
+        activeItems.reduce(
+          (sum, row) => sum + Number(row.bundleSaving || 0),
+          0,
+        ),
+      );
+      const quoted = await couponService.quoteCoupon({
+        code: couponCode,
+        userId,
+        subtotal: total,
+        items: itemsForOffers,
+      });
+      let discount = round2(
+        automatic.discount + quoted.discount + bundleSaving,
+      );
+      if (discount > price.grandTotal) {
+        discount = price.grandTotal;
+      }
+      const finalTotal = round2(price.grandTotal - discount);
+      const lineSub = items.map((i) => Math.round(i.price * i.quantity * 100));
+      const taxParts = splitMoney(Math.round(price.tax * 100), lineSub);
+      const lineTotals = items.map((i, idx) => lineSub[idx] + taxParts[idx]);
+      const discountWeights = lineTotals.some((v) => v > 0)
+        ? lineTotals
+        : items.map((i) => i.quantity);
+      const discountParts = splitMoney(
+        Math.round(discount * 100),
+        discountWeights,
+      );
+      const snapshot = items.map((i, idx) => {
+        const lineTax = taxParts[idx];
+        const lineTotal = lineTotals[idx];
+        const lineDiscount = discountParts[idx];
+        const units = splitMoney(lineTotal, new Array(i.quantity).fill(1));
+        const unitDiscounts = splitMoney(
+          lineDiscount,
+          new Array(i.quantity).fill(1),
+        );
+        return {
+          ...i,
+          lineSubtotal: lineSub[idx] / 100,
+          allocatedTax: lineTax / 100,
+          lineDiscount: lineDiscount / 100,
+          lineTotal: lineTotal / 100,
+          unitTotals: units.map((u) => u / 100),
+          unitDiscounts: unitDiscounts.map((u) => u / 100),
+        };
+      });
+      if (round2(expectedTotal) !== finalTotal) {
+        throw stopCheckout(
+          409,
+          "the total changed, please check the new total",
+          { currentTotal: finalTotal },
+        );
+      }
+      const created = await Order.create(
+        [
+          {
+            user: userId,
+            items: snapshot,
+            addressId: String(myAddress._id),
+            addressLabel: myAddress.label,
+            addressText: formatAddress(myAddress),
+            phoneSnapshot: String(usedPhone).trim(),
+            subtotal: price.subtotal,
+            taxRate: price.taxRate,
+            tax: price.tax,
+            discount,
+            couponCode: quoted.coupon ? quoted.coupon.code : "",
+            promotionSaving: automatic.discount,
+            bundleSaving,
+            total: finalTotal,
+            idempotencyKey: key || undefined,
+            idempotencyFingerprint: key
+              ? fingerprintOf(snapshot, addressId, usedPhone, finalTotal)
+              : undefined,
+            statusHistory: [
+              { from: null, to: "Pending", by: userId, byRole: "customer" },
+            ],
+          },
+        ],
+        { session },
+      );
+      myOrder = created[0];
+      await couponService.recordUse({
+        coupon: quoted.coupon,
+        userId,
+        orderId: String(myOrder._id),
+        discount: quoted.discount,
+        session,
+      });
+      await Movement.insertMany(
+        sales.map((m) => ({ ...m, referenceId: String(myOrder._id) })),
+        { session },
+      );
+      const keptRows = myCart.items.filter((i) => i.savedForLater);
+      if (keptRows.length > 0) {
+        await Cart.updateOne(
+          { user: userId },
+          { $set: { items: keptRows } },
+          { session },
+        );
+      } else {
+        await Cart.deleteOne({ user: userId }, { session });
+      }
+    });
+  } catch (err) {
+    if (key && err && err.code === 11000) {
+      const first = await Order.findOne({ user: userId, idempotencyKey: key });
+      if (!first) {
+        throw err;
+      }
+      const addressNow = await Address.findOne({
+        _id: addressId,
+        user: userId,
+      });
+      const phoneNow =
+        (typeof phone === "string" && phone.trim()) ||
+        (addressNow && addressNow.phone) ||
+        user.phone;
+      const samePhone =
+        !first.phoneSnapshot ||
+        !phoneNow ||
+        String(first.phoneSnapshot) === String(phoneNow);
+      if (
+        String(first.addressId) !== String(addressId) ||
+        Math.round(Number(expectedTotal) * 100) !==
+          Math.round(Number(first.total) * 100) ||
+        !samePhone
+      ) {
+        throw stopCheckout(
+          409,
+          "this checkout key was already used with another checkout, start the checkout again",
+        );
+      }
+      if (first.idempotencyFingerprint) {
+        const cartNow = await Cart.findOne({ user: userId });
+        if (cartNow && cartNow.items.length > 0) {
+          const rows = await currentRows(cartNow);
+          if (
+            fingerprintOf(rows, addressId, phoneNow, first.total) !==
+            first.idempotencyFingerprint
+          ) {
+            throw stopCheckout(
+              409,
+              "this checkout key was already used with another cart, start the checkout again",
+            );
+          }
+        }
+      }
+      myOrder = first;
+      repeated = true;
+    } else {
+      throw err;
+    }
+  }
+  if (repeated) {
+    return { order: myOrder, repeated: true };
+  }
+  cache.del("productsCache");
+  if (!user.phone) {
+    try {
+      await User.updateOne({ _id: userId }, { phone: myOrder.phoneSnapshot });
+    } catch (err) {
+      logger.error(
+        `saving the phone number on the account failed: ${err.message}`,
+      );
+    }
+  }
+  await notifyAdmins({
+    type: "NEW_ORDER",
+    title: "New order",
+    body: `Order ${shortId(myOrder._id)} - ${myOrder.total} EGP`,
+    link: "/admin/orders",
+  });
+  await sendOrderCreatedMail(myOrder, user);
+  return { order: myOrder, repeated: false };
+};
+
+const returnStatuses = [
+  "Rejected",
+  "Cancelled by Admin",
+  "Cancelled by User",
+  "Refund",
+];
+const stockBackFrom = ["Pending", "Preparing"];
+
+const changeStatus = async (orderId, newStatus, actor) => {
+  if (!mongoose.isValidObjectId(orderId)) {
+    throw stopCheckout(404, "order not found");
+  }
+  const byCustomer = actor.role === "customer";
+  let result;
+  await mongoose.connection.transaction(async (session) => {
+    const filter = { _id: orderId };
+    if (byCustomer) {
+      filter.user = actor.id;
+    }
+    const myOrder = await Order.findOne(filter).session(session);
+    if (!myOrder) {
+      throw stopCheckout(404, "order not found");
+    }
+    if (!canMove(myOrder.status, newStatus, byCustomer)) {
+      if (byCustomer) {
+        throw stopCheckout(
+          400,
+          "this order can not be cancelled anymore (only before it is shipped). Please contact the store",
+        );
+      }
+      throw stopCheckout(
+        400,
+        `can not change the status from ${myOrder.status} to ${newStatus}`,
+        allowedNext(myOrder.status),
+      );
+    }
+    const cameBack =
+      newStatus === "Returned" ||
+      (returnStatuses.includes(newStatus) &&
+        stockBackFrom.includes(myOrder.status));
+    if (cameBack && !myOrder.stockReturned) {
+      const alreadyBack = {};
+      if (newStatus === "Returned") {
+        const received = await Return.find({
+          order: String(myOrder._id),
+          status: "Received",
+        }).session(session);
+        for (const one of received) {
+          for (const row of one.items) {
+            alreadyBack[row.productId] =
+              (alreadyBack[row.productId] || 0) + row.quantity;
+          }
+        }
+      }
+      for (const item of myOrder.items) {
+        const back = Math.min(item.quantity, alreadyBack[item.productId] || 0);
+        const quantity = item.quantity - back;
+        if (quantity <= 0) {
+          continue;
+        }
+        const moved = await Product.findOneAndUpdate(
+          { _id: item.productId },
+          { $inc: { stock: quantity } },
+          { session, new: true },
+        );
+        if (moved) {
+          await Movement.create(
+            [
+              {
+                product: String(moved._id),
+                productName: moved.name,
+                type: "CANCELLATION",
+                quantity,
+                stockAfter: moved.stock,
+                referenceType: "ORDER",
+                referenceId: String(myOrder._id),
+                reason: newStatus,
+                by: actor.id,
+              },
+            ],
+            { session },
+          );
+        }
+      }
+      myOrder.stockReturned = true;
+    }
+    if (newStatus === "Refund") {
+      const paid = await Refund.find({
+        order: String(myOrder._id),
+        status: "Paid",
+      })
+        .session(session)
+        .select("amount");
+      const paidSum = paid.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
+      const total = Number(myOrder.total) || 0;
+      if (Math.round(paidSum * 100) < Math.round(total * 100)) {
+        throw stopCheckout(
+          400,
+          `the money paid back is ${paidSum} of ${total}. The order moves to Refund only when the whole amount was paid back; a partial refund stays in the refunds list`,
+        );
+      }
+    }
+    if (
+      newStatus === "Shipped" ||
+      newStatus === "Delivered" ||
+      newStatus === "Failed Delivery"
+    ) {
+      myOrder.everShipped = true;
+    }
+    if (newStatus === "Delivered" && !myOrder.deliveredAt) {
+      myOrder.deliveredAt = new Date();
+    }
+    const oldStatus = myOrder.status;
+    myOrder.statusHistory.push({
+      from: myOrder.status,
+      to: newStatus,
+      by: actor.id,
+      byRole: actor.role,
+    });
+    myOrder.status = newStatus;
+    await myOrder.save({ session });
+    if (!byCustomer) {
+      await record(
+        { id: actor.id, name: actor.name },
+        {
+          action: "ORDER_STATUS_CHANGED",
+          entity: "Order",
+          entityId: myOrder._id,
+          entityName: shortId(myOrder._id),
+          from: oldStatus,
+          to: newStatus,
+        },
+        session,
+      );
+    }
+    result = myOrder;
+  });
+  cache.del("productsCache");
+  if (actor.role === "admin") {
+    await notifyUser(result.user, {
+      type: "ORDER_STATUS",
+      title: `Your order ${shortId(result._id)} is now ${newStatus}`,
+      link: "/orders",
+    });
+    try {
+      const customer = await User.findById(result.user).select("name email");
+      if (customer && customer.email) {
+        mail
+          .sendMailWithRetry({
+            to: customer.email,
+            subject: `Your order ${shortId(result._id)} is now ${newStatus}`,
+            text: `Hello ${customer.name || ""},\n\nThe status of your order ${shortId(result._id)} changed to: ${newStatus}.\nYou can follow your orders in "My Orders" on our website.\n`,
+          })
+          .catch(() => {});
+      }
+    } catch (err) {
+      logger.error(`order status email failed: ${err.message}`);
+    }
+  } else {
+    await notifyAdmins({
+      type: "ORDER_STATUS",
+      title: `Order ${shortId(result._id)} was cancelled by the customer`,
+      link: "/admin/orders",
+    });
+  }
+  return result;
+};
+
+const returnedPieces = async (ids) => {
+  const liveReturns =
+    ids.length > 0
+      ? await Return.find({ order: { $in: ids }, status: { $ne: "Rejected" } })
+      : [];
+  const back = {};
+  for (const one of liveReturns) {
+    const key = String(one.order);
+    back[key] = back[key] || {};
+    for (const row of one.items) {
+      back[key][row.productId] = (back[key][row.productId] || 0) + row.quantity;
+    }
+  }
+  return back;
+};
+
+const myOrders = async ({ userId, query }) => {
+  const filter = { user: String(userId) };
+  const cursor = readCursor(query);
+  if (cursor) {
+    filter._id = cursorCondition(cursor)._id;
+  }
+  const paging = cursor
+    ? getCursorPaging(query, 10, 50)
+    : getPaging(query, 10, 50);
+  const find = Order.find(filter)
+    .sort(cursor ? "-_id" : "-createdAt")
+    .limit(paging.limit);
+  if (!cursor) {
+    find.skip(paging.skip);
+  }
+  const list = await find;
+  const total = await totalOf({
+    query,
+    skip: paging.skip || 0,
+    rows: list,
+    limit: paging.limit,
+    count: () => Order.countDocuments(filter),
+  });
+  const back = await returnedPieces(list.map((o) => String(o._id)));
+  const data = list.map((o) => {
+    const row = o.toObject();
+    const already = back[String(o._id)] || {};
+    row.items = row.items.map((i) => ({
+      ...i,
+      returnable: Math.max(0, i.quantity - (already[i.productId] || 0)),
+    }));
+    return row;
+  });
+  return {
+    data,
+    page: paging.page || 1,
+    pages: Math.max(1, Math.ceil((total || list.length) / paging.limit)),
+    total,
+    nextCursor:
+      list.length === paging.limit ? String(list[list.length - 1]._id) : null,
+  };
+};
+
+const myOrder = async ({ userId, orderId }) => {
+  v.objectId(orderId, "order");
+  const found = await Order.findOne({ _id: orderId, user: String(userId) });
+  if (!found) {
+    throw new AppError("order not found", 404);
+  }
+  return found;
+};
+
+const readOrderFilters = async (query) => {
+  const filter = {};
+  if (query.status) {
+    filter.status = String(query.status);
+  }
+  if (query.status && !Order.statuses.includes(query.status)) {
+    const err = new AppError("status is not valid", 400);
+    err.data = Order.statuses;
+    throw err;
+  }
+  const { from, to, customer } = query;
+  if (from !== undefined || to !== undefined) {
+    filter.createdAt = {};
+    if (from !== undefined && from !== "") {
+      filter.createdAt.$gte = v.day(from, "from");
+    }
+    if (to !== undefined && to !== "") {
+      const day = String(to);
+      v.day(day, "to");
+      const next = new Date(day + "T00:00:00.000Z");
+      next.setUTCDate(next.getUTCDate() + 1);
+      filter.createdAt.$lt = cairoMidnight(next.toISOString().slice(0, 10));
+    }
+    if (
+      filter.createdAt.$gte &&
+      filter.createdAt.$lt &&
+      filter.createdAt.$gte >= filter.createdAt.$lt
+    ) {
+      throw new AppError("from can not be after to", 400);
+    }
+    if (Object.keys(filter.createdAt).length === 0) {
+      delete filter.createdAt;
+    }
+  }
+  if (customer !== undefined && String(customer).trim() !== "") {
+    const word = String(customer)
+      .trim()
+      .slice(0, 60)
+      .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const found = await User.find(
+      {
+        $or: [
+          { name: new RegExp(word, "i") },
+          { email: new RegExp(word, "i") },
+        ],
+      },
+      { _id: true },
+    ).limit(200);
+    filter.user = { $in: found.map((u) => String(u._id)) };
+  }
+  return filter;
+};
+
+const allOrders = async (query) => {
+  const filter = await readOrderFilters(query);
+  const cursor = readCursor(query);
+  if (cursor) {
+    filter._id = cursorCondition(cursor)._id;
+  }
+  const paging = cursor
+    ? getCursorPaging(query, 10, 50)
+    : getPaging(query, 10, 50);
+  const find = Order.find(filter)
+    .sort(cursor ? "-_id" : "-createdAt")
+    .limit(paging.limit);
+  if (!cursor) {
+    find.skip(paging.skip);
+  }
+  const list = await find;
+  const total = await totalOf({
+    query,
+    skip: paging.skip || 0,
+    rows: list,
+    limit: paging.limit,
+    count: () => Order.countDocuments(filter),
+  });
+  const ids = [...new Set(list.map((o) => o.user))].filter((id) =>
+    mongoose.isValidObjectId(id),
+  );
+  const users = await User.find(
+    { _id: { $in: ids } },
+    { name: true, email: true },
+  );
+  const data = list.map((o) => {
+    const u = users.find((x) => String(x._id) === o.user);
+    return {
+      ...o.toObject(),
+      userName: u ? u.name : "",
+      userEmail: u ? u.email : "",
+    };
+  });
+  return {
+    data,
+    page: paging.page || 1,
+    pages: Math.max(1, Math.ceil((total || list.length) / paging.limit)),
+    total,
+    nextCursor:
+      list.length === paging.limit ? String(list[list.length - 1]._id) : null,
+  };
+};
+
+module.exports = {
+  checkout,
+  changeStatus,
+  myOrders,
+  myOrder,
+  allOrders,
+  returnedPieces,
+  fingerprintOf,
+  sendOrderCreatedMail,
+};

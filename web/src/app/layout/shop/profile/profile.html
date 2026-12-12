@@ -1,0 +1,149 @@
+<div class="container py-4">
+  <div class="account-nav">
+    <a routerLink="/profile" routerLinkActive="active">My profile</a>
+    <a routerLink="/orders" routerLinkActive="active">My orders</a>
+    <a routerLink="/wishlist" routerLinkActive="active">Wishlist</a>
+    <a routerLink="/addresses" routerLinkActive="active">Addresses</a>
+    <a routerLink="/notifications" routerLinkActive="active">Notifications</a>
+  </div>
+  <div class="page-head"><h1>My Profile</h1></div>
+  @if(!auth.isLoggedIn){
+  <p>Please <a routerLink="/login">login</a>.</p>
+  } @else{ @if(error){
+  <div class="alert alert-danger" role="alert">{{error}}</div>
+  } @if(saved){
+  <div class="alert alert-success">Saved</div>
+  }
+  <form [formGroup]="profileForm" (ngSubmit)="save()" style="max-width: 420px">
+    <div class="text-muted mb-2">Email: {{auth.user?.email}}</div>
+    <input
+      class="form-control mb-2"
+      formControlName="name"
+      placeholder="Name"
+      aria-label="Name"
+    />
+    <input
+      class="form-control mb-2"
+      formControlName="phone"
+      placeholder="Phone number"
+      aria-label="Phone number"
+    />
+    <button class="btn btn-primary" type="submit" [disabled]="sending">
+      {{sending ? 'Saving...' : 'Save'}}
+    </button>
+  </form>
+
+  <h2 class="h5 mt-4">What I want to hear about</h2>
+  @if(preferencesSaved){
+  <div class="alert alert-success" role="status">Saved</div>
+  } @if(preferencesError){
+  <div class="alert alert-warning" role="alert">
+    {{preferencesError}}
+    <button
+      class="btn btn-sm btn-link"
+      type="button"
+      (click)="retryPreferences()"
+    >
+      Try again
+    </button>
+  </div>
+  } @if(!preferencesLoaded && !preferencesError){
+  <p class="text-muted">Loading your choices...</p>
+  } @if(preferencesLoaded){
+  <div class="panel mb-3" style="max-width: 420px">
+    <div class="form-check">
+      <input
+        class="form-check-input"
+        type="checkbox"
+        id="pref-inapp"
+        [(ngModel)]="preferences.inApp"
+        [ngModelOptions]="{standalone:true}"
+      />
+      <label class="form-check-label" for="pref-inapp"
+        >Show me notices inside the website</label
+      >
+    </div>
+    <div class="form-check">
+      <input
+        class="form-check-input"
+        type="checkbox"
+        id="pref-email"
+        [(ngModel)]="preferences.email"
+        [ngModelOptions]="{standalone:true}"
+      />
+      <label class="form-check-label" for="pref-email"
+        >Write to me by email</label
+      >
+    </div>
+    <div class="form-check">
+      <input
+        class="form-check-input"
+        type="checkbox"
+        id="pref-orders"
+        [(ngModel)]="preferences.orderUpdates"
+        [ngModelOptions]="{standalone:true}"
+      />
+      <label class="form-check-label" for="pref-orders"
+        >My orders and things back in stock</label
+      >
+    </div>
+    <div class="form-check mb-2">
+      <input
+        class="form-check-input"
+        type="checkbox"
+        id="pref-promos"
+        [(ngModel)]="preferences.promotions"
+        [ngModelOptions]="{standalone:true}"
+      />
+      <label class="form-check-label" for="pref-promos"
+        >Offers and discounts</label
+      >
+    </div>
+    <button class="btn btn-primary" type="button" (click)="savePreferences()">
+      Save my choices
+    </button>
+  </div>
+  }
+
+  <h2 class="h5 mt-4">My devices</h2>
+  <p class="text-muted">
+    The browsers where you are logged in. A login lasts 30 days.
+  </p>
+  @if(sessionsLoading){
+  <p class="text-muted">Loading your devices...</p>
+  }
+  <ul class="list-group mb-3" style="max-width: 640px">
+    @for(s of sessions; track s.id){
+    <li
+      class="list-group-item d-flex justify-content-between align-items-center"
+    >
+      <span>
+        {{s.device}} @if(s.current){
+        <span class="badge bg-success">this device</span> } <br /><small
+          class="text-muted"
+          >last used {{s.lastUsedAt | date:'medium'}}</small
+        >
+      </span>
+      @if(!s.current){
+      <button
+        class="btn btn-sm btn-outline-danger"
+        type="button"
+        [disabled]="!!closingSession"
+        (click)="closeSession(s.id)"
+      >
+        {{closingSession == s.id ? 'Closing...' : 'Close'}}
+      </button>
+      }
+    </li>
+    }
+  </ul>
+  <button
+    class="btn btn-outline-danger"
+    type="button"
+    [disabled]="loggingOut"
+    (click)="logoutAll()"
+  >
+    {{loggingOut ? 'Closing the devices...' : 'Logout from all devices'}}
+  </button>
+  }
+</div>

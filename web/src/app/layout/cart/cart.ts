@@ -1,0 +1,597 @@
+import { environment } from "../../../environments/environment";
+import { ChangeDetectorRef, Component, inject, OnInit } from "@angular/core";
+import { FormControl, FormGroup, ReactiveFormsModule } from "@angular/forms";
+import { RouterLink } from "@angular/router";
+import { ProductAPIService } from "../../core/services/product-apiservice";
+import { GuestCartService } from "../../core/services/guest-cart-service";
+import { AuthService } from "../../core/services/auth-service";
+import { ShopService } from "../../core/services/shop-service";
+import { ICartRow, ICouponQuote } from "../../core/models/cart.model";
+import { IAddress, IOrder, addressText } from "../../core/models/user.model";
+import { phoneProblem } from "../../core/validators/phone";
+
+@Component({
+  imports: [RouterLink, ReactiveFormsModule],
+  selector: "app-cart",
+  styleUrl: "./cart.css",
+  templateUrl: "./cart.html",
+})
+export class Cart implements OnInit {
+  rowsList: ICartRow[] = [];
+  savedList: ICartRow[] = [];
+  addressesList: IAddress[] = [];
+  text = addressText;
+  hasPriceChanges = false;
+  taxRate = 0;
+  placing = false;
+  private readonly keyName = "checkoutKey";
+  staticURL = environment.filesURL;
+  error = "";
+  customerNote = "";
+  newOrder: IOrder | null = null;
+  quote: ICouponQuote | null = null;
+  appliedCode = "";
+  couponMessage = "";
+  applyingCoupon = false;
+  cartState: "loading" | "ready" | "failed" = "loading";
+  cartError = "";
+  addressState: "loading" | "ready" | "failed" = "loading";
+  addressError = "";
+  busyIds: string[] = [];
+
+  couponForm = new FormGroup({
+    code: new FormControl(""),
+  });
+
+  checkoutForm = new FormGroup({
+    addressId: new FormControl(""),
+    phone: new FormControl(""),
+  });
+
+  private _productService = inject(ProductAPIService);
+  private _guestCart = inject(GuestCartService);
+  private _shop = inject(ShopService);
+  private _cdr = inject(ChangeDetectorRef);
+  auth = inject(AuthService);
+
+  fillPhone() {
+    const chosen = this.addressesList.find(
+      (a) => a._id == this.checkoutForm.value.addressId,
+    );
+    this.checkoutForm.patchValue({
+      phone: chosen?.phone || this.auth.user?.phone || "",
+    });
+  }
+
+  ngOnInit(): void {
+    this.loadCart();
+    if (this.auth.isLoggedIn) {
+      this.loadAddresses();
+    }
+  }
+
+  loadAddresses() {
+    this.addressState = "loading";
+    this.addressError = "";
+    this._shop.getAddresses().subscribe({
+      next: (res) => {
+        this.addressesList = res.data;
+        const def = res.data.find((a) => a.isDefault);
+        this.checkoutForm.patchValue({ addressId: def ? def._id : "" });
+        this.fillPhone();
+        this.addressState = "ready";
+        this._cdr.detectChanges();
+      },
+      error: (err) => {
+        this.addressesList = [];
+        this.addressError =
+          err.error?.error ||
+          "could not load your addresses now. Try again in a moment.";
+        this.addressState = "failed";
+        this._cdr.detectChanges();
+      },
+    });
+  }
+
+  isBusy(productId: string) {
+    return this.busyIds.includes(productId);
+  }
+
+  private setBusy(productId: string, on: boolean) {
+    if (on) {
+      if (!this.busyIds.includes(productId)) {
+        this.busyIds = this.busyIds.concat(productId);
+      }
+      return;
+    }
+    this.busyIds = this.busyIds.filter((id) => id != productId);
+  }
+
+  private failLoad(message: string) {
+    if (this.rowsList.length == 0) {
+      this.cartError = message;
+      this.cartState = "failed";
+      return;
+    }
+    this.error = message;
+    this.cartState = "ready";
+  }
+
+  private restoreQuantity(
+    input: HTMLInputElement,
+    productId: string,
+    fallback: number,
+  ) {
+    const fresh = this.rowsList.find((r) => r.productId == productId);
+    input.value = String(fresh ? fresh.quantity : fallback);
+    this._cdr.detectChanges();
+  }
+
+  retryCart() {
+    this.loadCart();
+  }
+
+  loadCart(done?: () => void) {
+    if (this.cartState != "ready") {
+      this.cartState = "loading";
+    }
+    this.cartError = "";
+    if (this.auth.isLoggedIn) {
+      this._shop.getCart().subscribe({
+        next: (res) => {
+          this.rowsList = res.data.items;
+          this.savedList =
+            (res.data as unknown as { savedItems?: ICartRow[] }).savedItems ||
+            [];
+          this.hasPriceChanges = res.data.hasPriceChanges;
+          this.taxRate = res.data.taxRate || 0;
+          this.customerNote = "";
+          this.cartState = "ready";
+          this.refreshQuote();
+          this._cdr.detectChanges();
+          if (done) {
+            done();
+          }
+        },
+        error: (err) => {
+          if (err.status === 403) {
+            this.rowsList = [];
+            this.customerNote =
+              "The cart is for customers only. You are logged in as an admin, so there is no cart to show here.";
+            this.cartState = "ready";
+          } else {
+            this.failLoad(
+              err.error?.error ||
+                "the cart could not be loaded now. Try again in a moment.",
+            );
+          }
+          this._cdr.detectChanges();
+          if (done) {
+            done();
+          }
+        },
+      });
+    } else {
+      this.loadGuestCart(done);
+    }
+  }
+
+  loadGuestCart(done?: () => void) {
+    const items = this._guestCart.getItems();
+    if (items.length == 0) {
+      this.rowsList = [];
+      this.cartState = "ready";
+      this._cdr.detectChanges();
+      if (done) {
+        done();
+      }
+      return;
+    }
+    this._productService
+      .getAllProducts("ids=" + items.map((i) => i.productId).join(","))
+      .subscribe({
+        next: (res) => {
+          const rows: ICartRow[] = [];
+          this.hasPriceChanges = false;
+          for (const item of items) {
+            const myProduct = res.data.find((p) => p._id == item.productId);
+            if (!myProduct) {
+              rows.push({
+                productId: item.productId,
+                name: "Product not available anymore",
+                slug: "",
+                imgURL: "",
+                quantity: item.quantity,
+                priceWhenAdded: item.price,
+                currentPrice: item.price,
+                isPriceChanged: false,
+                priceChange: null,
+                isUnavailable: true,
+              });
+              continue;
+            }
+            const isPriceChanged = myProduct.price != item.price;
+            if (isPriceChanged) {
+              this.hasPriceChanges = true;
+            }
+            rows.push({
+              productId: item.productId,
+              name: myProduct.name,
+              slug: myProduct.slug,
+              imgURL: myProduct.imgURL,
+              quantity: item.quantity,
+              priceWhenAdded: item.price,
+              currentPrice: myProduct.price,
+              isPriceChanged,
+              priceChange: isPriceChanged
+                ? myProduct.price > item.price
+                  ? "up"
+                  : "down"
+                : null,
+              isUnavailable: !myProduct.isAvailable,
+              reason: myProduct.isAvailable
+                ? null
+                : myProduct.outOfStock
+                  ? "stock"
+                  : "hidden",
+              stockLeft: myProduct.stockLeft,
+              overStock:
+                myProduct.isAvailable &&
+                myProduct.stockLeft !== null &&
+                myProduct.stockLeft !== undefined &&
+                item.quantity > myProduct.stockLeft,
+            });
+          }
+          this.rowsList = rows;
+          this.cartState = "ready";
+          this._cdr.detectChanges();
+          if (done) {
+            done();
+          }
+        },
+        error: (err) => {
+          this.failLoad(
+            err.error?.error ||
+              "could not load the products of your cart. The pieces are still saved in this browser. Try again in a moment.",
+          );
+          this._cdr.detectChanges();
+          if (done) {
+            done();
+          }
+        },
+      });
+  }
+
+  changeQuantity(row: ICartRow, event: Event) {
+    const input = event.target as HTMLInputElement;
+    const quantity = Number(input.value);
+    if (this.isBusy(row.productId)) {
+      return;
+    }
+    if (this.auth.isLoggedIn) {
+      this.setBusy(row.productId, true);
+      this._shop.setQuantity(row.productId, quantity).subscribe({
+        next: () => {
+          this.setBusy(row.productId, false);
+          this.loadCart();
+        },
+        error: (err) => {
+          this.setBusy(row.productId, false);
+          this.error = err.error?.error || "could not change the quantity";
+          this.loadCart(() =>
+            this.restoreQuantity(input, row.productId, row.quantity),
+          );
+        },
+      });
+    } else {
+      this._guestCart.setQuantity(row.productId, quantity);
+      this.loadCart(() =>
+        this.restoreQuantity(input, row.productId, row.quantity),
+      );
+    }
+  }
+
+  acceptPrice(row: ICartRow) {
+    if (this.isBusy(row.productId)) {
+      return;
+    }
+    if (this.auth.isLoggedIn) {
+      this.setBusy(row.productId, true);
+      this._shop.acceptPrices(row.productId).subscribe({
+        next: () => {
+          this.setBusy(row.productId, false);
+          this.loadCart();
+        },
+        error: (err) => {
+          this.setBusy(row.productId, false);
+          this.error = err.error?.error || "could not take the new price";
+          this._cdr.detectChanges();
+        },
+      });
+    } else {
+      this._guestCart.setPrice(row.productId, row.currentPrice);
+      this.loadCart();
+    }
+  }
+
+  keepForLater(row: ICartRow) {
+    if (!this.auth.isLoggedIn) {
+      this.error =
+        "Keep for later works when you are logged in, so the pieces stay in your cart on every device.";
+      return;
+    }
+    if (this.isBusy(row.productId)) {
+      return;
+    }
+    this.setBusy(row.productId, true);
+    this._shop.saveForLater(row.productId, true).subscribe({
+      next: () => {
+        this.setBusy(row.productId, false);
+        this.loadCart();
+      },
+      error: (err) => {
+        this.setBusy(row.productId, false);
+        this.error = err.error?.error || "could not keep this piece for later";
+        this._cdr.detectChanges();
+      },
+    });
+  }
+
+  moveBack(row: ICartRow) {
+    if (this.isBusy(row.productId)) {
+      return;
+    }
+    this.setBusy(row.productId, true);
+    this._shop.saveForLater(row.productId, false).subscribe({
+      next: () => {
+        this.setBusy(row.productId, false);
+        this.loadCart();
+      },
+      error: (err) => {
+        this.setBusy(row.productId, false);
+        this.error = err.error?.error || "could not move it back to the cart";
+        this._cdr.detectChanges();
+      },
+    });
+  }
+
+  deleteItem(row: ICartRow) {
+    if (this.isBusy(row.productId)) {
+      return;
+    }
+    if (this.auth.isLoggedIn) {
+      this.setBusy(row.productId, true);
+      this._shop.deleteItem(row.productId).subscribe({
+        next: () => {
+          this.setBusy(row.productId, false);
+          this.loadCart();
+        },
+        error: (err) => {
+          this.setBusy(row.productId, false);
+          this.error =
+            err.error?.error || "could not remove this piece from the cart";
+          this.loadCart();
+        },
+      });
+    } else {
+      this._guestCart.deleteItem(row.productId);
+      this.loadCart();
+    }
+  }
+
+  checkout() {
+    this.error = "";
+    const v = this.checkoutForm.value;
+    if (!v.addressId || !v.phone) {
+      this.error = "Choose an address and write your phone number";
+      return;
+    }
+    const phoneIssue = phoneProblem(v.phone);
+    if (phoneIssue) {
+      this.error =
+        phoneIssue.charAt(0).toUpperCase() + phoneIssue.slice(1) + ".";
+      return;
+    }
+    if (this.placing) {
+      return;
+    }
+    this.placing = true;
+    const checkoutKey = this.keyForCheckout(
+      v.addressId + "|" + this.shownFinal,
+    );
+    this._shop
+      .placeOrder(
+        v.addressId,
+        v.phone,
+        this.shownFinal,
+        checkoutKey,
+        this.appliedCode,
+      )
+      .subscribe({
+        next: (res) => {
+          this.placing = false;
+          sessionStorage.removeItem(this.keyName);
+          this.newOrder = res.data;
+          this.rowsList = [];
+          this.quote = null;
+          this.appliedCode = "";
+          this.couponMessage = "";
+          this.couponForm.patchValue({ code: "" });
+          this._cdr.detectChanges();
+        },
+        error: (err) => {
+          this.placing = false;
+          if (err.status === 400 || err.status === 409) {
+            sessionStorage.removeItem(this.keyName);
+          }
+          this.error = err.error?.error || "order failed";
+          if (err.error?.data?.currentTotal !== undefined) {
+            this.error =
+              "The total changed to " +
+              err.error.data.currentTotal +
+              ". Check the cart, then place the order again.";
+          }
+          this.loadCart();
+        },
+      });
+  }
+
+  private keyForCheckout(fingerprint: string) {
+    const saved = sessionStorage.getItem(this.keyName);
+    if (saved) {
+      const parts = saved.split("|");
+      if (
+        parts.length > 1 &&
+        parts[0] &&
+        parts.slice(1).join("|") === fingerprint
+      ) {
+        return parts[0];
+      }
+    }
+    const key = crypto.randomUUID();
+    sessionStorage.setItem(this.keyName, key + "|" + fingerprint);
+    return key;
+  }
+
+  get total() {
+    let sum = 0;
+    for (const row of this.rowsList) {
+      if (row.isUnavailable) {
+        continue;
+      }
+      sum = Math.round((sum + row.currentPrice * row.quantity) * 100) / 100;
+    }
+    return sum;
+  }
+
+  get tax() {
+    return Math.round(this.total * this.taxRate) / 100;
+  }
+
+  get grandTotal() {
+    return (
+      Math.round(
+        (this.total + Math.round(this.total * this.taxRate) / 100) * 100,
+      ) / 100
+    );
+  }
+
+  private quoteItems() {
+    return this.rowsList
+      .filter((r) => !r.isUnavailable)
+      .map((r) => ({
+        productId: r.productId,
+        price: r.currentPrice,
+        quantity: r.quantity,
+        category: r.category || "",
+        bundleSaving: r.bundleSaving || 0,
+      }));
+  }
+
+  refreshQuote() {
+    if (!this.auth.isLoggedIn) {
+      this.quote = null;
+      return;
+    }
+    const items = this.quoteItems();
+    if (items.length === 0) {
+      this.quote = null;
+      this.applyingCoupon = false;
+      this._cdr.detectChanges();
+      return;
+    }
+    this._shop
+      .checkCoupon({ code: this.appliedCode, subtotal: this.total, items })
+      .subscribe({
+        next: (res) => {
+          this.quote = res.data;
+          this.couponMessage = "";
+          this.applyingCoupon = false;
+          this._cdr.detectChanges();
+        },
+        error: (err) => {
+          this.quote = null;
+          this.applyingCoupon = false;
+          if (this.appliedCode) {
+            this.couponMessage =
+              err.error?.error || "this coupon can not be used now";
+            this.appliedCode = "";
+            this.couponForm.patchValue({ code: "" });
+            this.refreshQuote();
+            return;
+          }
+          this._cdr.detectChanges();
+        },
+      });
+  }
+
+  applyCoupon() {
+    if (this.applyingCoupon) {
+      return;
+    }
+    const code = String(this.couponForm.value.code || "").trim();
+    if (!code) {
+      this.couponMessage = "Write a coupon code first";
+      return;
+    }
+    this.applyingCoupon = true;
+    this.appliedCode = code;
+    this.refreshQuote();
+  }
+
+  clearCoupon() {
+    this.appliedCode = "";
+    this.couponForm.patchValue({ code: "" });
+    this.couponMessage = "";
+    this.refreshQuote();
+  }
+
+  get shownProducts() {
+    return this.quote ? this.quote.subtotal : this.total;
+  }
+
+  get shownTaxRate() {
+    return this.quote ? this.quote.taxRate : this.taxRate;
+  }
+
+  get shownTax() {
+    return this.quote ? this.quote.tax : this.tax;
+  }
+
+  get shownAutoDiscount() {
+    return this.quote ? this.quote.autoDiscount : 0;
+  }
+
+  get shownCouponDiscount() {
+    return this.quote ? this.quote.couponDiscount : 0;
+  }
+
+  get shownFinal() {
+    return this.quote ? this.quote.finalTotal : this.grandTotal;
+  }
+
+  get hasOverStock() {
+    return this.rowsList.some((r) => r.overStock);
+  }
+
+  reasonText(row: ICartRow) {
+    if (row.reason == "deleted") {
+      return "deleted";
+    }
+    if (row.reason == "season") {
+      return "not available in this season";
+    }
+    if (row.reason == "stock") {
+      return "out of stock";
+    }
+    return "not available";
+  }
+
+  get hasUnavailable() {
+    return this.rowsList.some((r) => r.isUnavailable);
+  }
+
+  rowTotal(row: ICartRow) {
+    return Math.round(row.currentPrice * row.quantity * 100) / 100;
+  }
+}

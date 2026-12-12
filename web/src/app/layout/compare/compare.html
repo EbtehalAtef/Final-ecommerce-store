@@ -1,0 +1,83 @@
+<div class="container py-4">
+  <div class="page-head"><h1>Compare products</h1></div>
+  @if(message){
+  <div class="alert alert-danger">{{message}}</div>
+  } @if(loading){
+  <div class="skeleton skeleton-line"></div>
+  <div class="skeleton skeleton-line short"></div>
+  } @else if(products.length == 0){
+  <p class="text-muted">
+    Nothing to compare yet. Pick products from the
+    <a routerLink="/products">products page</a> with the "Compare" button.
+  </p>
+  } @else{
+  <div class="d-flex justify-content-between mb-2">
+    <span class="text-muted">{{products.length}} product(s)</span>
+    <button
+      class="btn btn-sm btn-outline-danger"
+      type="button"
+      (click)="clear()"
+    >
+      Clear the comparison
+    </button>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr>
+          <th scope="col">Spec</th>
+          @for(p of products; track p._id){
+          <th scope="col">
+            <img
+              [src]="staticURL + p.imgURL"
+              width="80"
+              height="80"
+              style="object-fit: cover"
+              [alt]="p.name"
+              class="d-block mb-1 rounded"
+            />
+            <a [routerLink]="['/product',p.slug]">{{p.name}}</a>
+            <div class="fw-bold">{{p.price}} EGP</div>
+            <button
+              class="btn btn-sm btn-outline-danger mt-1"
+              type="button"
+              (click)="remove(p)"
+            >
+              Remove
+            </button>
+          </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Brand</th>
+          @for(p of products; track p._id){
+          <td>{{p.brand || '-'}}</td>
+          }
+        </tr>
+        <tr>
+          <th scope="row">Season</th>
+          @for(p of products; track p._id){
+          <td>{{p.season || 'all year'}}</td>
+          }
+        </tr>
+        <tr>
+          <th scope="row">In stock</th>
+          @for(p of products; track p._id){
+          <td>{{p.isAvailable ? 'yes' : 'no'}}</td>
+          }
+        </tr>
+        @for(spec of specs; track spec){
+        <tr>
+          <th scope="row">{{spec}}</th>
+          @for(p of products; track p._id){
+          <td>{{valueOf(p,spec)}}</td>
+          }
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  }
+</div>

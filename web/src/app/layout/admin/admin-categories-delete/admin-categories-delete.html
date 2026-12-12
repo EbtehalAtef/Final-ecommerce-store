@@ -1,0 +1,27 @@
+<app-confirm-delete
+  title="Delete category"
+  listPath="/admin/categories"
+  entityLabel="category"
+  loadUrl="/category"
+  removeUrl="/category/"
+  invalidMessage="Invalid category ID."
+  notFoundMessage="Could not load this category. It may no longer exist. Return to the list and try again."
+  (loaded)="onLoaded($event)"
+>
+  <ng-template #details let-r>
+    <div><strong>{{r.name}}</strong></div>
+    <div class="small text-muted">Slug: {{r.slug}}</div>
+    <div class="small text-muted">
+      Parent: {{parentLabel}} | Visible: {{r.isVisible}}
+    </div>
+    @if(!r.parent){
+    <div class="small text-muted">
+      If this main category has subcategories, they are deleted with it.
+    </div>
+    }
+    <div class="small text-muted">
+      A category that still has products can not be deleted: move or delete its
+      products first.
+    </div>
+  </ng-template>
+</app-confirm-delete>

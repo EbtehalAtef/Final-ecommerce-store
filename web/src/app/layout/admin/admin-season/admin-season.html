@@ -1,0 +1,41 @@
+<h3>Current season</h3>
+@if(loadError){
+<div class="alert alert-warning" role="alert">
+  {{loadError}}
+  <button class="btn btn-sm btn-link" type="button" (click)="load()">
+    Try again
+  </button>
+</div>
+}
+<p>
+  The customers see only the products of the season you choose here (and the
+  products that have no season).
+</p>
+@if(message){
+<div class="alert alert-danger" role="alert">{{message}}</div>
+}
+<p>
+  Now:
+  <strong>{{season ? season : 'no season (all products are shown)'}}</strong>
+</p>
+<button
+  [class]="season == 'Winter' ? 'btn btn-primary me-2' : 'btn btn-outline-primary me-2'"
+  [disabled]="!loaded || !!busy"
+  (click)="choose('Winter')"
+>
+  {{busy == 'Winter' ? 'Saving...' : 'Winter'}}
+</button>
+<button
+  [class]="season == 'Summer' ? 'btn btn-primary me-2' : 'btn btn-outline-primary me-2'"
+  [disabled]="!loaded || !!busy"
+  (click)="choose('Summer')"
+>
+  {{busy == 'Summer' ? 'Saving...' : 'Summer'}}
+</button>
+<button
+  [class]="!season ? 'btn btn-primary' : 'btn btn-outline-primary'"
+  [disabled]="!loaded || !!busy"
+  (click)="choose('All')"
+>
+  {{busy == 'All' ? 'Saving...' : 'Show all products'}}
+</button>

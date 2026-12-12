@@ -1,0 +1,33 @@
+<h3>Messages</h3>
+@if(message){
+<div class="alert alert-danger" role="alert">{{message}}</div>
+} @if(messagesList.length == 0 && !message){
+<div class="alert alert-info">
+  No messages yet. The customers write them from the Contact page.
+</div>
+} @for(m of messagesList; track m._id){
+<div class="border rounded p-3 mb-2" [class.bg-light]="m.isSeen">
+  <strong>{{m.name}}</strong> ({{m.email}}) - {{m.status}} @if(!m.isSeen){
+  <span class="badge bg-primary">New</span> } @if(m.order){
+  <div class="small">
+    About order <strong>{{m.order.shortId}}</strong> ({{m.order.status}},
+    {{m.order.total}} EGP) <a routerLink="/admin/orders">Open orders</a>
+  </div>
+  }
+  <p class="mb-2">{{m.message}}</p>
+  <a
+    class="btn btn-sm btn-outline-primary me-1"
+    [routerLink]="['/admin/messages/edit',m._id]"
+    >Open / Edit</a
+  ><a
+    class="btn btn-sm btn-danger"
+    [routerLink]="['/admin/messages/delete',m._id]"
+    >Delete</a
+  >
+</div>
+}
+<app-pager
+  [page]="page"
+  [pages]="pages"
+  (pageChange)="changePage($event)"
+></app-pager>

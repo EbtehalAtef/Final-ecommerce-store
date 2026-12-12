@@ -1,0 +1,52 @@
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h3 class="mb-0">Home sections</h3>
+  <a class="btn btn-primary" routerLink="/admin/home-sections/add"
+    >Add section</a
+  >
+</div>
+@if(message){
+<div class="alert alert-danger" role="alert">{{message}}</div>
+} @if(loading){
+<p class="text-muted">Loading the home sections...</p>
+} @else if(sectionsList.length == 0 && !message){
+<div class="alert alert-info">
+  No home sections yet. Add sections such as Best Sellers and New Arrivals, then
+  choose the products of each one from its Edit page.
+</div>
+}
+<div class="table-responsive">
+  <table class="table align-middle">
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Slug</th>
+        <th>Order on the home page</th>
+        <th>Visible</th>
+        <th>Products</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for(s of sectionsList; track s._id){
+      <tr>
+        <td>{{s.title}}</td>
+        <td>{{s.slug}}</td>
+        <td>{{s.sortOrder ?? 0}}</td>
+        <td>{{s.isVisible}}</td>
+        <td>{{s.products.length}}</td>
+        <td>
+          <a
+            class="btn btn-sm btn-outline-primary me-1"
+            [routerLink]="['/admin/home-sections/edit',s._id]"
+            >Edit</a
+          ><a
+            class="btn btn-sm btn-danger"
+            [routerLink]="['/admin/home-sections/delete',s._id]"
+            >Delete</a
+          >
+        </td>
+      </tr>
+      }
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,204 @@
+import { ChangeDetectorRef, Component, inject, OnInit } from "@angular/core";
+import {
+  FormControl,
+  FormGroup,
+  FormsModule,
+  ReactiveFormsModule,
+} from "@angular/forms";
+import { environment } from "../../../../environments/environment";
+import { AdminService } from "../../../core/services/admin-service";
+import { ContentService } from "../../../core/services/content-service";
+import { IStore } from "../../../core/models/content.model";
+
+@Component({
+  imports: [ReactiveFormsModule, FormsModule],
+  selector: "app-admin-settings",
+  templateUrl: "./admin-settings.html",
+})
+export class AdminSettings implements OnInit {
+  store: IStore = {
+    logo: "",
+    storeName: "Store",
+    contactEmail: "",
+    contactPhone: "",
+    contactAddress: "",
+    heroTitle: "",
+    heroText: "",
+    heroImage: "",
+  };
+  message = "";
+  loadError = "";
+  saved = "";
+  saving = false;
+  loaded = false;
+  logoFile: File | null = null;
+  uploading = "";
+  heroFile: File | null = null;
+  windowDays: number | null = null;
+  windowSaved = "";
+  windowProblem = "";
+  windowLoading = false;
+  windowSaving = false;
+  staticURL = environment.filesURL;
+  storeForm = new FormGroup({
+    storeName: new FormControl(""),
+    contactEmail: new FormControl(""),
+    contactPhone: new FormControl(""),
+    contactAddress: new FormControl(""),
+    heroTitle: new FormControl(""),
+    heroText: new FormControl(""),
+  });
+  private _admin = inject(AdminService);
+  private _content = inject(ContentService);
+  private _cdr = inject(ChangeDetectorRef);
+
+  ngOnInit(): void {
+    this.load();
+    this.loadWindow();
+  }
+
+  loadWindow() {
+    this.windowLoading = true;
+    this._admin.getOne<{ days: number }>("/setting/return-window").subscribe({
+      next: (res) => {
+        this.windowDays = res.data.days;
+        this.windowLoading = false;
+        this._cdr.detectChanges();
+      },
+      error: (err) => {
+        this.windowDays = null;
+        this.windowLoading = false;
+        this.windowProblem =
+          err.error?.error || "could not load the return window";
+        this._cdr.detectChanges();
+      },
+    });
+  }
+
+  saveWindow() {
+    if (this.windowSaving || this.windowDays === null) {
+      return;
+    }
+    this.windowSaved = "";
+    const typed = Number(this.windowDays);
+    if (!Number.isInteger(typed) || typed < 0 || typed > 365) {
+      this.windowProblem = "The days have to be a whole number from 0 to 365";
+      this._cdr.detectChanges();
+      return;
+    }
+    this.windowProblem = "";
+    this.windowSaving = true;
+    this._admin
+      .update<{ days: number }>("/setting/return-window", { days: typed })
+      .subscribe({
+        next: (res) => {
+          this.windowSaving = false;
+          this.windowDays = res.data.days;
+          this.windowSaved = "Return window saved.";
+          this._cdr.detectChanges();
+        },
+        error: (err) => {
+          this.windowSaving = false;
+          this.windowProblem =
+            err.error?.error || "could not save the return window";
+          this._cdr.detectChanges();
+        },
+      });
+  }
+
+  load() {
+    this.loadError = "";
+    this._content.getStore().subscribe({
+      next: (res) => {
+        this.loaded = true;
+        this.store = res.data;
+        this.storeForm.patchValue({
+          storeName: res.data.storeName,
+          contactEmail: res.data.contactEmail,
+          contactPhone: res.data.contactPhone,
+          contactAddress: res.data.contactAddress,
+          heroTitle: res.data.heroTitle,
+          heroText: res.data.heroText,
+        });
+        this._content.refreshStore();
+        this._cdr.detectChanges();
+      },
+      error: (err) => {
+        this.loadError =
+          err.error?.error || "could not load the store settings";
+        this._cdr.detectChanges();
+      },
+    });
+  }
+
+  save() {
+    if (!this.loaded || this.saving) {
+      return;
+    }
+    this.message = "";
+    this.saved = "";
+    this.saving = true;
+    this._admin.saveStore(this.storeForm.value).subscribe({
+      next: () => {
+        this.saving = false;
+        this.saved = "Settings saved.";
+        this.load();
+      },
+      error: (err) => {
+        this.saving = false;
+        this.message = err.error?.error || "could not save the settings";
+        this._cdr.detectChanges();
+      },
+    });
+  }
+
+  pickLogo(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.logoFile =
+      input.files && input.files.length > 0 ? input.files[0] : null;
+  }
+
+  pickHero(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.heroFile =
+      input.files && input.files.length > 0 ? input.files[0] : null;
+  }
+
+  uploadLogo() {
+    this.upload("/setting/logo", this.logoFile, () => {
+      this.logoFile = null;
+    });
+  }
+
+  uploadHero() {
+    this.upload("/setting/hero-image", this.heroFile, () => {
+      this.heroFile = null;
+    });
+  }
+
+  private upload(path: string, file: File | null, done: () => void) {
+    if (this.uploading) {
+      return;
+    }
+    this.message = "";
+    this.saved = "";
+    if (!file) {
+      this.message = "choose an image file first";
+      return;
+    }
+    this.uploading = path;
+    this._admin.uploadImage(path, file).subscribe({
+      next: () => {
+        this.uploading = "";
+        this.saved = "Image saved.";
+        done();
+        this.load();
+      },
+      error: (err) => {
+        this.uploading = "";
+        this.message = err.error?.error || "could not save the image";
+        this._cdr.detectChanges();
+      },
+    });
+  }
+}

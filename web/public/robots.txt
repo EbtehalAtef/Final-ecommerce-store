@@ -1,0 +1,9 @@
+User-agent: *
+Disallow: /admin
+Disallow: /cart
+Disallow: /orders
+Disallow: /addresses
+Disallow: /profile
+Disallow: /notifications
+Disallow: /wishlist
+Allow: /

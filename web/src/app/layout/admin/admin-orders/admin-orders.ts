@@ -1,0 +1,166 @@
+import { ChangeDetectorRef, Component, inject, OnInit } from "@angular/core";
+import { AdminService } from "../../../core/services/admin-service";
+import { cairoDate } from "../../../core/date";
+import { Pager } from "../../../shared/pager/pager";
+import { IAdminOrder } from "../../../core/models/order.model";
+import { EmptyState } from "../../../shared/empty-state/empty-state";
+
+@Component({
+  imports: [Pager, EmptyState],
+  selector: "app-admin-orders",
+  templateUrl: "./admin-orders.html",
+})
+export class AdminOrders implements OnInit {
+  ordersList: IAdminOrder[] = [];
+  statuses = [
+    "Pending",
+    "Preparing",
+    "Shipped",
+    "Delivered",
+    "Failed Delivery",
+    "Returned",
+    "Rejected",
+    "Cancelled by Admin",
+    "Cancelled by User",
+    "Refund",
+  ];
+  message = "";
+  filterStatus = "";
+  filterFrom = "";
+  filterTo = "";
+  filterCustomer = "";
+  loadError = "";
+  page = 1;
+  pages = 1;
+  cairoDate = cairoDate;
+  private _admin = inject(AdminService);
+  private _cdr = inject(ChangeDetectorRef);
+
+  private readonly savedKey = "admin-orders-filters";
+
+  ngOnInit(): void {
+    this.restoreFilters();
+    this.load();
+  }
+
+  private restoreFilters() {
+    try {
+      const raw = localStorage.getItem(this.savedKey);
+      if (!raw) {
+        return;
+      }
+      const saved = JSON.parse(raw);
+      this.filterStatus = saved.status || "";
+      this.filterFrom = saved.from || "";
+      this.filterTo = saved.to || "";
+      this.filterCustomer = saved.customer || "";
+    } catch (error) {}
+  }
+
+  private saveFilters() {
+    try {
+      localStorage.setItem(
+        this.savedKey,
+        JSON.stringify({
+          status: this.filterStatus,
+          from: this.filterFrom,
+          to: this.filterTo,
+          customer: this.filterCustomer,
+        }),
+      );
+    } catch (error) {}
+  }
+
+  load() {
+    let query = "/order?page=" + this.page;
+    if (this.filterStatus) {
+      query = query + "&status=" + encodeURIComponent(this.filterStatus);
+    }
+    if (this.filterFrom) {
+      query = query + "&from=" + this.filterFrom;
+    }
+    if (this.filterTo) {
+      query = query + "&to=" + this.filterTo;
+    }
+    if (this.filterCustomer.trim()) {
+      query =
+        query + "&customer=" + encodeURIComponent(this.filterCustomer.trim());
+    }
+    this._admin.getList<IAdminOrder>(query).subscribe({
+      next: (res) => {
+        this.loadError = "";
+        this.ordersList = res.data;
+        this.pages = res.pages ?? 1;
+        if (this.page > this.pages) {
+          this.page = this.pages;
+          this.load();
+          return;
+        }
+        this._cdr.detectChanges();
+      },
+      error: (err) => {
+        this.loadError = err.error?.error || "could not load the orders";
+        this._cdr.detectChanges();
+      },
+    });
+  }
+
+  changePage(n: number) {
+    this.page = n;
+    this.load();
+  }
+
+  filter(event: Event) {
+    this.filterStatus = (event.target as HTMLInputElement).value;
+    this.page = 1;
+    this.saveFilters();
+    this.load();
+  }
+
+  applyFilters(from: string, to: string, customer: string) {
+    this.filterFrom = from;
+    this.filterTo = to;
+    this.filterCustomer = customer;
+    this.page = 1;
+    this.saveFilters();
+    this.load();
+  }
+
+  clearFilters() {
+    this.filterStatus = "";
+    this.filterFrom = "";
+    this.filterTo = "";
+    this.filterCustomer = "";
+    this.page = 1;
+    this.saveFilters();
+    this.load();
+  }
+
+  changeStatus(o: IAdminOrder, event: Event) {
+    this.message = "";
+    if (
+      !confirm(
+        "Change the status of this order to " +
+          (event.target as HTMLInputElement).value +
+          "? This can not be undone and can change the stock.",
+      )
+    ) {
+      this.load();
+      return;
+    }
+    this._admin
+      .update("/order/" + o._id + "/status", {
+        status: (event.target as HTMLInputElement).value,
+      })
+      .subscribe({
+        next: () => {
+          this.load();
+        },
+        error: (err) => {
+          this.message = err.error?.error || "could not change";
+          this.load();
+          this._cdr.detectChanges();
+        },
+      });
+  }
+}

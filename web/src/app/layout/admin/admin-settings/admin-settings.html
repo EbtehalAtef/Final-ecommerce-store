@@ -1,0 +1,196 @@
+<h3>Store settings</h3>
+@if(loadError){
+<div class="alert alert-warning" role="alert">
+  {{loadError}}
+  <button class="btn btn-sm btn-link" type="button" (click)="load()">
+    Try again
+  </button>
+</div>
+} @if(message){
+<div class="alert alert-danger" role="alert">{{message}}</div>
+} @if(saved){
+<div class="alert alert-success">{{saved}}</div>
+} @if(!loaded && !loadError){
+<p class="text-muted">Loading the store settings...</p>
+} @if(loaded){
+<div class="border rounded p-3 mb-4">
+  <h5>Store logo</h5>
+  @if(store.logo){
+  <img
+    [src]="staticURL + store.logo"
+    alt="Store logo"
+    height="50"
+    class="mb-3 d-block"
+  />
+  } @else{
+  <p class="text-muted">
+    No logo uploaded yet. The header shows the store name.
+  </p>
+  }
+  <input
+    class="form-control mb-2"
+    type="file"
+    accept="image/jpeg,image/png,image/webp"
+    aria-label="Logo picture"
+    [disabled]="!!uploading"
+    (change)="pickLogo($event)"
+  />
+  <button
+    class="btn btn-primary"
+    type="button"
+    [disabled]="!!uploading"
+    (click)="uploadLogo()"
+  >
+    {{uploading == '/setting/logo' ? 'Saving...' : 'Save logo'}}
+  </button>
+</div>
+
+<form
+  [formGroup]="storeForm"
+  (ngSubmit)="save()"
+  class="border rounded p-3 mb-4"
+>
+  <h5>Store name and contact</h5>
+  <div class="row g-2">
+    <div class="col-md-6">
+      <input
+        class="form-control"
+        formControlName="storeName"
+        placeholder="Store name"
+        maxlength="60"
+        aria-label="Store name"
+      />
+    </div>
+    <div class="col-md-6">
+      <input
+        class="form-control"
+        formControlName="contactEmail"
+        placeholder="Contact email"
+        maxlength="80"
+        aria-label="Contact email"
+      />
+    </div>
+    <div class="col-md-6">
+      <input
+        class="form-control"
+        formControlName="contactPhone"
+        placeholder="Contact phone"
+        maxlength="30"
+        aria-label="Contact phone"
+      />
+    </div>
+    <div class="col-md-6">
+      <input
+        class="form-control"
+        formControlName="contactAddress"
+        placeholder="Contact address"
+        maxlength="200"
+        aria-label="Contact address"
+      />
+    </div>
+  </div>
+  <h5 class="mt-4">Home hero banner</h5>
+  <div class="row g-2">
+    <div class="col-md-6">
+      <input
+        class="form-control"
+        formControlName="heroTitle"
+        placeholder="Hero headline"
+        maxlength="80"
+        aria-label="Hero headline"
+      />
+    </div>
+    <div class="col-md-6">
+      <input
+        class="form-control"
+        formControlName="heroText"
+        placeholder="Hero short text"
+        maxlength="300"
+        aria-label="Hero short text"
+      />
+    </div>
+  </div>
+  <button class="btn btn-primary mt-3" type="submit" [disabled]="saving">
+    {{saving ? 'Saving...' : 'Save settings'}}
+  </button>
+</form>
+
+<div class="border rounded p-3 mb-4">
+  <h5>Return window</h5>
+  <p class="text-muted small">
+    How many days after the delivery a customer can ask to return an order. 0
+    means no returns are accepted.
+  </p>
+  @if(windowLoading){
+  <p class="text-muted">Loading the return window...</p>
+  } @if(windowSaved){
+  <div class="alert alert-success" role="status">{{windowSaved}}</div>
+  } @if(windowProblem){
+  <div class="alert alert-warning" role="alert">
+    {{windowProblem}} @if(windowDays === null){
+    <button class="btn btn-sm btn-link" type="button" (click)="loadWindow()">
+      Try again
+    </button>
+    }
+  </div>
+  } @if(!windowLoading){
+  <div class="row g-2 align-items-end" style="max-width: 420px">
+    <div class="col-6">
+      <label class="form-label" for="return-window"
+        >Days after the delivery</label
+      >
+      <input
+        id="return-window"
+        class="form-control"
+        type="number"
+        min="0"
+        max="365"
+        [(ngModel)]="windowDays"
+        [ngModelOptions]="{standalone:true}"
+      />
+    </div>
+    <div class="col-6">
+      <button
+        class="btn btn-primary"
+        type="button"
+        [disabled]="windowSaving || windowDays === null"
+        (click)="saveWindow()"
+      >
+        {{windowSaving ? 'Saving...' : 'Save the return window'}}
+      </button>
+    </div>
+  </div>
+  }
+</div>
+
+<div class="border rounded p-3 mb-4">
+  <h5>Hero image</h5>
+  @if(store.heroImage){
+  <img
+    [src]="staticURL + store.heroImage"
+    alt="Hero banner"
+    class="img-fluid rounded mb-3"
+  />
+  } @else{
+  <p class="text-muted">
+    No hero image yet. The home page shows the headline and the text only.
+  </p>
+  }
+  <input
+    class="form-control mb-2"
+    type="file"
+    accept="image/jpeg,image/png,image/webp"
+    aria-label="Hero banner picture"
+    [disabled]="!!uploading"
+    (change)="pickHero($event)"
+  />
+  <button
+    class="btn btn-primary"
+    type="button"
+    [disabled]="!!uploading"
+    (click)="uploadHero()"
+  >
+    {{uploading == '/setting/hero-image' ? 'Saving...' : 'Save hero image'}}
+  </button>
+</div>
+}

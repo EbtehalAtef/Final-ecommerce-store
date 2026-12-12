@@ -1,0 +1,118 @@
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h3 class="mb-0">Brands</h3>
+</div>
+@if(message){
+<div class="alert alert-danger" role="alert">{{message}}</div>
+} @if(saved){
+<div class="alert alert-success" role="status">{{saved}}</div>
+}
+
+<div class="panel mb-3">
+  <h4 class="h6">Add a brand</h4>
+  <div class="row g-2 align-items-end">
+    <div class="col-sm-4">
+      <label class="form-label" for="brand-name">Name</label>
+      <input
+        id="brand-name"
+        class="form-control"
+        [(ngModel)]="name"
+        maxlength="60"
+      />
+    </div>
+    <div class="col-sm-4">
+      <label class="form-label" for="brand-slug">Slug (optional)</label>
+      <input
+        id="brand-slug"
+        class="form-control"
+        [(ngModel)]="slug"
+        maxlength="60"
+        placeholder="made from the name"
+      />
+    </div>
+    <div class="col-sm-4">
+      <button
+        class="btn btn-primary w-100"
+        type="button"
+        [disabled]="!name.trim() || !!brandBusy"
+        (click)="add()"
+      >
+        {{brandBusy == 'add' ? 'Adding...' : 'Add brand'}}
+      </button>
+    </div>
+  </div>
+</div>
+
+@if(loading){
+<p class="text-muted">Loading the brands...</p>
+} @else if(brands.length == 0 && !message){
+<div class="alert alert-info">No brands yet. Add the first one above.</div>
+} @for(b of brands; track b._id){ @if(editingId == b._id){
+<div class="border rounded p-2 mb-2">
+  <div class="row g-2 align-items-end">
+    <div class="col-sm-4">
+      <label class="form-label">Name</label>
+      <input
+        class="form-control"
+        [(ngModel)]="editName"
+        maxlength="60"
+        [attr.aria-label]="'New name for ' + b.name"
+      />
+    </div>
+    <div class="col-sm-4">
+      <label class="form-label">Slug</label>
+      <input
+        class="form-control"
+        [(ngModel)]="editSlug"
+        maxlength="60"
+        [attr.aria-label]="'New slug for ' + b.name"
+      />
+    </div>
+    <div class="col-sm-4 d-flex gap-2">
+      <button
+        class="btn btn-primary"
+        type="button"
+        [disabled]="!editName.trim() || !!brandBusy"
+        (click)="saveEdit(b)"
+      >
+        {{brandBusy == b._id ? 'Saving...' : 'Save'}}
+      </button>
+      <button
+        class="btn btn-outline-secondary"
+        type="button"
+        [disabled]="!!brandBusy"
+        (click)="cancelEdit()"
+      >
+        Cancel
+      </button>
+    </div>
+  </div>
+</div>
+} @else{
+<div
+  class="border rounded p-2 mb-2 d-flex align-items-center justify-content-between"
+>
+  <span
+    ><strong>{{b.name}}</strong> <span class="text-muted">({{b.slug}})</span> -
+    {{b.products}} product(s)</span
+  >
+  <span class="d-flex gap-2">
+    <button
+      class="btn btn-sm btn-outline-primary"
+      type="button"
+      [disabled]="!!brandBusy"
+      (click)="startEdit(b)"
+    >
+      Edit
+    </button>
+    <button
+      class="btn btn-sm btn-danger"
+      type="button"
+      [disabled]="!!brandBusy || b.products > 0"
+      [title]="b.products > 0 ? 'Move the products of this brand to another brand first' : ''"
+      (click)="remove(b)"
+    >
+      {{brandBusy == b._id ? 'Deleting...' : 'Delete'}}
+    </button>
+  </span>
+</div>
+} }

@@ -1,0 +1,14 @@
+.card-img-top {
+  height: 200px;
+  object-fit: cover;
+}
+.desc-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.card-img-placeholder {
+  background: var(--color-surface-2);
+}

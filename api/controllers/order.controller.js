@@ -1,0 +1,63 @@
+const Order = require("../models/order.model");
+const service = require("../services/order.service");
+const AppError = require("../utils/appError.util");
+const asyncError = require("../utils/catchAsync.util");
+
+exports.checkout = asyncError(async (req, res) => {
+  const { order, repeated } = await service.checkout({
+    user: req.user,
+    body: req.body,
+    key: req.get("Idempotency-Key"),
+  });
+  if (repeated) {
+    return res
+      .status(200)
+      .json({ message: "order already created", data: order, repeated: true });
+  }
+  res.status(201).json({ message: "order created", data: order });
+});
+
+exports.getMyOrders = asyncError(async (req, res) => {
+  const answer = await service.myOrders({
+    userId: req.user._id,
+    query: req.query,
+  });
+  res.status(200).json({ message: "my orders", ...answer });
+});
+
+exports.getMyOrder = asyncError(async (req, res) => {
+  const myOrder = await service.myOrder({
+    userId: req.user._id,
+    orderId: req.params.id,
+  });
+  res.status(200).json({ message: "order", data: myOrder });
+});
+
+exports.cancelMyOrder = asyncError(async (req, res) => {
+  const myOrder = await service.changeStatus(
+    req.params.id,
+    "Cancelled by User",
+    { id: String(req.user._id), role: "customer" },
+  );
+  res.status(200).json({ message: "order cancelled", data: myOrder });
+});
+
+exports.getAllOrders = asyncError(async (req, res) => {
+  const answer = await service.allOrders(req.query);
+  res.status(200).json({ message: "all orders", ...answer });
+});
+
+exports.updateStatus = asyncError(async (req, res) => {
+  const { status } = req.body;
+  if (!Order.statuses.includes(status)) {
+    const err = new AppError("status is not valid", 400);
+    err.data = Order.statuses;
+    throw err;
+  }
+  const myOrder = await service.changeStatus(req.params.id, status, {
+    id: String(req.user._id),
+    name: req.user.name,
+    role: "admin",
+  });
+  res.status(200).json({ message: "status updated", data: myOrder });
+});

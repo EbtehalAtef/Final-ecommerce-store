@@ -1,0 +1,14 @@
+<app-confirm-delete
+  title="Delete question"
+  listPath="/admin/faq"
+  entityLabel="question"
+  loadUrl="/faq"
+  removeUrl="/faq/"
+  invalidMessage="Invalid question ID."
+  notFoundMessage="Could not load this question. It may no longer exist. Return to the list and try again."
+>
+  <ng-template #details let-r>
+    <div><strong>{{r.question}}</strong></div>
+    <p class="mb-0 text-muted">{{r.answer}}</p>
+  </ng-template>
+</app-confirm-delete>

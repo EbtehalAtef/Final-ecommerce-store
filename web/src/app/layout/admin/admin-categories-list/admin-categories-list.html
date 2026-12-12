@@ -1,0 +1,48 @@
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h3 class="mb-0">Categories</h3>
+  <a class="btn btn-primary" routerLink="/admin/categories/add">Add category</a>
+</div>
+@if(message){
+<div class="alert alert-danger" role="alert">{{message}}</div>
+} @if(loading){
+<p class="text-muted">Loading the categories...</p>
+} @else if(categoriesList.length == 0 && !message){
+<div class="alert alert-info">
+  No categories yet. The store needs the main categories Men, Women and Kids:
+  add them with "Add category" and leave the parent empty.
+</div>
+}
+<div class="table-responsive">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Slug</th>
+        <th>Parent</th>
+        <th>Visible</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for(c of categoriesList; track c._id){
+      <tr>
+        <td>{{c.name}}</td>
+        <td>{{c.slug}}</td>
+        <td>{{parentName(c)}}</td>
+        <td>{{c.isVisible}}</td>
+        <td>
+          <a
+            class="btn btn-sm btn-outline-primary me-1"
+            [routerLink]="['/admin/categories/edit',c._id]"
+            >Edit</a
+          ><a
+            class="btn btn-sm btn-danger"
+            [routerLink]="['/admin/categories/delete',c._id]"
+            >Delete</a
+          >
+        </td>
+      </tr>
+      }
+    </tbody>
+  </table>
+</div>

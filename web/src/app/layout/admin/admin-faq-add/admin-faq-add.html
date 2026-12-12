@@ -1,0 +1,34 @@
+<app-admin-form title="Add question" listPath="/admin/faq" [message]="message">
+  <form
+    [formGroup]="faqForm"
+    (ngSubmit)="save()"
+    class="mb-4"
+    style="max-width: 600px"
+  >
+    <input
+      class="form-control mb-2"
+      formControlName="question"
+      placeholder="Question"
+      aria-label="Question"
+    />
+    <textarea
+      class="form-control mb-2"
+      rows="3"
+      formControlName="answer"
+      placeholder="Answer"
+      aria-label="Answer"
+    ></textarea>
+    <input
+      class="form-control mb-2"
+      type="number"
+      min="0"
+      max="9999"
+      formControlName="order"
+      placeholder="Order (0 shows first)"
+      aria-label="Order (0 shows first)"
+    />
+    <button class="btn btn-primary" type="submit" [disabled]="saving">
+      Add
+    </button>
+  </form>
+</app-admin-form>

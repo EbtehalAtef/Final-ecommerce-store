@@ -1,0 +1,23 @@
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h3 class="mb-0">FAQ</h3>
+  <a class="btn btn-primary" routerLink="/admin/faq/add">Add question</a>
+</div>
+@if(message){
+<div class="alert alert-danger" role="alert">{{message}}</div>
+} @if(faqsList.length == 0 && !message){
+<div class="alert alert-info">
+  No questions yet. Use "Add question" to add the first one.
+</div>
+} @for(f of faqsList; track f._id){
+<div class="border rounded p-3 mb-2">
+  <strong>{{f.question}}</strong>
+  <p class="mb-2">{{f.answer}}</p>
+  <a
+    class="btn btn-sm btn-outline-primary me-1"
+    [routerLink]="['/admin/faq/edit',f._id]"
+    >Edit</a
+  ><a class="btn btn-sm btn-danger" [routerLink]="['/admin/faq/delete',f._id]"
+    >Delete</a
+  >
+</div>
+}

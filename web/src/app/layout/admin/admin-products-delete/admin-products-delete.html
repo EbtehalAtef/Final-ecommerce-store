@@ -1,0 +1,30 @@
+<app-confirm-delete
+  title="Delete product"
+  listPath="/admin/products"
+  entityLabel="product"
+  loadUrl="/product?limit=all"
+  removeUrl="/product/"
+  invalidMessage="Invalid product ID."
+  notFoundMessage="Could not load this product. It may no longer exist. Return to the list and try again."
+>
+  <ng-template #details let-r>
+    <div class="d-flex gap-3 align-items-start">
+      <img
+        loading="lazy"
+        [src]="staticURL + r.imgURL"
+        width="80"
+        [alt]="r.name"
+      />
+      <div>
+        <div><strong>{{r.name}}</strong></div>
+        <div class="small text-muted">Slug: {{r.slug}}</div>
+        <div class="small text-muted">
+          SKU: {{r.sku || '-'}} | Brand: {{r.brand || '-'}}
+        </div>
+        <div class="small text-muted">
+          Price: {{r.price}} EGP | Stock: {{r.stock}}
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</app-confirm-delete>

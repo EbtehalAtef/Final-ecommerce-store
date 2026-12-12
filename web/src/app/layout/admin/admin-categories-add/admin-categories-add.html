@@ -1,0 +1,55 @@
+<app-admin-form
+  title="Add category"
+  listPath="/admin/categories"
+  [message]="message"
+>
+  <form [formGroup]="categoryForm" (ngSubmit)="save()" class="row g-2 mb-4">
+    <div class="col-md-3">
+      <input
+        class="form-control"
+        formControlName="name"
+        placeholder="Name"
+        aria-label="Name"
+      />
+    </div>
+    <div class="col-md-3">
+      <input
+        class="form-control"
+        formControlName="slug"
+        placeholder="Slug"
+        aria-label="Slug"
+      />
+    </div>
+    <div class="col-md-3">
+      <select
+        class="form-select"
+        formControlName="parent"
+        aria-label="Parent category"
+      >
+        <option value="">Main category</option>
+        @for(c of categoriesList; track c._id){ @if(!c.parent){
+        <option [value]="c._id">Under {{c.name}}</option>
+        } }
+      </select>
+      <p class="text-muted small mb-0">
+        The store has two levels: a main category and the categories under it.
+        Only main categories can be a parent.
+      </p>
+    </div>
+    <div class="col-md-2">
+      <select
+        class="form-select"
+        formControlName="isVisible"
+        aria-label="Visible in the shop"
+      >
+        <option value="true">Visible</option>
+        <option value="false">Hidden</option>
+      </select>
+    </div>
+    <div class="col-md-1">
+      <button class="btn btn-primary" type="submit" [disabled]="saving">
+        Add
+      </button>
+    </div>
+  </form>
+</app-admin-form>

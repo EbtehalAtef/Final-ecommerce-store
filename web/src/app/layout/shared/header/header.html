@@ -1,0 +1,188 @@
+<div class="container">
+  @if(notice){
+  <div
+    class="alert alert-warning d-flex align-items-start justify-content-between mb-2"
+    role="status"
+    id="logout-notice"
+  >
+    <span>{{notice}}</span>
+    <button class="btn btn-sm btn-link" type="button" (click)="dismissNotice()">
+      Dismiss
+    </button>
+  </div>
+  }
+  <header class="site-header">
+    <a routerLink="/home" class="brand" aria-label="Home">
+      @if(store.logo && logoBroken !== store.logo){
+      <img
+        [src]="staticURL + store.logo"
+        [alt]="store.storeName || 'Store'"
+        height="36"
+        (error)="logoBroken = store.logo"
+      />
+      } @else{
+      <span class="brand-name">{{store.storeName || 'Store'}}</span>
+      }
+    </a>
+
+    <div class="site-panel" id="site-menu" [class.open]="menuOpen">
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <a routerLink="/home" routerLinkActive="active">Home</a>
+        <a routerLink="/products" routerLinkActive="active">Shop</a>
+        @for(category of navCategories; track category._id){
+        <a
+          [routerLink]="['/products']"
+          [queryParams]="{category:category.slug}"
+          routerLinkActive="active"
+          >{{category.name}}</a
+        >
+        }
+        <a routerLink="/faq" routerLinkActive="active">FAQ</a>
+        <a routerLink="/contact" routerLinkActive="active">Contact</a>
+      </nav>
+
+      <div class="site-actions">
+        @if(user){
+        <a
+          routerLink="/notifications"
+          routerLinkActive="active"
+          class="icon-btn"
+          aria-label="Notifications"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            aria-hidden="true"
+          >
+            <path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+            <path d="M10.3 21a1.9 1.9 0 0 0 3.4 0" />
+          </svg>
+          @if(unread > 0){ <span class="dot">{{unread}}</span> }
+        </a>
+        <a
+          routerLink="/wishlist"
+          routerLinkActive="active"
+          class="icon-btn"
+          aria-label="Wishlist"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            aria-hidden="true"
+          >
+            <path
+              d="M12 20s-7-4.4-7-9.5A3.9 3.9 0 0 1 12 7a3.9 3.9 0 0 1 7 3.5C19 15.6 12 20 12 20z"
+            />
+          </svg>
+        </a>
+        <a
+          routerLink="/orders"
+          routerLinkActive="active"
+          class="icon-btn"
+          aria-label="My orders"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            aria-hidden="true"
+          >
+            <path d="M6 2h12l1 4H5z" />
+            <path d="M5 6h14v16H5z" />
+            <path d="M9 11h6" />
+          </svg>
+        </a>
+        <a
+          routerLink="/profile"
+          routerLinkActive="active"
+          class="icon-btn"
+          aria-label="My profile"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="8" r="3.5" />
+            <path d="M5 21c0-3.9 3.1-7 7-7s7 3.1 7 7" />
+          </svg>
+        </a>
+        @if(user.role == 'admin'){
+        <a routerLink="/admin" class="btn btn-sm btn-outline-secondary"
+          >Admin</a
+        >
+        }
+        <button
+          type="button"
+          class="btn btn-sm btn-outline-secondary"
+          (click)="logout()"
+        >
+          Logout
+        </button>
+        } @else{
+        <a routerLink="/login" class="btn btn-sm btn-outline-secondary"
+          >Login</a
+        >
+        <a routerLink="/signup" class="btn btn-sm btn-primary">Sign up</a>
+        }
+        <a
+          routerLink="/cart"
+          routerLinkActive="active"
+          class="icon-btn site-cart-desktop"
+          aria-label="Cart"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            aria-hidden="true"
+          >
+            <path
+              d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"
+            />
+            <circle cx="10" cy="20" r="1.4" />
+            <circle cx="18" cy="20" r="1.4" />
+          </svg>
+          @if(cartCount > 0){ <span class="dot">{{cartCount}}</span> }
+        </a>
+      </div>
+    </div>
+    <a
+      routerLink="/cart"
+      routerLinkActive="active"
+      class="icon-btn site-cart-mobile"
+      aria-label="Cart"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        aria-hidden="true"
+      >
+        <path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6" />
+        <circle cx="10" cy="20" r="1.4" />
+        <circle cx="18" cy="20" r="1.4" />
+      </svg>
+      @if(cartCount > 0){ <span class="dot">{{cartCount}}</span> }
+    </a>
+    <button
+      class="menu-btn"
+      type="button"
+      (click)="toggleMenu()"
+      [attr.aria-expanded]="menuOpen"
+      aria-controls="site-menu"
+      [attr.aria-label]="menuOpen ? 'Close the menu' : 'Open the menu'"
+    >
+      {{menuOpen ? 'Close' : 'Menu'}}
+    </button>
+  </header>
+</div>

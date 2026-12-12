@@ -1,0 +1,29 @@
+<app-admin-form
+  title="Add social link"
+  listPath="/admin/social"
+  [message]="message"
+>
+  <form [formGroup]="socialForm" (ngSubmit)="save()" class="row g-2 mb-4">
+    <div class="col-md-3">
+      <input
+        class="form-control"
+        formControlName="name"
+        placeholder="Name (Instagram)"
+        aria-label="Name (Instagram)"
+      />
+    </div>
+    <div class="col-md-6">
+      <input
+        class="form-control"
+        formControlName="url"
+        placeholder="https://..."
+        aria-label="https://..."
+      />
+    </div>
+    <div class="col-md-2">
+      <button class="btn btn-primary" type="submit" [disabled]="saving">
+        Add
+      </button>
+    </div>
+  </form>
+</app-admin-form>

@@ -1,0 +1,40 @@
+<div class="container" style="max-width: 420px">
+  <h1>Sign up</h1>
+  @if(done){
+  <div class="alert alert-success">
+    Account created. <a routerLink="/login">Login</a>
+  </div>
+  } @else{ @if(error){
+  <div class="alert alert-danger" role="alert">{{error}}</div>
+  }
+  <form [formGroup]="signupForm" (ngSubmit)="signup()">
+    <input
+      class="form-control mb-2"
+      formControlName="name"
+      placeholder="Name"
+      aria-label="Name"
+    />
+    <input
+      class="form-control mb-2"
+      type="email"
+      formControlName="email"
+      placeholder="Email"
+      aria-label="Email"
+    />
+    <input
+      class="form-control mb-2"
+      type="password"
+      formControlName="password"
+      placeholder="Password"
+      aria-label="Password"
+    />
+    <div class="form-text mb-2">
+      At least 8 characters, with a number, an uppercase letter, a lowercase
+      letter and a special character.
+    </div>
+    <button class="btn btn-primary" type="submit" [disabled]="sending">
+      {{sending ? 'Creating the account...' : 'Create account'}}
+    </button>
+  </form>
+  }
+</div>

@@ -1,0 +1,142 @@
+<h3>Inventory</h3>
+@if(loadError){
+<div class="alert alert-warning" role="alert">
+  {{loadError}}
+  <button class="btn btn-sm btn-link" type="button" (click)="reload()">
+    Try again
+  </button>
+</div>
+}
+<h5 class="mt-3">Low stock ({{lowStockThreshold}} or less)</h5>
+@if(lowLoading){
+<p class="text-muted">Loading the low stock...</p>
+} @else if(lowStock.length == 0 && !loadError){
+<p class="text-muted">No product has a low stock.</p>
+} @else{
+<p class="text-muted">
+  {{lowStockTotal}} product(s) at or below {{lowStockThreshold}}, lowest stock
+  first.
+</p>
+} @for(p of lowStock; track p._id){
+<div class="border rounded p-2 mb-2" [class.border-danger]="p.stock == 0">
+  <strong>{{p.name}}</strong> | Stock:
+  <strong [class.text-danger]="p.stock == 0">{{p.stock}}</strong>
+</div>
+} @if(lowStockPages > 1){
+<app-pager
+  [page]="lowStockPage"
+  [pages]="lowStockPages"
+  (pageChange)="changeLowPage($event)"
+></app-pager>
+}
+<form
+  [formGroup]="moveForm"
+  (ngSubmit)="save()"
+  class="border rounded p-3 my-4"
+>
+  <h5>Change a stock</h5>
+  @if(message){
+  <div class="alert alert-danger" role="alert">{{message}}</div>
+  } @if(ok){
+  <div class="alert alert-success">{{ok}}</div>
+  }
+  <div class="row g-2">
+    <div class="col-md-4">
+      <select
+        class="form-select"
+        formControlName="productId"
+        aria-label="Product"
+      >
+        <option value="">Choose a product</option>
+        @for(p of productsList; track p._id){
+        <option [value]="p._id">{{p.name}} (stock {{p.stock}})</option>
+        }
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select
+        class="form-select"
+        formControlName="type"
+        aria-label="Movement type"
+      >
+        <option value="PURCHASE">PURCHASE (new goods, adds)</option>
+        <option value="DAMAGED">DAMAGED (lost or broken, takes out)</option>
+        <option value="ADJUSTMENT">ADJUSTMENT (+ or -, after counting)</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <input
+        class="form-control"
+        type="number"
+        formControlName="quantity"
+        placeholder="Quantity"
+        aria-label="Quantity"
+      />
+    </div>
+    <div class="col-md-3">
+      <input
+        class="form-control"
+        formControlName="reason"
+        maxlength="200"
+        placeholder="Reason (required)"
+        aria-label="Reason (required)"
+      />
+    </div>
+    <div class="col-12">
+      @if(moveProblem){
+      <p class="text-muted small mb-2">{{moveProblem}}</p>
+      }
+      <button class="btn btn-primary" type="submit" [disabled]="!canSave">
+        {{saving ? 'Saving...' : 'Save'}}
+      </button>
+    </div>
+  </div>
+</form>
+<h5>Stock ledger</h5>
+<select
+  class="form-select mb-3"
+  style="max-width: 240px"
+  (change)="filter($event)"
+  aria-label="Filter the movements by type"
+>
+  <option value="">All types</option>
+  @for(t of types; track t){
+  <option [value]="t" [selected]="t == filterType">{{t}}</option>
+  }
+</select>
+<div class="table-responsive">
+  <table class="table table-sm">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Product</th>
+        <th>Type</th>
+        <th>Change</th>
+        <th>Stock after</th>
+        <th>Reason</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for(m of movements; track m._id){
+      <tr>
+        <td>{{cairoDate(m.createdAt)}}</td>
+        <td>{{m.productName}}</td>
+        <td>{{m.type}}</td>
+        <td
+          [class.text-danger]="m.quantity < 0"
+          [class.text-success]="m.quantity > 0"
+        >
+          {{m.quantity > 0 ? '+' : ''}}{{m.quantity}}
+        </td>
+        <td>{{m.stockAfter}}</td>
+        <td>{{m.reason}}</td>
+      </tr>
+      }
+    </tbody>
+  </table>
+</div>
+<app-pager
+  [page]="page"
+  [pages]="pages"
+  (pageChange)="changePage($event)"
+></app-pager>

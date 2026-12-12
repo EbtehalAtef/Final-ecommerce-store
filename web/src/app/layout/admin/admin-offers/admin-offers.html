@@ -1,0 +1,688 @@
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h3 class="mb-0">Offers</h3>
+</div>
+@if(message){
+<div class="alert alert-danger" role="alert">{{message}}</div>
+} @if(saved){
+<div class="alert alert-success" role="status">{{saved}}</div>
+}
+
+<div class="panel mb-3">
+  <h4 class="h6">Coupons</h4>
+  <div class="row g-2 align-items-end mb-3">
+    <div class="col-sm-2">
+      <label class="form-label" for="code">Code</label>
+      <input
+        id="code"
+        class="form-control"
+        [(ngModel)]="code"
+        maxlength="20"
+        placeholder="SAVE10"
+      />
+    </div>
+    <div class="col-sm-2">
+      <label class="form-label" for="type">Kind</label>
+      <select id="type" class="form-select" [(ngModel)]="type">
+        <option value="percent">percent</option>
+        <option value="fixed">fixed amount</option>
+      </select>
+    </div>
+    <div class="col-sm-2">
+      <label class="form-label" for="value">Value</label>
+      <input
+        id="value"
+        class="form-control"
+        type="number"
+        min="0"
+        [(ngModel)]="value"
+      />
+    </div>
+    <div class="col-sm-2">
+      <label class="form-label" for="min">Lowest subtotal</label>
+      <input
+        id="min"
+        class="form-control"
+        type="number"
+        min="0"
+        [(ngModel)]="minSubtotal"
+      />
+    </div>
+    <div class="col-sm-2">
+      <label class="form-label" for="peruser">Once per customer</label>
+      <input
+        id="peruser"
+        class="form-control"
+        type="number"
+        min="1"
+        [(ngModel)]="perUserLimit"
+      />
+    </div>
+    <div class="col-sm-2">
+      <button
+        class="btn btn-primary w-100"
+        type="button"
+        [disabled]="!code.trim() || !value"
+        (click)="addCoupon()"
+      >
+        Add coupon
+      </button>
+    </div>
+  </div>
+  <div class="row g-2 align-items-end mb-2">
+    <div class="col-sm-4">
+      <label class="form-label" for="coupon-search">Find a coupon</label>
+      <input
+        id="coupon-search"
+        class="form-control"
+        [(ngModel)]="couponSearch"
+        placeholder="Type a code and press Enter"
+        (keyup.enter)="searchCoupons()"
+      />
+    </div>
+    <div class="col-sm-2">
+      <button
+        class="btn btn-outline-primary w-100"
+        type="button"
+        id="coupon-search-go"
+        (click)="searchCoupons()"
+      >
+        Search
+      </button>
+    </div>
+    <div class="col-sm-6 d-flex justify-content-end align-items-center">
+      <span class="text-muted small me-2" id="coupon-page-line"
+        >page {{couponPage}} of {{couponPages}}, {{couponTotal}} in all</span
+      >
+      <button
+        class="btn btn-sm btn-outline-secondary me-1"
+        type="button"
+        id="coupon-prev"
+        [disabled]="couponPage < 2 || couponLoading"
+        (click)="couponPrev()"
+      >
+        Previous
+      </button>
+      <button
+        class="btn btn-sm btn-outline-secondary"
+        type="button"
+        id="coupon-next"
+        [disabled]="couponPage >= couponPages || couponLoading"
+        (click)="couponNext()"
+      >
+        Next
+      </button>
+    </div>
+  </div>
+  @if(couponLoading){
+  <p class="text-muted mb-0">Loading the coupons...</p>
+  } @else if(coupons.length == 0){
+  <p class="text-muted mb-0">No coupons yet.</p>
+  } @else{
+  <div class="table-responsive">
+    <table class="table table-sm mb-0">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Value</th>
+          <th>Used</th>
+          <th>State</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for(c of coupons; track c._id){
+        <tr>
+          <td>{{c.code}}</td>
+          <td>{{c.value}}{{c.type == 'percent' ? '%' : ' EGP'}}</td>
+          <td>{{c.usedCount}}@if(c.usageLimit){ / {{c.usageLimit}} }</td>
+          <td>
+            @if(c.isActive){ <span class="badge bg-success">on</span> } @else{
+            <span class="badge bg-secondary">off</span> }
+          </td>
+          <td class="text-end">
+            <button
+              class="btn btn-sm btn-outline-secondary me-1"
+              type="button"
+              (click)="startEdit(c)"
+            >
+              Edit
+            </button>
+            <button
+              class="btn btn-sm btn-outline-primary me-1"
+              type="button"
+              [disabled]="couponBusy == c._id"
+              (click)="toggleCoupon(c)"
+            >
+              {{c.isActive ? 'Switch off' : 'Switch on'}}
+            </button>
+            <button
+              class="btn btn-sm btn-danger"
+              type="button"
+              (click)="removeCoupon(c)"
+            >
+              Delete
+            </button>
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  } @if(editingId){
+  <form (ngSubmit)="saveCoupon()" class="border rounded p-3 mt-3">
+    <h5 class="h6">Edit the coupon</h5>
+    @if(editProblem){
+    <div class="alert alert-danger" role="alert">{{editProblem}}</div>
+    }
+    <div class="row g-2 align-items-end">
+      <div class="col-sm-2">
+        <label class="form-label" for="edit-code">Code</label>
+        <input
+          id="edit-code"
+          class="form-control"
+          [(ngModel)]="editCode"
+          name="editCode"
+          maxlength="20"
+        />
+      </div>
+      <div class="col-sm-2">
+        <label class="form-label" for="edit-type">Kind</label>
+        <select
+          id="edit-type"
+          class="form-select"
+          [(ngModel)]="editType"
+          name="editType"
+        >
+          <option value="percent">percent</option>
+          <option value="fixed">fixed amount</option>
+        </select>
+      </div>
+      <div class="col-sm-2">
+        <label class="form-label" for="edit-value">Value</label>
+        <input
+          id="edit-value"
+          class="form-control"
+          type="number"
+          min="0"
+          [(ngModel)]="editValue"
+          name="editValue"
+        />
+      </div>
+      <div class="col-sm-2">
+        <label class="form-label" for="edit-min">Lowest subtotal</label>
+        <input
+          id="edit-min"
+          class="form-control"
+          type="number"
+          min="0"
+          [(ngModel)]="editMinSubtotal"
+          name="editMinSubtotal"
+        />
+      </div>
+      <div class="col-sm-2">
+        <label class="form-label" for="edit-peruser">Once per customer</label>
+        <input
+          id="edit-peruser"
+          class="form-control"
+          type="number"
+          min="1"
+          [(ngModel)]="editPerUserLimit"
+          name="editPerUserLimit"
+        />
+      </div>
+      <div class="col-sm-2">
+        <label class="form-label" for="edit-limit">Total uses</label>
+        <input
+          id="edit-limit"
+          class="form-control"
+          type="number"
+          min="1"
+          [(ngModel)]="editUsageLimit"
+          name="editUsageLimit"
+        />
+      </div>
+      <div class="col-sm-3">
+        <label class="form-label" for="edit-start">Starts</label>
+        <input
+          id="edit-start"
+          class="form-control"
+          type="date"
+          [(ngModel)]="editStartsAt"
+          name="editStartsAt"
+        />
+      </div>
+      <div class="col-sm-3">
+        <label class="form-label" for="edit-end">Ends</label>
+        <input
+          id="edit-end"
+          class="form-control"
+          type="date"
+          [(ngModel)]="editEndsAt"
+          name="editEndsAt"
+        />
+      </div>
+      <div class="col-sm-6">
+        <button
+          class="btn btn-primary me-1"
+          type="submit"
+          [disabled]="couponSaving"
+        >
+          {{couponSaving ? 'Saving...' : 'Save the coupon'}}
+        </button>
+        <button
+          class="btn btn-outline-secondary"
+          type="button"
+          [disabled]="couponSaving"
+          (click)="cancelEdit()"
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+    <p class="text-muted small mb-0 mt-2">
+      An empty date means no limit on that side. Leave a limit empty to remove
+      it.
+    </p>
+  </form>
+  }
+</div>
+
+<div class="panel">
+  <h4 class="h6">Automatic offers</h4>
+  <div class="row g-2 align-items-end mb-2">
+    <div class="col-sm-6">
+      <label class="form-label" for="product-search">Find a product</label>
+      <input
+        id="product-search"
+        class="form-control"
+        [(ngModel)]="productSearch"
+        placeholder="Type a name and press Enter"
+      />
+    </div>
+    <div class="col-sm-2">
+      <button
+        class="btn btn-outline-primary w-100"
+        type="button"
+        id="product-search-go"
+        (click)="searchProducts()"
+      >
+        Search
+      </button>
+    </div>
+    <div class="col-sm-4 d-flex justify-content-end align-items-center">
+      <span class="text-muted small me-2" id="product-page-line"
+        >page {{productPage}} of {{productPages}}, {{productTotal}} in all</span
+      >
+      <button
+        class="btn btn-sm btn-outline-secondary me-1"
+        type="button"
+        id="product-prev"
+        [disabled]="productPage < 2 || productLoading"
+        (click)="productPrev()"
+      >
+        Previous
+      </button>
+      <button
+        class="btn btn-sm btn-outline-secondary"
+        type="button"
+        id="product-next"
+        [disabled]="productPage >= productPages || productLoading"
+        (click)="productNext()"
+      >
+        Next
+      </button>
+    </div>
+  </div>
+  @if(searchMessage){
+  <div class="alert alert-warning" role="status">
+    {{searchMessage}}
+    <button
+      class="btn btn-sm btn-link"
+      type="button"
+      (click)="searchProducts()"
+    >
+      Try again
+    </button>
+  </div>
+  }
+  <p class="text-muted small">
+    The lists below load ten products at a time; search or page through to reach
+    the rest.
+  </p>
+  <p class="text-muted small">
+    Buy a number of a product and the same or another product comes cheaper. The
+    customer does nothing; it comes off at checkout.
+  </p>
+  <div class="row g-2 align-items-end mb-3">
+    <div class="col-sm-3">
+      <label class="form-label" for="promo-name">Name</label>
+      <input
+        id="promo-name"
+        class="form-control"
+        [(ngModel)]="promoName"
+        placeholder="Dress pair"
+      />
+    </div>
+    <div class="col-sm-2">
+      <label class="form-label" for="buy-product">Buy</label>
+      <select id="buy-product" class="form-select" [(ngModel)]="buyProduct">
+        <option value="">choose</option>
+        @for(p of products; track p._id){
+        <option [value]="p._id">{{p.name}}</option>
+        }
+      </select>
+    </div>
+    <div class="col-sm-1">
+      <label class="form-label" for="buy-qty">Qty</label>
+      <input
+        id="buy-qty"
+        class="form-control"
+        type="number"
+        min="1"
+        [(ngModel)]="buyQuantity"
+      />
+    </div>
+    <div class="col-sm-2">
+      <label class="form-label" for="get-product">Get</label>
+      <select id="get-product" class="form-select" [(ngModel)]="getProduct">
+        <option value="">choose</option>
+        @for(p of products; track p._id){
+        <option [value]="p._id">{{p.name}}</option>
+        }
+      </select>
+    </div>
+    <div class="col-sm-1">
+      <label class="form-label" for="get-qty">Qty</label>
+      <input
+        id="get-qty"
+        class="form-control"
+        type="number"
+        min="1"
+        [(ngModel)]="getQuantity"
+      />
+    </div>
+    <div class="col-sm-1">
+      <label class="form-label" for="percent">% off</label>
+      <input
+        id="percent"
+        class="form-control"
+        type="number"
+        min="1"
+        max="100"
+        [(ngModel)]="percentOff"
+      />
+    </div>
+    <div class="col-sm-2">
+      <button
+        class="btn btn-primary w-100"
+        type="button"
+        [disabled]="!promoName.trim() || !buyProduct || !getProduct"
+        (click)="addPromotion()"
+      >
+        Add offer
+      </button>
+    </div>
+  </div>
+  <div class="row g-2 align-items-end mb-3">
+    <div class="col-sm-2">
+      <label class="form-label" for="promo-priority">Priority</label>
+      <input
+        id="promo-priority"
+        class="form-control"
+        type="number"
+        min="0"
+        [(ngModel)]="promoPriority"
+      />
+    </div>
+    <div class="col-sm-3">
+      <label class="form-label" for="promo-start">Starts</label>
+      <input
+        id="promo-start"
+        class="form-control"
+        type="date"
+        [(ngModel)]="promoStartsAt"
+      />
+    </div>
+    <div class="col-sm-3">
+      <label class="form-label" for="promo-end">Ends</label>
+      <input
+        id="promo-end"
+        class="form-control"
+        type="date"
+        [(ngModel)]="promoEndsAt"
+      />
+    </div>
+  </div>
+  <p class="text-muted small">
+    When two offers could both apply, the one with the higher priority goes
+    first.
+  </p>
+  <div class="row g-2 align-items-end mb-2">
+    <div class="col-sm-4">
+      <label class="form-label" for="promo-search">Find an offer</label>
+      <input
+        id="promo-search"
+        class="form-control"
+        [(ngModel)]="promoSearch"
+        placeholder="Type a name and press Enter"
+        (keyup.enter)="searchPromotions()"
+      />
+    </div>
+    <div class="col-sm-2">
+      <button
+        class="btn btn-outline-primary w-100"
+        type="button"
+        id="promo-search-go"
+        (click)="searchPromotions()"
+      >
+        Search
+      </button>
+    </div>
+    <div class="col-sm-6 d-flex justify-content-end align-items-center">
+      <span class="text-muted small me-2" id="promo-page-line"
+        >page {{promoPage}} of {{promoPages}}, {{promoTotal}} in all</span
+      >
+      <button
+        class="btn btn-sm btn-outline-secondary me-1"
+        type="button"
+        id="promo-prev"
+        [disabled]="promoPage < 2 || promoLoading"
+        (click)="promoPrev()"
+      >
+        Previous
+      </button>
+      <button
+        class="btn btn-sm btn-outline-secondary"
+        type="button"
+        id="promo-next"
+        [disabled]="promoPage >= promoPages || promoLoading"
+        (click)="promoNext()"
+      >
+        Next
+      </button>
+    </div>
+  </div>
+  @if(promoLoading){
+  <p class="text-muted mb-0">Loading the offers...</p>
+  } @else if(promotionsError){
+  <div class="alert alert-warning" role="alert">
+    {{promotionsError}}
+    <button class="btn btn-sm btn-link" type="button" (click)="load()">
+      Try again
+    </button>
+  </div>
+  } @else if(promotions.length == 0){
+  <p class="text-muted mb-0">No automatic offers yet.</p>
+  } @else{ @for(p of promotions; track p._id){
+  <div
+    class="border rounded p-2 mb-2 d-flex align-items-center justify-content-between"
+  >
+    <span>
+      <strong>{{p.name}}</strong> - buy {{p.buy.quantity}} x
+      {{productName(p.buy.product)}}, get {{p.get.quantity}} x
+      {{productName(p.get.product)}} at {{p.get.percentOff}}% off
+      <span class="badge bg-light text-dark ms-1"
+        >priority {{p.priority || 0}}</span
+      >
+      @if(p.isActive){ <span class="badge bg-success">on</span> } @else{
+      <span class="badge bg-secondary">off</span> }
+    </span>
+    <span class="text-end">
+      <button
+        class="btn btn-sm btn-outline-secondary me-1"
+        type="button"
+        (click)="startPromoEdit(p)"
+      >
+        Edit
+      </button>
+      <button
+        class="btn btn-sm btn-outline-primary me-1"
+        type="button"
+        [disabled]="promoBusy == p._id"
+        (click)="togglePromotion(p)"
+      >
+        {{p.isActive ? 'Switch off' : 'Switch on'}}
+      </button>
+      <button
+        class="btn btn-sm btn-danger"
+        type="button"
+        (click)="removePromotion(p)"
+      >
+        Delete
+      </button>
+    </span>
+  </div>
+  } } @if(editingPromoId){
+  <form (ngSubmit)="savePromotion()" class="border rounded p-3 mt-3">
+    <h5 class="h6">Edit the offer</h5>
+    @if(editPromoProblem){
+    <div class="alert alert-danger" role="alert">{{editPromoProblem}}</div>
+    }
+    <div class="row g-2 align-items-end">
+      <div class="col-sm-3">
+        <label class="form-label" for="edit-promo-name">Name</label>
+        <input
+          id="edit-promo-name"
+          class="form-control"
+          [(ngModel)]="editPromoName"
+          name="editPromoName"
+        />
+      </div>
+      <div class="col-sm-2">
+        <label class="form-label" for="edit-buy-product">Buy</label>
+        <select
+          id="edit-buy-product"
+          class="form-select"
+          [(ngModel)]="editBuyProduct"
+          name="editBuyProduct"
+        >
+          <option value="">choose</option>
+          @for(p of products; track p._id){
+          <option [value]="p._id">{{p.name}}</option>
+          }
+        </select>
+      </div>
+      <div class="col-sm-1">
+        <label class="form-label" for="edit-buy-qty">Qty</label>
+        <input
+          id="edit-buy-qty"
+          class="form-control"
+          type="number"
+          min="1"
+          [(ngModel)]="editBuyQuantity"
+          name="editBuyQuantity"
+        />
+      </div>
+      <div class="col-sm-2">
+        <label class="form-label" for="edit-get-product">Get</label>
+        <select
+          id="edit-get-product"
+          class="form-select"
+          [(ngModel)]="editGetProduct"
+          name="editGetProduct"
+        >
+          <option value="">choose</option>
+          @for(p of products; track p._id){
+          <option [value]="p._id">{{p.name}}</option>
+          }
+        </select>
+      </div>
+      <div class="col-sm-1">
+        <label class="form-label" for="edit-get-qty">Qty</label>
+        <input
+          id="edit-get-qty"
+          class="form-control"
+          type="number"
+          min="1"
+          [(ngModel)]="editGetQuantity"
+          name="editGetQuantity"
+        />
+      </div>
+      <div class="col-sm-1">
+        <label class="form-label" for="edit-percent">% off</label>
+        <input
+          id="edit-percent"
+          class="form-control"
+          type="number"
+          min="1"
+          max="100"
+          [(ngModel)]="editPercentOff"
+          name="editPercentOff"
+        />
+      </div>
+      <div class="col-sm-2">
+        <label class="form-label" for="edit-priority">Priority</label>
+        <input
+          id="edit-priority"
+          class="form-control"
+          type="number"
+          min="0"
+          [(ngModel)]="editPromoPriority"
+          name="editPromoPriority"
+        />
+      </div>
+      <div class="col-sm-3">
+        <label class="form-label" for="edit-promo-start">Starts</label>
+        <input
+          id="edit-promo-start"
+          class="form-control"
+          type="date"
+          [(ngModel)]="editPromoStartsAt"
+          name="editPromoStartsAt"
+        />
+      </div>
+      <div class="col-sm-3">
+        <label class="form-label" for="edit-promo-end">Ends</label>
+        <input
+          id="edit-promo-end"
+          class="form-control"
+          type="date"
+          [(ngModel)]="editPromoEndsAt"
+          name="editPromoEndsAt"
+        />
+      </div>
+      <div class="col-sm-6">
+        <button
+          class="btn btn-primary me-1"
+          type="submit"
+          [disabled]="promoSaving"
+        >
+          {{promoSaving ? 'Saving...' : 'Save the offer'}}
+        </button>
+        <button
+          class="btn btn-outline-secondary"
+          type="button"
+          [disabled]="promoSaving"
+          (click)="cancelPromoEdit()"
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+    <p class="text-muted small mb-0 mt-2">
+      A higher priority goes first when two offers could both apply. An empty
+      date means no limit on that side.
+    </p>
+  </form>
+  }
+</div>

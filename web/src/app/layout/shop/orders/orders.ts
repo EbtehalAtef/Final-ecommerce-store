@@ -1,0 +1,381 @@
+import { ChangeDetectorRef, Component, inject, OnInit } from "@angular/core";
+import { RouterLink } from "@angular/router";
+import { AuthService } from "../../../core/services/auth-service";
+import { ShopService } from "../../../core/services/shop-service";
+import { IOrder, IOrderLine } from "../../../core/models/user.model";
+import { IReturn, IRefund } from "../../../core/models/return.model";
+import { cairoDate } from "../../../core/date";
+import { Pager } from "../../../shared/pager/pager";
+
+@Component({
+  imports: [RouterLink, Pager],
+  selector: "app-orders",
+  templateUrl: "./orders.html",
+})
+export class Orders implements OnInit {
+  ordersList: IOrder[] = [];
+  returnsList: IReturn[] = [];
+  refundsList: IRefund[] = [];
+  returnForms: {
+    [orderId: string]: {
+      quantities: { [productId: string]: number };
+      reason: string;
+      message: string;
+      submitting: boolean;
+      invalid: { [productId: string]: string };
+    };
+  } = {};
+  returnsPage = 1;
+  returnsPages = 1;
+  refundsPage = 1;
+  refundsPages = 1;
+  loadingReturns = false;
+  loadingRefunds = false;
+  returnsError = "";
+  refundsError = "";
+  private returnKeys: { [orderId: string]: string } = {};
+  error = "";
+  cancelError = "";
+  cancelConfirmId = "";
+  cancelling: { [orderId: string]: boolean } = {};
+  ordersState: "loading" | "ready" | "failed" = "loading";
+  customerNote = "";
+  page = 1;
+  pages = 1;
+  cairoDate = cairoDate;
+  auth = inject(AuthService);
+  private _shop = inject(ShopService);
+  private _cdr = inject(ChangeDetectorRef);
+
+  ngOnInit(): void {
+    this.load();
+    this.loadReturns();
+  }
+
+  loadReturns(page = this.returnsPage) {
+    if (!this.auth.isLoggedIn) {
+      return;
+    }
+    this.returnsPage = page;
+    this.loadingReturns = true;
+    this.returnsError = "";
+    this._shop.getMyReturns(page).subscribe({
+      next: (res) => {
+        this.returnsList = res.data;
+        this.returnsPages = res.pages ?? 1;
+        this.loadingReturns = false;
+        this._cdr.detectChanges();
+      },
+      error: (err) => {
+        this.loadingReturns = false;
+        if (err.status === 403) {
+          this.returnsList = [];
+          this.customerNote =
+            "The orders, the returns and the refunds are for customers only. You are logged in as an admin, so there is nothing to show here.";
+        } else {
+          this.returnsError =
+            "Your return requests could not be loaded now. Try again in a moment.";
+        }
+        this._cdr.detectChanges();
+      },
+    });
+    this.loadRefunds();
+  }
+
+  loadRefunds(page = this.refundsPage) {
+    if (!this.auth.isLoggedIn) {
+      return;
+    }
+    this.refundsPage = page;
+    this.loadingRefunds = true;
+    this.refundsError = "";
+    this._shop.getMyRefunds(page).subscribe({
+      next: (res) => {
+        this.refundsList = res.data;
+        this.refundsPages = res.pages ?? 1;
+        this.loadingRefunds = false;
+        this._cdr.detectChanges();
+      },
+      error: (err) => {
+        this.loadingRefunds = false;
+        if (err.status === 403) {
+          this.refundsList = [];
+        } else {
+          this.refundsError =
+            "Your refunds could not be loaded now. Try again in a moment.";
+        }
+        this._cdr.detectChanges();
+      },
+    });
+  }
+
+  form(orderId: string) {
+    if (!this.returnForms[orderId]) {
+      this.returnForms[orderId] = {
+        quantities: {},
+        reason: "",
+        message: "",
+        submitting: false,
+        invalid: {},
+      };
+    }
+    return this.returnForms[orderId];
+  }
+
+  left(o: IOrder, item: IOrderLine) {
+    if (typeof item.returnable === "number") {
+      return item.returnable;
+    }
+    let back = 0;
+    for (const r of this.returnsList) {
+      if (String(r.order) !== String(o._id) || r.status === "Rejected") {
+        continue;
+      }
+      for (const row of r.items) {
+        if (String(row.productId) === String(item.productId)) {
+          back += row.quantity;
+        }
+      }
+    }
+    return item.quantity - back;
+  }
+
+  private savedAttempt(orderId: string) {
+    try {
+      const raw = sessionStorage.getItem("return-attempt:" + orderId);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  private saveAttempt(
+    orderId: string,
+    attempt: {
+      key: string;
+      items: { productId: string; quantity: number }[];
+      reason: string;
+    },
+  ) {
+    try {
+      sessionStorage.setItem(
+        "return-attempt:" + orderId,
+        JSON.stringify(attempt),
+      );
+    } catch (e) {}
+  }
+  private clearAttempt(orderId: string) {
+    try {
+      sessionStorage.removeItem("return-attempt:" + orderId);
+    } catch (e) {}
+  }
+
+  tickReturn(o: IOrder, item: IOrderLine, event: Event) {
+    const f = this.form(o._id);
+    if ((event.target as HTMLInputElement).checked) {
+      const left = this.left(o, item);
+      if (left < 1) {
+        f.message = `All the pieces of ${item.name} are already on their way back`;
+        this._cdr.detectChanges();
+        return;
+      }
+      f.quantities[item.productId] = 1;
+      delete f.invalid[item.productId];
+    } else {
+      delete f.quantities[item.productId];
+      delete f.invalid[item.productId];
+    }
+    this._cdr.detectChanges();
+  }
+
+  setReturnQty(o: IOrder, item: IOrderLine, event: Event) {
+    const f = this.form(o._id);
+    const n = Number((event.target as HTMLInputElement).value);
+    const left = this.left(o, item);
+    if (!Number.isInteger(n) || n < 1 || n > left) {
+      f.invalid[item.productId] =
+        `Choose a number from 1 to ${left} for ${item.name}`;
+      delete f.quantities[item.productId];
+    } else {
+      delete f.invalid[item.productId];
+      f.quantities[item.productId] = n;
+    }
+    f.message = "";
+    this._cdr.detectChanges();
+  }
+
+  hasInvalid(o: IOrder) {
+    const f = this.form(o._id);
+    return Object.keys(f.invalid).length > 0;
+  }
+
+  sendReturn(o: IOrder) {
+    const f = this.form(o._id);
+    f.message = "";
+    if (f.submitting) {
+      return;
+    }
+    const saved = this.savedAttempt(o._id);
+    let items = Object.keys(f.quantities).map((productId) => ({
+      productId,
+      quantity: f.quantities[productId],
+    }));
+    let reason = f.reason.trim();
+    let key = this.returnKeys[o._id];
+    if (saved) {
+      items = saved.items;
+      reason = saved.reason;
+      key = saved.key;
+    }
+    if (items.length == 0) {
+      f.message = "Tick the items you want to send back";
+      return;
+    }
+    if (!reason) {
+      f.message = "Write why you are sending them back";
+      return;
+    }
+    if (this.hasInvalid(o)) {
+      f.message = "Fix the numbers marked in red first";
+      return;
+    }
+    for (const row of items) {
+      const item = o.items.find(
+        (i) => String(i.productId) === String(row.productId),
+      );
+      const left = item ? this.left(o, item) : 0;
+      if (
+        !item ||
+        !Number.isInteger(row.quantity) ||
+        row.quantity < 1 ||
+        row.quantity > left
+      ) {
+        f.message = item
+          ? `Choose a number from 1 to ${left} for ${item.name}`
+          : "One of the items is not in this order";
+        return;
+      }
+    }
+    if (!key) {
+      key = crypto.randomUUID();
+    }
+    this.returnKeys[o._id] = key;
+    this.saveAttempt(o._id, { key, items, reason });
+    f.submitting = true;
+    this._shop.requestReturn(o._id, items, reason, key).subscribe({
+      next: () => {
+        f.submitting = false;
+        delete this.returnKeys[o._id];
+        this.clearAttempt(o._id);
+        f.quantities = {};
+        f.reason = "";
+        f.invalid = {};
+        f.message = "The request was sent, the store will answer it";
+        this.loadReturns();
+        this._cdr.detectChanges();
+      },
+      error: (err) => {
+        f.submitting = false;
+        if (err.status >= 400 && err.status < 500) {
+          delete this.returnKeys[o._id];
+          this.clearAttempt(o._id);
+        }
+        f.message = err.error?.error || "could not send the request";
+        this._cdr.detectChanges();
+      },
+    });
+  }
+
+  load() {
+    if (!this.auth.isLoggedIn) {
+      return;
+    }
+    this.error = "";
+    if (this.ordersState != "ready") {
+      this.ordersState = "loading";
+    }
+    this._shop.getMyOrders(this.page).subscribe({
+      next: (res) => {
+        this.ordersList = res.data;
+        this.pages = res.pages ?? 1;
+        this.ordersState = "ready";
+        this.restoreForms();
+        if (this.page > this.pages) {
+          this.page = this.pages;
+          this.load();
+          return;
+        }
+        this._cdr.detectChanges();
+      },
+      error: (err) => {
+        this.ordersList = [];
+        if (err.status === 403) {
+          this.customerNote =
+            "The orders, the returns and the refunds are for customers only. You are logged in as an admin, so there is nothing to show here.";
+          this.ordersState = "ready";
+        } else {
+          this.error =
+            "Your orders could not be loaded now. Try again in a moment.";
+          this.ordersState = "failed";
+        }
+        this._cdr.detectChanges();
+      },
+    });
+  }
+
+  private restoreForms() {
+    for (const o of this.ordersList) {
+      const saved = this.savedAttempt(o._id);
+      if (!saved) {
+        continue;
+      }
+      const f = this.form(o._id);
+      f.reason = saved.reason;
+      f.quantities = {};
+      for (const row of saved.items) {
+        f.quantities[row.productId] = row.quantity;
+      }
+      f.message =
+        "This request was not confirmed yet. Send it again to finish it.";
+    }
+  }
+
+  asValue(event: Event) {
+    return (event.target as HTMLInputElement).value;
+  }
+
+  changePage(n: number) {
+    this.page = n;
+    this.load();
+  }
+
+  askCancel(o: IOrder) {
+    this.cancelError = "";
+    this.cancelConfirmId = o._id;
+  }
+
+  clearCancel() {
+    this.cancelConfirmId = "";
+  }
+
+  cancel(o: IOrder) {
+    if (this.cancelling[o._id]) {
+      return;
+    }
+    this.cancelError = "";
+    this.cancelling[o._id] = true;
+    this._shop.cancelOrder(o._id).subscribe({
+      next: () => {
+        this.cancelling[o._id] = false;
+        this.cancelConfirmId = "";
+        this.load();
+      },
+      error: (err) => {
+        this.cancelling[o._id] = false;
+        this.cancelConfirmId = "";
+        this.cancelError = err.error?.error || "could not cancel this order";
+        this.load();
+        this._cdr.detectChanges();
+      },
+    });
+  }
+}

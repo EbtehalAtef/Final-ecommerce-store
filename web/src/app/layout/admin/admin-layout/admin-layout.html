@@ -1,0 +1,162 @@
+<div class="container">
+  @if(!auth.isAdmin){
+  <p>This area is for admins only. <a routerLink="/login">Login</a></p>
+  } @else{
+  <div class="admin-nav">
+    <ul class="nav flex-wrap mb-0">
+      <li class="nav-item"><span class="nav-link disabled">Catalogue</span></li>
+      <li class="nav-item">
+        <a
+          class="nav-link"
+          routerLink="/admin/dashboard"
+          routerLinkActive="active"
+          >Dashboard</a
+        >
+      </li>
+      <li class="nav-item">
+        <a
+          class="nav-link"
+          routerLink="/admin/products"
+          routerLinkActive="active"
+          >Products</a
+        >
+      </li>
+      <li class="nav-item">
+        <a
+          class="nav-link"
+          routerLink="/admin/categories"
+          routerLinkActive="active"
+          >Categories</a
+        >
+      </li>
+      <li class="nav-item">
+        <a
+          class="nav-link"
+          routerLink="/admin/home-sections"
+          routerLinkActive="active"
+          >Home sections</a
+        >
+      </li>
+      <li class="nav-item">
+        <a
+          class="nav-link"
+          routerLink="/admin/inventory"
+          routerLinkActive="active"
+          >Inventory</a
+        >
+      </li>
+    </ul>
+    <ul class="nav flex-wrap mb-0">
+      <li class="nav-item"><span class="nav-link disabled">Orders</span></li>
+      <li class="nav-item">
+        <a class="nav-link" routerLink="/admin/orders" routerLinkActive="active"
+          >Orders</a
+        >
+      </li>
+      <li class="nav-item">
+        <a
+          class="nav-link"
+          routerLink="/admin/returns"
+          routerLinkActive="active"
+          >Returns</a
+        >
+      </li>
+      <li class="nav-item">
+        <a
+          class="nav-link"
+          routerLink="/admin/reviews"
+          routerLinkActive="active"
+          >Reviews</a
+        >
+      </li>
+      <li class="nav-item">
+        <a
+          class="nav-link"
+          routerLink="/admin/messages"
+          routerLinkActive="active"
+          >Messages</a
+        >
+      </li>
+    </ul>
+    <ul class="nav flex-wrap mb-0">
+      <li class="nav-item"><span class="nav-link disabled">Marketing</span></li>
+      <li class="nav-item">
+        <a class="nav-link" routerLink="/admin/brands" routerLinkActive="active"
+          >Brands</a
+        >
+      </li>
+      <li class="nav-item">
+        <a
+          class="nav-link"
+          routerLink="/admin/bundles"
+          routerLinkActive="active"
+          >Bundles</a
+        >
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" routerLink="/admin/offers" routerLinkActive="active"
+          >Offers</a
+        >
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" routerLink="/admin/social" routerLinkActive="active"
+          >Social</a
+        >
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" routerLink="/admin/pages" routerLinkActive="active"
+          >Pages</a
+        >
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" routerLink="/admin/faq" routerLinkActive="active"
+          >FAQ</a
+        >
+      </li>
+    </ul>
+    <ul class="nav flex-wrap mb-0">
+      <li class="nav-item"><span class="nav-link disabled">Reports</span></li>
+      <li class="nav-item">
+        <a
+          class="nav-link"
+          routerLink="/admin/reports"
+          routerLinkActive="active"
+          >Reports</a
+        >
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" routerLink="/admin/report" routerLinkActive="active"
+          >Sales report</a
+        >
+      </li>
+    </ul>
+    <ul class="nav flex-wrap mb-0">
+      <li class="nav-item"><span class="nav-link disabled">Settings</span></li>
+      <li class="nav-item">
+        <a class="nav-link" routerLink="/admin/season" routerLinkActive="active"
+          >Season</a
+        >
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" routerLink="/admin/tax" routerLinkActive="active"
+          >Tax</a
+        >
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" routerLink="/admin/audit" routerLinkActive="active"
+          >Audit log</a
+        >
+      </li>
+      <li class="nav-item">
+        <a
+          class="nav-link"
+          routerLink="/admin/settings"
+          routerLinkActive="active"
+          >Store settings</a
+        >
+      </li>
+    </ul>
+  </div>
+  <router-outlet />
+  }
+</div>

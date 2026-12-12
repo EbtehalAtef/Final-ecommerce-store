@@ -1,0 +1,51 @@
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h3 class="mb-0">Message</h3>
+  <a class="btn btn-outline-secondary" routerLink="/admin/messages"
+    >Back to the list</a
+  >
+</div>
+@if(loading){
+<div class="alert alert-info">Loading the message...</div>
+} @if(loadError){
+<div class="alert alert-warning">{{loadError}}</div>
+} @if(message){
+<div class="alert alert-danger" role="alert">{{message}}</div>
+} @if(record){
+<div class="border rounded p-3 mb-3">
+  <div><strong>{{record.name}}</strong> ({{record.email}})</div>
+  <div class="small text-muted">
+    Received: {{cairoDate(record.createdAt)}} | Seen: {{record.isSeen ? 'yes' :
+    'no'}}
+  </div>
+  @if(record.order){
+  <div class="small">
+    About order
+    <strong>{{record.order.shortId}}</strong> ({{record.order.status}},
+    {{record.order.total}} EGP) <a routerLink="/admin/orders">Open orders</a>
+  </div>
+  }
+  <p class="mb-0 mt-2">{{record.message}}</p>
+</div>
+<form
+  [formGroup]="messageForm"
+  (ngSubmit)="save()"
+  class="row g-2 mb-4"
+  style="max-width: 400px"
+>
+  <div class="col-md-7">
+    <select class="form-select" formControlName="status" aria-label="Status">
+      <option value="Pending">Pending</option>
+      <option value="Rejected">Rejected</option>
+    </select>
+  </div>
+  <div class="col-md-5">
+    <button class="btn btn-primary" type="submit" [disabled]="saving">
+      Save
+    </button>
+  </div>
+</form>
+<p class="text-muted small">
+  The customer writes the message from the Contact page, so only its status can
+  be changed here. Opening this page marks the message as seen.
+</p>
+}

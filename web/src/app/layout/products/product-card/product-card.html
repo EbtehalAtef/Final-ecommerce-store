@@ -1,0 +1,46 @@
+<div class="card h-100">
+  @if(myProduct.imgURL && brokenImage !== myProduct.imgURL){
+  <img
+    loading="lazy"
+    [src]="staticURL + myProduct.imgURL"
+    class="card-img-top"
+    [alt]="myProduct.name"
+    (error)="brokenImage = myProduct.imgURL"
+  />
+  } @else{
+  <div class="card-img-top card-img-placeholder" aria-hidden="true"></div>
+  }
+  <div class="card-body">
+    <h5 class="card-title">
+      <a [routerLink]="['/product', myProduct.slug]">{{myProduct.name}}</a>
+    </h5>
+    <p class="card-text desc-clamp">{{myProduct.desc}}</p>
+    @if(auth.isLoggedIn && !auth.isAdmin){
+    <button
+      class="btn btn-sm btn-outline-danger float-end"
+      (click)="heart()"
+      [attr.aria-label]="saved ? 'Remove from wishlist' : 'Save to wishlist'"
+    >
+      {{saved ? '♥' : '♡'}}
+    </button>
+    } @if(myProduct.brand){
+    <p class="text-muted small mb-1">{{myProduct.brand}}</p>
+    }
+    <h6>
+      Price: {{myProduct.price}} EGP @if(myProduct.discountPercent){
+      <s class="text-muted ms-1">{{myProduct.compareAtPrice}}</s>
+      <span class="badge bg-danger">-{{myProduct.discountPercent}}%</span> }
+    </h6>
+    @if(myProduct.outOfStock){
+    <p class="text-danger fw-bold">Out of Stock</p>
+    } @else if(myProduct.stockLeft){
+    <p class="text-warning">Only {{myProduct.stockLeft}} left</p>
+    } @if(wishError){
+    <p class="text-danger small">{{wishError}}</p>
+    } @if(!myProduct.isAvailable){
+    <button class="btn btn-secondary" disabled>Not available</button>
+    } @else{
+    <button class="btn btn-primary" (click)="add()">Add to cart</button>
+    }
+  </div>
+</div>

@@ -1,0 +1,16 @@
+<app-confirm-delete
+  title="Delete message"
+  listPath="/admin/messages"
+  entityLabel="message"
+  loadUrl="/contact/"
+  removeUrl="/contact/"
+  [loadById]="true"
+  invalidMessage="Invalid message ID."
+  notFoundMessage="Could not load this message. It may no longer exist. Return to the list and try again."
+>
+  <ng-template #details let-r>
+    <div><strong>{{r.name}}</strong> ({{r.email}}) - {{r.status}}</div>
+    <div class="small text-muted">Received: {{cairoDate(r.createdAt)}}</div>
+    <p class="mb-0 mt-2">{{r.message}}</p>
+  </ng-template>
+</app-confirm-delete>

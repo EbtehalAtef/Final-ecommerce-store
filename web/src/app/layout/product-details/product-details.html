@@ -1,0 +1,267 @@
+<div class="container">
+  @if(notFound){
+  <h2>Product not found</h2>
+  } @else if(loadError){
+  <div class="panel">
+    <div class="alert alert-danger" role="alert">{{loadError}}</div>
+    <button class="btn btn-primary" type="button" (click)="retryLoad()">
+      Try again
+    </button>
+  </div>
+  } @else if(!myProduct){
+  <div class="row">
+    <div class="col-md-5">
+      <div class="skeleton skeleton-image" style="height: 320px"></div>
+    </div>
+    <div class="col-md-7">
+      <div class="skeleton skeleton-line" style="width: 50%"></div>
+      <div class="skeleton skeleton-line"></div>
+      <div class="skeleton skeleton-line short"></div>
+    </div>
+  </div>
+  } @else if(myProduct){
+  <div class="row">
+    <div class="col-md-5">
+      @if((shownImage || myProduct.imgURL) && brokenMain !== (shownImage ||
+      myProduct.imgURL)){
+      <img
+        [src]="shownImage || (staticURL + myProduct.imgURL)"
+        class="img-fluid main-image"
+        [alt]="myProduct.name"
+        (error)="brokenMain = shownImage || myProduct.imgURL"
+      />
+      } @else{
+      <div
+        class="skeleton skeleton-image skeleton-static"
+        style="height: 320px"
+      ></div>
+      } @if(gallery.length > 1){
+      <div class="d-flex gap-2 mt-2 flex-wrap">
+        @for(picture of gallery; track picture){
+        @if(!brokenThumbs.has(picture)){
+        <button
+          type="button"
+          class="btn p-0 border rounded"
+          [class.border-primary]="isShown(picture)"
+          [class.border-2]="isShown(picture)"
+          (click)="showImage(picture)"
+          [attr.aria-label]="'Show picture ' + picture"
+        >
+          <img
+            [src]="staticURL + picture"
+            width="64"
+            height="64"
+            style="object-fit: cover"
+            alt=""
+            (error)="brokenThumbs.add(picture)"
+          />
+        </button>
+        } }
+      </div>
+      }
+    </div>
+    <div class="col-md-7">
+      <h1>{{myProduct.name}}</h1>
+      <p>{{myProduct.desc}}</p>
+      <p>Season: {{myProduct.season}}</p>
+      @if(myProduct.brand){
+      <p>Brand: {{myProduct.brand}}</p>
+      } @if(myProduct.sku){
+      <p class="text-muted">SKU: {{myProduct.sku}}</p>
+      } @if(myProduct.attributes && myProduct.attributes.length){
+      <ul class="list-unstyled small text-muted">
+        @for(a of myProduct.attributes; track a.name){
+        <li>{{a.name}}: {{a.value}}</li>
+        }
+      </ul>
+      }
+      <h4>
+        Price: {{myProduct.price}} EGP @if(myProduct.discountPercent){
+        <s class="text-muted ms-2">{{myProduct.compareAtPrice}} EGP</s>
+        <span class="badge bg-danger">-{{myProduct.discountPercent}}%</span> }
+      </h4>
+      @if(myProduct.outOfStock){
+      <p class="text-danger fw-bold">Out of Stock</p>
+      <div class="panel mb-3">
+        <label class="form-label" for="alert-email"
+          >Tell me when it is back</label
+        >
+        @if(!auth.isLoggedIn){
+        <input
+          id="alert-email"
+          class="form-control mb-2"
+          [(ngModel)]="alertEmail"
+          type="email"
+          placeholder="your email"
+          aria-label="your email"
+        />
+        }
+        <button class="btn btn-primary" type="button" (click)="askStockAlert()">
+          نبّهني لما يرجع
+        </button>
+        @if(alertDone){
+        <p class="mt-2 mb-0 small">{{alertDone}}</p>
+        }
+      </div>
+      } @else if(myProduct.stockLeft){
+      <p class="text-warning">Only {{myProduct.stockLeft}} left</p>
+      } @if(message){
+      <div
+        class="alert"
+        [class.alert-success]="messageKind == 'ok'"
+        [class.alert-danger]="messageKind == 'bad'"
+        [attr.role]="messageKind == 'bad' ? 'alert' : 'status'"
+      >
+        {{message}}
+      </div>
+      } @if(bundles.length){
+      <div class="panel mb-3">
+        <h2 class="h6">Sets that include this piece</h2>
+        @for(b of bundles; track b._id){
+        <div
+          class="d-flex align-items-center justify-content-between border rounded p-2 mb-2"
+        >
+          <span>
+            <strong>{{b.name}}</strong> - {{b.price}} EGP @if(b.saving > 0){
+            <span class="badge bg-success ms-1">saves {{b.saving}} EGP</span> }
+            @if(!b.inStock){
+            <span class="badge bg-warning text-dark ms-1"
+              >a piece is out of stock</span
+            >
+            }
+          </span>
+          <button
+            class="btn btn-sm btn-primary"
+            type="button"
+            [disabled]="!b.inStock"
+            (click)="addBundle(b._id)"
+          >
+            Add the whole set
+          </button>
+        </div>
+        }
+      </div>
+      } @if(auth.isAdmin){
+      <div class="alert alert-info mb-0">
+        You are logged in as an admin. The cart, the wishlist and the reviews
+        are for customers only; you can still browse the store and manage it
+        from the admin panel.
+      </div>
+      } @else{ @if(!myProduct.isAvailable){
+      <button class="btn btn-secondary" disabled>Not available</button>
+      } @else{
+      <button class="btn btn-primary" (click)="addToCart()">Add to cart</button>
+      } @if(auth.isLoggedIn && !auth.isAdmin){
+      <button class="btn btn-outline-danger ms-2" (click)="heart()">
+        {{saved ? '♥ In wishlist' : '♡ Save to wishlist'}}
+      </button>
+      } @if(auth.isAdmin){
+      <p class="text-muted small mt-2 mb-0">
+        You are signed in as an admin, so the cart and the wishlist are off
+        here.
+      </p>
+      } }
+    </div>
+  </div>
+  <h3 class="mt-5">Reviews</h3>
+  @for(t of reviews; track t._id){
+  <div class="border rounded p-3 mb-2">
+    <strong>{{t.name}}</strong> - {{t.rank}} / 5 @if(t.verifiedPurchase){
+    <span class="badge bg-success">Verified purchase</span> }@else{
+    <span class="badge bg-secondary">Not verified</span> }
+    <p class="mb-0">{{t.message}}</p>
+  </div>
+  } @if(reviewsState == 'loading'){
+  <p class="text-muted">Loading the reviews...</p>
+  } @else if(reviewsState == 'failed'){
+  <div
+    class="alert alert-danger d-flex justify-content-between align-items-center"
+    role="alert"
+  >
+    <span>{{reviewsError}}</span>
+    <button
+      class="btn btn-sm btn-outline-danger"
+      type="button"
+      (click)="loadReviews()"
+    >
+      Try again
+    </button>
+  </div>
+  } @else if(reviews.length == 0){
+  <p>No reviews for this product yet.</p>
+  } @if(reviewsState == 'ready' && reviews.length > 0 && reviewsPage <
+  reviewsPages){
+  <button
+    class="btn btn-outline-secondary mb-3"
+    type="button"
+    [disabled]="reviewsMore"
+    (click)="loadMoreReviews()"
+  >
+    {{reviewsMore ? 'Loading more...' : 'Load more reviews (' + reviews.length +
+    ' of ' + reviewsTotal + ')'}}
+  </button>
+  } @if(auth.isLoggedIn && !auth.isAdmin){
+  <h5 class="mt-4">Write a review about this product</h5>
+  @if(reviewMessage){
+  <div class="alert alert-info">{{reviewMessage}}</div>
+  }
+  <form
+    [formGroup]="reviewForm"
+    (ngSubmit)="sendReview()"
+    style="max-width: 420px"
+  >
+    <select class="form-select mb-2" formControlName="rank" aria-label="Stars">
+      <option [value]="5">5 stars</option>
+      <option [value]="4">4 stars</option>
+      <option [value]="3">3 stars</option>
+      <option [value]="2">2 stars</option>
+      <option [value]="1">1 star</option>
+    </select>
+    <textarea
+      class="form-control mb-2"
+      rows="3"
+      formControlName="message"
+      placeholder="Your review"
+      aria-label="Your review"
+      maxlength="500"
+    ></textarea>
+    @if(reviewForm.touched && reviewForm.invalid){
+    <p class="text-danger small">The stars and the review are both needed.</p>
+    }
+    <button class="btn btn-primary" type="submit" [disabled]="sendingReview">
+      {{sendingReview ? 'Sending...' : 'Send review'}}
+    </button>
+  </form>
+  } } @if(myProduct && boughtTogether.length){
+  <div class="container mt-4">
+    <h2 class="h5">Bought together</h2>
+    <div class="row">
+      @for(p of boughtTogether; track p._id){
+      <div class="col-6 col-md-3 mb-3">
+        <app-product-card
+          [myProduct]="asCard(p)"
+          (addEvent)="addSuggestion($event)"
+        ></app-product-card>
+        <div class="small text-muted mt-1">
+          {{p.boughtTogether}} customer(s) bought them together
+        </div>
+      </div>
+      }
+    </div>
+  </div>
+  } @if(myProduct && recentlyViewed.length){
+  <div class="container mt-4">
+    <h2 class="h5">You looked at these before</h2>
+    <div class="row">
+      @for(p of recentlyViewed; track p._id){
+      <div class="col-6 col-md-3 mb-3">
+        <app-product-card
+          [myProduct]="asCard(p)"
+          (addEvent)="addSuggestion($event)"
+        ></app-product-card>
+      </div>
+      }
+    </div>
+  </div>
+  }
+</div>

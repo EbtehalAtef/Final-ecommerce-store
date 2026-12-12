@@ -1,0 +1,28 @@
+<div class="d-flex align-items-center justify-content-between mb-3">
+  <h3 class="mb-0">Social links</h3>
+  <a class="btn btn-primary" routerLink="/admin/social/add">Add link</a>
+</div>
+@if(message){
+<div class="alert alert-danger" role="alert">{{message}}</div>
+} @if(socialsList.length == 0 && !message){
+<div class="alert alert-info">
+  No social links yet. Use "Add link" to add the first one.
+</div>
+} @for(s of socialsList; track s._id){
+<div
+  class="border rounded p-2 mb-2 d-flex align-items-center justify-content-between"
+>
+  <span>{{s.name}} - {{s.url}}</span>
+  <span
+    ><a
+      class="btn btn-sm btn-outline-primary me-1"
+      [routerLink]="['/admin/social/edit',s._id]"
+      >Edit</a
+    ><a
+      class="btn btn-sm btn-danger"
+      [routerLink]="['/admin/social/delete',s._id]"
+      >Delete</a
+    ></span
+  >
+</div>
+}

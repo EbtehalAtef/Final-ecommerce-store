@@ -1,0 +1,52 @@
+<app-admin-form
+  title="Add home section"
+  listPath="/admin/home-sections"
+  [message]="message"
+>
+  <form [formGroup]="sectionForm" (ngSubmit)="save()" class="row g-2 mb-4">
+    <div class="col-md-4">
+      <input
+        class="form-control"
+        formControlName="title"
+        placeholder="Title (New Arrivals)"
+        aria-label="Title (New Arrivals)"
+      />
+    </div>
+    <div class="col-md-4">
+      <input
+        class="form-control"
+        formControlName="slug"
+        placeholder="Slug (new-arrivals)"
+        aria-label="Slug (new-arrivals)"
+      />
+    </div>
+    <div class="col-md-2">
+      <input
+        class="form-control"
+        formControlName="sortOrder"
+        type="number"
+        min="0"
+        placeholder="Order on the home page"
+        aria-label="Order on the home page"
+      />
+    </div>
+    <div class="col-md-2">
+      <select
+        class="form-select"
+        formControlName="isVisible"
+        aria-label="Visible in the shop"
+      >
+        <option value="true">Visible</option>
+        <option value="false">Hidden</option>
+      </select>
+    </div>
+    <div class="col-12">
+      <button class="btn btn-primary mt-2" type="submit" [disabled]="saving">
+        Add section
+      </button>
+    </div>
+  </form>
+  <p class="text-muted">
+    The products of the section are chosen from its Edit page after it is added.
+  </p>
+</app-admin-form>

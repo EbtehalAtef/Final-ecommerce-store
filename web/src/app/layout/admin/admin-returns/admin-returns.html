@@ -1,0 +1,207 @@
+<h3>Returns and refunds</h3>
+@if(message){
+<div class="alert alert-danger" role="alert">{{message}}</div>
+} @if(ok){
+<div class="alert alert-success">{{ok}}</div>
+} @if(loadError){
+<div class="alert alert-warning">{{loadError}}</div>
+} @if(refundsError){
+<div class="alert alert-warning">{{refundsError}}</div>
+}
+
+<h5 class="mt-3">Return requests</h5>
+<div class="mb-2">
+  <select
+    class="form-select form-select-sm d-inline"
+    style="width: 180px"
+    (change)="filter($event)"
+    aria-label="Filter the returns by status"
+  >
+    <option value="">All the statuses</option>
+    @for(s of statuses; track s){
+    <option [value]="s">{{s}}</option>
+    }
+  </select>
+</div>
+@if(returnsLoading){
+<p class="text-muted">Loading the return requests...</p>
+} @else if(returnsList.length == 0 && !loadError){
+<div class="alert alert-info">No return requests.</div>
+} @for(r of returnsList; track r._id){
+<div class="border rounded p-3 mb-2">
+  <div>
+    <strong>{{r.status}}</strong> | {{r.amount}} EGP | order
+    {{r.order.slice(-6)}} | {{cairoDate(r.createdAt)}}
+  </div>
+  <ul class="mb-1 small">
+    @for(i of r.items; track i.productId){
+    <li>{{i.name}} x {{i.quantity}} at {{i.price}} EGP</li>
+    }
+  </ul>
+  <div class="small text-muted">The customer wrote: {{r.reason}}</div>
+  @if(r.adminNote){
+  <div class="small text-muted">Your note: {{r.adminNote}}</div>
+  }
+  <details class="mt-1">
+    <summary class="small text-muted">History</summary>
+    <ul class="small mb-0">
+      @for(h of r.history; track $index){
+      <li>
+        {{h.status}} | {{h.byRole}} | {{cairoDate(h.at)}}@if(h.note){ |
+        {{h.note}} }
+      </li>
+      }
+    </ul>
+  </details>
+  @if(r.status == 'Requested' || r.status == 'Approved'){
+  <input
+    class="form-control form-control-sm mt-2"
+    placeholder="A note for the history (optional)"
+    (input)="setNote(r,$event)"
+    aria-label="A note for the history (optional)"
+  />
+  } @if(r.status == 'Requested'){
+  <button
+    class="btn btn-sm btn-success me-1 mt-2"
+    [disabled]="!!busyReturn"
+    (click)="decide(r,'Approved')"
+  >
+    Accept
+  </button>
+  <button
+    class="btn btn-sm btn-danger mt-2"
+    [disabled]="!!busyReturn"
+    (click)="decide(r,'Rejected')"
+  >
+    Refuse
+  </button>
+  } @if(r.status == 'Approved'){
+  <div class="mt-2">
+    @for(i of r.items; track i.productId){
+    <label class="small me-2"
+      >{{i.name}} ({{i.quantity}} back, how many broken?)
+      <input
+        type="number"
+        class="form-control form-control-sm d-inline"
+        style="width: 70px"
+        min="0"
+        [max]="i.quantity"
+        [value]="damagedValue(r,i)"
+        (input)="setDamaged(r,i,$event)"
+        [attr.aria-label]="'How many broken pieces of ' + i.name"
+      />
+    </label>
+    }
+  </div>
+  @if(damagedProblem(r)){
+  <p class="text-danger small mb-1" role="alert">{{damagedProblem(r)}}</p>
+  }
+  <div class="mt-2 d-flex align-items-center gap-2">
+    <select
+      class="form-select form-select-sm"
+      style="width: 170px"
+      (change)="chooseMethod(r,$event)"
+      [attr.aria-label]="'Refund method for the return of order ' + r.order"
+    >
+      @for(m of methods; track m){
+      <option [value]="m" [selected]="m == (r.refundMethod || 'Cash')">
+        {{m}}
+      </option>
+      }
+    </select>
+    <button
+      class="btn btn-sm btn-primary"
+      [disabled]="!!busyReturn || !!damagedProblem(r)"
+      (click)="decide(r,'Received')"
+    >
+      The goods are back
+    </button>
+  </div>
+  }
+</div>
+}
+<app-pager
+  [page]="page"
+  [pages]="pages"
+  (pageChange)="changePage($event)"
+></app-pager>
+
+<h5 class="mt-4">Refunds to pay</h5>
+@if(refundsLoading){
+<p class="text-muted">Loading the refunds...</p>
+} @else if(refundsList.length == 0 && !refundsError){
+<div class="alert alert-info">No refunds.</div>
+} @if(refundsList.length > 0){
+<div class="table-responsive">
+  <table class="table table-sm">
+    <thead>
+      <tr>
+        <th>Order</th>
+        <th>Amount</th>
+        <th>Method</th>
+        <th>Status</th>
+        <th>Tries</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for(f of refundsList; track f._id){
+      <tr>
+        <td>{{f.order.slice(-6)}}</td>
+        <td>{{f.amount}} EGP</td>
+        <td>
+          <select
+            class="form-select form-select-sm"
+            (change)="setMethod(f,$event)"
+            [attr.aria-label]="'Payment method for the refund of order ' + f.order"
+          >
+            @for(m of methods; track m){
+            <option [value]="m" [selected]="m == (f.chosenMethod || f.method)">
+              {{m}}
+            </option>
+            }
+          </select>
+        </td>
+        <td>{{f.status}}</td>
+        <td class="small text-muted">{{f.attempts.length}}</td>
+        <td>
+          @if(f.status != 'Paid'){
+          <input
+            class="form-control form-control-sm mb-1"
+            placeholder="Transfer / receipt number (required for transfers)"
+            (input)="setReference(f,$event)"
+            aria-label="Transfer / receipt number (required for transfers)"
+          />
+          <button
+            class="btn btn-sm btn-success"
+            [disabled]="!!busyRefund"
+            (click)="pay(f)"
+          >
+            Mark paid
+          </button>
+          } @if(f.attempts.length > 0){
+          <details class="mt-1">
+            <summary class="small text-muted">Tries</summary>
+            <ul class="small mb-0">
+              @for(a of f.attempts; track $index){
+              <li>
+                {{a.result}} | {{a.method}} | {{a.amount}} EGP |
+                {{cairoDate(a.at)}}@if(a.reference){ | {{a.reference}}
+                }@if(a.note){ | {{a.note}} }
+              </li>
+              }
+            </ul>
+          </details>
+          }
+        </td>
+      </tr>
+      }
+    </tbody>
+  </table>
+</div>
+}
+<app-pager
+  [page]="refundPage"
+  [pages]="refundPages"
+  (pageChange)="changeRefundPage($event)"
+></app-pager>

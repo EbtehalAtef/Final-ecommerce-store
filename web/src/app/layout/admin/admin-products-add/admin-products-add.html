@@ -1,0 +1,153 @@
+<app-admin-form
+  title="Add product"
+  listPath="/admin/products"
+  [message]="message"
+>
+  <form
+    [formGroup]="productForm"
+    (ngSubmit)="save()"
+    class="border rounded p-3 mb-4"
+  >
+    <div class="row g-2">
+      <div class="col-md-4">
+        <input
+          class="form-control"
+          formControlName="name"
+          placeholder="Name"
+          aria-label="Name"
+        />
+      </div>
+      <div class="col-md-4">
+        <input
+          class="form-control"
+          formControlName="slug"
+          placeholder="Slug (example blue-bag)"
+          aria-label="Slug (example blue-bag)"
+        />
+      </div>
+      <div class="col-md-4">
+        <input
+          class="form-control"
+          formControlName="price"
+          type="number"
+          placeholder="Price"
+          aria-label="Price"
+        />
+      </div>
+      <div class="col-md-4">
+        <input
+          class="form-control"
+          formControlName="compareAtPrice"
+          type="number"
+          placeholder="Old price before discount (optional, bigger than the price)"
+          aria-label="Old price before discount (optional, bigger than the price)"
+        />
+      </div>
+      <div class="col-md-4">
+        <input
+          class="form-control"
+          formControlName="sku"
+          maxlength="40"
+          placeholder="SKU (optional, letters, numbers, - _ .)"
+          aria-label="SKU (optional, letters, numbers, - _ .)"
+        />
+      </div>
+      <div class="col-md-4">
+        <input
+          class="form-control"
+          formControlName="brand"
+          maxlength="60"
+          placeholder="Brand (optional)"
+          aria-label="Brand (optional)"
+        />
+      </div>
+      <div class="col-md-4">
+        <input
+          class="form-control"
+          formControlName="stock"
+          type="number"
+          placeholder="Stock"
+          aria-label="Stock"
+        />
+      </div>
+      <div class="col-md-4">
+        <input
+          class="form-control"
+          formControlName="costPrice"
+          type="number"
+          min="0"
+          placeholder="Cost price (optional, only for the margin, never shown to a customer)"
+          aria-label="Cost price (optional, only for the margin, never shown to a customer)"
+        />
+      </div>
+      <div class="col-md-4">
+        <textarea
+          class="form-control"
+          formControlName="attributes"
+          rows="3"
+          placeholder="Specs, one per line like Material: Cotton"
+          aria-label="Specs, one per line like Material: Cotton"
+        ></textarea>
+        <select
+          class="form-select"
+          formControlName="season"
+          aria-label="Season"
+        >
+          <option value="All">All year</option>
+          <option value="Summer">Summer</option>
+          <option value="Winter">Winter</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <select
+          class="form-select"
+          formControlName="category"
+          aria-label="Category"
+        >
+          <option value="">No category</option>
+          @for(c of categoriesList; track c._id){
+          <option [value]="c._id">{{c.name}}</option>
+          }
+        </select>
+      </div>
+      <div class="col-md-4">
+        <select
+          class="form-select"
+          formControlName="isAvailable"
+          aria-label="Available in the shop"
+        >
+          <option value="true">Available</option>
+          <option value="false">Not available</option>
+        </select>
+      </div>
+      <div class="col-md-8">
+        <input
+          class="form-control"
+          formControlName="desc"
+          placeholder="Description"
+          aria-label="Description"
+        />
+      </div>
+      <div class="col-md-6">
+        <input
+          class="form-control"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          aria-label="Main picture"
+          (change)="chooseFile($event)"
+        />
+      </div>
+      <div class="col-md-12">
+        <input
+          class="form-control"
+          formControlName="images"
+          placeholder="More pictures of the same product, separated by commas (optional)"
+          aria-label="More pictures of the same product, separated by commas (optional)"
+        />
+      </div>
+    </div>
+    <button class="btn btn-primary mt-2" type="submit" [disabled]="saving">
+      Save
+    </button>
+  </form>
+</app-admin-form>
