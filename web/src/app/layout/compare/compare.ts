@@ -3,9 +3,10 @@ import { RouterLink } from "@angular/router";
 import { environment } from "../../../environments/environment";
 import { ProductAPIService } from "../../core/services/product-apiservice";
 import { IProduct } from "../../core/models/product.model";
+import { TPipe } from "../../core/i18n/t.pipe";
 
 @Component({
-  imports: [RouterLink],
+  imports: [TPipe, RouterLink],
   selector: "app-compare",
   templateUrl: "./compare.html",
 })

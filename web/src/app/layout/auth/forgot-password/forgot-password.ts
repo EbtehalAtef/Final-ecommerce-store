@@ -7,9 +7,10 @@ import {
 } from "@angular/forms";
 import { RouterLink } from "@angular/router";
 import { AuthService } from "../../../core/services/auth-service";
+import { TPipe } from "../../../core/i18n/t.pipe";
 
 @Component({
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [TPipe, ReactiveFormsModule, RouterLink],
   selector: "app-forgot-password",
   templateUrl: "./forgot-password.html",
 })

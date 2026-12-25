@@ -1,45 +1,52 @@
 <div class="container">
   <div class="auth-wrap">
-    <p class="eyebrow">Account</p>
-    <h1>Login</h1>
+    <p class="eyebrow">{{ 'Account' | t }}</p>
+    <h1>{{ 'Login' | t }}</h1>
     @if(done){
-    <p class="auth-sub">You are in.</p>
+    <p class="auth-sub">{{ 'You are in.' | t }}</p>
     <div class="alert alert-success">
-      Logged in. <a routerLink="/home">Home</a> | <a routerLink="/cart">Cart</a>
+      {{ 'Logged in.' | t }} <a routerLink="/home">{{ 'Home' | t }}</a> |
+      <a routerLink="/cart">{{ 'Cart' | t }}</a>
     </div>
     @for(n of notes; track n){
     <div class="alert alert-warning">{{n}}</div>
     } } @else{
-    <p class="auth-sub">Welcome back. Sign in to continue your order.</p>
+    <p class="auth-sub">
+      {{ 'Welcome back. Sign in to continue your order.' | t }}
+    </p>
     @if(error){
     <div class="alert alert-danger" role="alert">{{error}}</div>
     }
     <form [formGroup]="loginForm" (ngSubmit)="login()">
-      <label class="form-label" for="login-email">Email</label>
+      <label class="form-label" for="login-email">{{ 'Email' | t }}</label>
       <input
         id="login-email"
         class="form-control mb-2"
         type="email"
         formControlName="email"
-        placeholder="Email"
-        aria-label="Email"
+        [attr.placeholder]="'Email' | t"
+        [attr.aria-label]="'Email' | t"
       />
-      <label class="form-label" for="login-password">Password</label>
+      <label class="form-label" for="login-password">{{ 'Password' | t }}</label>
       <input
         id="login-password"
         class="form-control mb-2"
         type="password"
         formControlName="password"
-        placeholder="Password"
-        aria-label="Password"
+        [attr.placeholder]="'Password' | t"
+        [attr.aria-label]="'Password' | t"
       />
       <button class="btn btn-primary" type="submit" [disabled]="sending">
-        {{sending ? 'Logging in...' : 'Login'}}
+        {{ (sending ? 'Logging in...' : 'Login') | t }}
       </button>
     </form>
     <div class="auth-links">
-      <p><a routerLink="/forgot-password">Forgot password?</a></p>
-      <p>No account? <a routerLink="/signup">Sign up</a></p>
+      <p>
+        <a routerLink="/forgot-password">{{ 'Forgot password?' | t }}</a>
+      </p>
+      <p>
+        {{ 'No account?' | t }} <a routerLink="/signup">{{ 'Sign up' | t }}</a>
+      </p>
     </div>
     }
   </div>

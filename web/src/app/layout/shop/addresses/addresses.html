@@ -1,46 +1,56 @@
 <div class="container py-4">
   <div class="account-nav">
-    <a routerLink="/profile" routerLinkActive="active">My profile</a>
-    <a routerLink="/orders" routerLinkActive="active">My orders</a>
-    <a routerLink="/wishlist" routerLinkActive="active">Wishlist</a>
-    <a routerLink="/addresses" routerLinkActive="active">Addresses</a>
-    <a routerLink="/notifications" routerLinkActive="active">Notifications</a>
+    <a routerLink="/profile" routerLinkActive="active">{{
+      'My profile' | t
+    }}</a>
+    <a routerLink="/orders" routerLinkActive="active">{{ 'My orders' | t }}</a>
+    <a routerLink="/wishlist" routerLinkActive="active">{{
+      'Wishlist' | t
+    }}</a>
+    <a routerLink="/addresses" routerLinkActive="active">{{
+      'Addresses' | t
+    }}</a>
+    <a routerLink="/notifications" routerLinkActive="active">{{
+      'Notifications' | t
+    }}</a>
   </div>
-  <div class="page-head"><h1>My Addresses</h1></div>
+  <div class="page-head"><h1>{{ 'My Addresses' | t }}</h1></div>
   @if(!auth.isLoggedIn){
-  <p>Please <a routerLink="/login">login</a>.</p>
+  <p>{{ 'Please' | t }} <a routerLink="/login">{{ 'login' | t }}</a>.</p>
   } @else{ @for(a of addressesList; track a._id){
   <div class="panel mb-2">
     <strong>{{a.label}}</strong> @if(a.isDefault){
-    <span class="badge bg-success">Default</span> }
+    <span class="badge bg-success">{{ 'Default' | t }}</span> }
     <div>{{text(a)}}</div>
     @if(a.phone){
-    <div class="text-muted">Mobile: {{a.phone}}</div>
+    <div class="text-muted" dir="ltr">{{ 'Mobile:' | t }} {{ a.phone }}</div>
     }
     <button class="btn btn-sm btn-outline-secondary me-1" (click)="edit(a)">
-      Edit
+      {{ 'Edit' | t }}
     </button>
     @if(!a.isDefault){
     <button
       class="btn btn-sm btn-outline-primary me-1"
       (click)="makeDefault(a)"
     >
-      Make default
+      {{ 'Make default' | t }}
     </button>
     } @if(confirmId == a._id){
-    <span class="text-danger me-2">Delete this address?</span>
+    <span class="text-danger me-2">{{ 'Delete this address?' | t }}</span>
     <button class="btn btn-sm btn-danger me-1" (click)="remove(a)">
-      Yes, delete
+      {{ 'Yes, delete' | t }}
     </button>
     <button class="btn btn-sm btn-secondary" (click)="cancelDelete()">
-      Cancel
+      {{ 'Cancel' | t }}
     </button>
     } @else{
-    <button class="btn btn-sm btn-danger" (click)="askDelete(a)">Delete</button>
+    <button class="btn btn-sm btn-danger" (click)="askDelete(a)">
+      {{ 'Delete' | t }}
+    </button>
     }
   </div>
   }
-  <h4 class="mt-4">{{editId ? 'Edit address' : 'Add address'}}</h4>
+  <h4 class="mt-4">{{ (editId ? 'Edit address' : 'Add address') | t }}</h4>
   @if(error){
   <div
     class="alert alert-danger d-flex justify-content-between align-items-center"
@@ -53,7 +63,7 @@
       type="button"
       (click)="load()"
     >
-      Try again
+      {{ 'Try again' | t }}
     </button>
     }
   </div>
@@ -62,83 +72,85 @@
     <input
       class="form-control mb-1"
       formControlName="label"
-      placeholder="Label (Home, Work)"
-      aria-label="Label (Home, Work)"
+      [attr.placeholder]="'Label (Home, Work)' | t"
+      [attr.aria-label]="'Label (Home, Work)' | t"
       maxlength="40"
     />
     @if(addressForm.controls.label.touched &&
     addressForm.controls.label.invalid){
-    <p class="text-danger small">A label is needed.</p>
+    <p class="text-danger small">{{ 'A label is needed.' | t }}</p>
     }
     <input
       class="form-control mb-1"
       formControlName="country"
-      placeholder="Country"
-      aria-label="Country"
+      [attr.placeholder]="'Country' | t"
+      [attr.aria-label]="'Country' | t"
       maxlength="60"
     />
     @if(addressForm.controls.country.touched &&
     addressForm.controls.country.invalid){
-    <p class="text-danger small">The country is needed.</p>
+    <p class="text-danger small">{{ 'The country is needed.' | t }}</p>
     }
     <input
       class="form-control mb-1"
       formControlName="governorate"
-      placeholder="Governorate"
-      aria-label="Governorate"
+      [attr.placeholder]="'Governorate' | t"
+      [attr.aria-label]="'Governorate' | t"
       maxlength="60"
     />
     @if(addressForm.controls.governorate.touched &&
     addressForm.controls.governorate.invalid){
-    <p class="text-danger small">The governorate is needed.</p>
+    <p class="text-danger small">{{ 'The governorate is needed.' | t }}</p>
     }
     <input
       class="form-control mb-1"
       formControlName="area"
-      placeholder="Area"
-      aria-label="Area"
+      [attr.placeholder]="'Area' | t"
+      [attr.aria-label]="'Area' | t"
       maxlength="80"
     />
     @if(addressForm.controls.area.touched && addressForm.controls.area.invalid){
-    <p class="text-danger small">The area is needed.</p>
+    <p class="text-danger small">{{ 'The area is needed.' | t }}</p>
     }
     <input
       class="form-control mb-1"
       formControlName="street"
-      placeholder="Street"
-      aria-label="Street"
+      [attr.placeholder]="'Street' | t"
+      [attr.aria-label]="'Street' | t"
       maxlength="160"
     />
     @if(addressForm.controls.street.touched &&
     addressForm.controls.street.invalid){
-    <p class="text-danger small">The street is needed.</p>
+    <p class="text-danger small">{{ 'The street is needed.' | t }}</p>
     }
     <input
       class="form-control mb-2"
       formControlName="floor"
-      placeholder="Floor (optional)"
-      aria-label="Floor (optional)"
+      [attr.placeholder]="'Floor (optional)' | t"
+      [attr.aria-label]="'Floor (optional)' | t"
       maxlength="40"
     />
     <input
       class="form-control mb-1"
       formControlName="phone"
-      placeholder="Mobile (optional, example +201001234567)"
-      aria-label="Mobile (optional, example +201001234567)"
+      [attr.placeholder]="'Mobile (optional, example +201001234567)' | t"
+      [attr.aria-label]="'Mobile (optional, example +201001234567)' | t"
     />
     @if(addressForm.controls.phone.touched &&
     addressForm.controls.phone.invalid){
     <p class="text-danger small">
-      That phone number does not look right. Egyptian like 01012345678 or
-      international like +201012345678.
+      {{
+        'That phone number does not look right. Egyptian like 01012345678 or international like +201012345678.'
+          | t
+      }}
     </p>
     }
     <button class="btn btn-primary" type="submit">
-      {{editId ? 'Save changes' : 'Add'}}
+      {{ (editId ? 'Save changes' : 'Add') | t }}
     </button>
     @if(editId){
     <button class="btn btn-secondary ms-1" type="button" (click)="cancelEdit()">
-      Cancel
+      {{ 'Cancel' | t }}
     </button>
     }
   </form>

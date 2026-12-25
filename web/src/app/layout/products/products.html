@@ -1,11 +1,13 @@
 <div class="container">
   <div class="products-head">
     <div>
-      <p class="eyebrow">Shop</p>
-      <h1>{{sectionTitle || 'Our Products'}}</h1>
+      <p class="eyebrow">{{ 'Shop' | t }}</p>
+      <h1>{{ sectionTitle || ('Our Products' | t) }}</h1>
     </div>
     @if(sectionSlug){
-    <a class="link-arrow" routerLink="/products">Show all products</a>
+    <a class="link-arrow" routerLink="/products"
+      >{{ 'Show all products' | t }}</a
+    >
     }
   </div>
 
@@ -19,7 +21,7 @@
       type="button"
       (click)="loadProducts()"
     >
-      Try again
+      {{ 'Try again' | t }}
     </button>
   </div>
   } @if(filterError){
@@ -33,7 +35,7 @@
       type="button"
       (click)="loadCategories()"
     >
-      Try again
+      {{ 'Try again' | t }}
     </button>
     }
   </div>
@@ -52,14 +54,14 @@
 
   <form [formGroup]="filterForm" (ngSubmit)="search()" class="filters">
     <div>
-      <label class="filter-label" for="filter-search">Search</label>
+      <label class="filter-label" for="filter-search">{{ 'Search' | t }}</label>
       <input
         id="filter-search"
         type="text"
         class="form-control"
-        placeholder="Name or description"
+        [attr.placeholder]="'Name or description' | t"
         formControlName="search"
-        aria-label="Search name or description"
+        [attr.aria-label]="'Search name or description' | t"
         list="search-suggestions"
         (input)="suggest()"
       />
@@ -70,15 +72,17 @@
       </datalist>
     </div>
     <div>
-      <label class="filter-label" for="filter-category">Category</label>
+      <label class="filter-label" for="filter-category"
+        >{{ 'Category' | t }}</label
+      >
       <select
         class="form-select"
         id="filter-category"
         formControlName="category"
-        aria-label="Category"
+        [attr.aria-label]="'Category' | t"
       >
         <option value="">
-          {{categoriesFailed ? 'Categories not loaded' : 'All categories'}}
+          {{ (categoriesFailed ? 'Categories not loaded' : 'All categories') | t }}
         </option>
         @for(category of categoriesList; track category._id){
         <option [value]="category.slug">
@@ -88,47 +92,49 @@
       </select>
     </div>
     <div>
-      <label class="filter-label" for="filter-min">Min price</label>
+      <label class="filter-label" for="filter-min">{{ 'Min price' | t }}</label>
       <input
         id="filter-min"
         type="number"
         class="form-control"
         placeholder="0"
         formControlName="minPrice"
-        aria-label="Min price"
+        [attr.aria-label]="'Min price' | t"
       />
     </div>
     <div>
-      <label class="filter-label" for="filter-max">Max price</label>
+      <label class="filter-label" for="filter-max">{{ 'Max price' | t }}</label>
       <input
         id="filter-max"
         type="number"
         class="form-control"
-        placeholder="Any"
+        [attr.placeholder]="'Any' | t"
         formControlName="maxPrice"
-        aria-label="Max price"
+        [attr.aria-label]="'Max price' | t"
       />
     </div>
     <div>
-      <label class="filter-label" for="filter-available">Availability</label>
+      <label class="filter-label" for="filter-available"
+        >{{ 'Availability' | t }}</label
+      >
       <select
         class="form-select"
         id="filter-available"
         formControlName="available"
-        aria-label="Availability"
+        [attr.aria-label]="'Availability' | t"
       >
-        <option value="">All</option>
-        <option value="true">Available</option>
-        <option value="false">Not available</option>
+        <option value="">{{ 'All' | t }}</option>
+        <option value="true">{{ 'Available' | t }}</option>
+        <option value="false">{{ 'Not available' | t }}</option>
       </select>
     </div>
     <div class="filter-actions">
-      <button type="submit" class="btn btn-primary">Go</button>
+      <button type="submit" class="btn btn-primary">{{ 'Go' | t }}</button>
       <button
         type="button"
         class="btn btn-outline-secondary"
         (click)="clearFilters()"
-        aria-label="Clear the filters"
+        [attr.aria-label]="'Clear the filters' | t"
       >
         X
       </button>
@@ -137,33 +143,35 @@
 
   <div class="sort-row">
     @if(!loading && productsList.length > 0){
-    <p class="count">{{total}} product(s) found</p>
+    <p class="count">{{ '{n} product(s) found' | t: { n: total } }}</p>
     } @else{
     <p class="count"></p>
     }
     <div class="sort-control">
-      <label for="sortSelect">Sort by</label>
+      <label for="sortSelect">{{ 'Sort by' | t }}</label>
       <select
         id="sortSelect"
         class="form-select"
         [formControl]="sortControl"
         (change)="search()"
       >
-        <option value="">Newest</option>
-        <option value="createdAt-asc">Oldest</option>
-        <option value="name-asc">Name (A - Z)</option>
-        <option value="name-desc">Name (Z - A)</option>
-        <option value="price-asc">Price (low to high)</option>
-        <option value="price-desc">Price (high to low)</option>
+        <option value="">{{ 'Newest' | t }}</option>
+        <option value="createdAt-asc">{{ 'Oldest' | t }}</option>
+        <option value="name-asc">{{ 'Name (A - Z)' | t }}</option>
+        <option value="name-desc">{{ 'Name (Z - A)' | t }}</option>
+        <option value="price-asc">{{ 'Price (low to high)' | t }}</option>
+        <option value="price-desc">{{ 'Price (high to low)' | t }}</option>
       </select>
     </div>
   </div>
 
   @if(compareList.length){
   <div class="compare-bar">
-    <span>{{compareList.length}} product(s) picked for the comparison</span>
+    <span>{{
+        '{n} product(s) picked for the comparison' | t: { n: compareList.length }
+      }}</span>
     <a class="btn btn-sm btn-primary" routerLink="/compare"
-      >Compare them side by side</a
+      >{{ 'Compare them side by side' | t }}</a
     >
   </div>
   } @if(loading){
@@ -191,7 +199,7 @@
         type="button"
         (click)="toggleCompare(product)"
       >
-        {{inCompare(product) ? 'In the comparison' : 'Compare'}}
+        {{ (inCompare(product) ? 'In the comparison' : 'Compare') | t }}
       </button>
     </div>
     }
@@ -206,9 +214,9 @@
 
   @if(!loading && !loadError && productsList.length == 0){
   <div class="empty-note">
-    <p class="mb-3">No products match these filters.</p>
+    <p class="mb-3">{{ 'No products match these filters.' | t }}</p>
     <button class="btn btn-primary" type="button" (click)="clearFilters()">
-      Clear the filters and show all products
+      {{ 'Clear the filters and show all products' | t }}
     </button>
   </div>
   }

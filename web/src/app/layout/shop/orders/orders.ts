@@ -6,9 +6,10 @@ import { IOrder, IOrderLine } from "../../../core/models/user.model";
 import { IReturn, IRefund } from "../../../core/models/return.model";
 import { cairoDate } from "../../../core/date";
 import { Pager } from "../../../shared/pager/pager";
+import { TPipe } from "../../../core/i18n/t.pipe";
 
 @Component({
-  imports: [RouterLink, Pager],
+  imports: [TPipe, RouterLink, Pager],
   selector: "app-orders",
   templateUrl: "./orders.html",
 })

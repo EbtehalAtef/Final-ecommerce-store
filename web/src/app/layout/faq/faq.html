@@ -1,5 +1,5 @@
 <div class="container">
-  <h1>FAQ</h1>
+  <h1>{{ 'FAQ' | t }}</h1>
   @for(faq of faqList; track faq._id){
   <div class="mb-3">
     <h5>{{faq.question}}</h5>
@@ -9,12 +9,12 @@
   <div class="alert alert-warning" role="alert">
     {{loadError}}
     <button class="btn btn-sm btn-link" type="button" (click)="retry()">
-      Try again
+      {{ 'Try again' | t }}
     </button>
   </div>
   } @if(!loaded && !loadError){
-  <p class="text-muted">Loading the questions...</p>
+  <p class="text-muted">{{ 'Loading the questions...' | t }}</p>
   } @if(loaded && faqList.length == 0){
-  <p>No questions yet.</p>
+  <p>{{ 'No questions yet.' | t }}</p>
   }
 </div>

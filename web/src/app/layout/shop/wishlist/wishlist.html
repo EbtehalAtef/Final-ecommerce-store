@@ -1,14 +1,25 @@
 <div class="container py-4">
   <div class="account-nav">
-    <a routerLink="/profile" routerLinkActive="active">My profile</a>
-    <a routerLink="/orders" routerLinkActive="active">My orders</a>
-    <a routerLink="/wishlist" routerLinkActive="active">Wishlist</a>
-    <a routerLink="/addresses" routerLinkActive="active">Addresses</a>
-    <a routerLink="/notifications" routerLinkActive="active">Notifications</a>
+    <a routerLink="/profile" routerLinkActive="active">{{
+      'My profile' | t
+    }}</a>
+    <a routerLink="/orders" routerLinkActive="active">{{ 'My orders' | t }}</a>
+    <a routerLink="/wishlist" routerLinkActive="active">{{
+      'Wishlist' | t
+    }}</a>
+    <a routerLink="/addresses" routerLinkActive="active">{{
+      'Addresses' | t
+    }}</a>
+    <a routerLink="/notifications" routerLinkActive="active">{{
+      'Notifications' | t
+    }}</a>
   </div>
-  <div class="page-head"><h1>My Wishlist</h1></div>
+  <div class="page-head"><h1>{{ 'My Wishlist' | t }}</h1></div>
   @if(!auth.isLoggedIn){
-  <p>Please <a routerLink="/login">login</a> to see your wishlist.</p>
+  <p>
+    {{ 'Please' | t }} <a routerLink="/login">{{ 'login' | t }}</a>
+    {{ 'to see your wishlist.' | t }}
+  </p>
   } @else{ @if(message){
   <div
     class="alert"
@@ -21,16 +32,16 @@
   } @if(customerNote){
   <div class="alert alert-info">{{customerNote}}</div>
   } @else if(listState == 'loading'){
-  <p class="text-muted">Loading your wishlist...</p>
+  <p class="text-muted">{{ 'Loading your wishlist...' | t }}</p>
   } @else if(listState == 'failed'){
   <div class="alert alert-danger" role="alert">{{listError}}</div>
   <button class="btn btn-primary" type="button" (click)="load()">
-    Try again
+    {{ 'Try again' | t }}
   </button>
   } @else if(productsList.length == 0){
   <p>
-    Nothing saved yet. Press the heart on a product to save it.
-    <a routerLink="/products">Go to products</a>
+    {{ 'Nothing saved yet. Press the heart on a product to save it.' | t }}
+    <a routerLink="/products">{{ 'Go to products' | t }}</a>
   </p>
   }
   <div class="row">

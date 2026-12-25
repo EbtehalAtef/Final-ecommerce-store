@@ -1,14 +1,22 @@
 <div class="container py-4">
   <div class="account-nav">
-    <a routerLink="/profile" routerLinkActive="active">My profile</a>
-    <a routerLink="/orders" routerLinkActive="active">My orders</a>
-    <a routerLink="/wishlist" routerLinkActive="active">Wishlist</a>
-    <a routerLink="/addresses" routerLinkActive="active">Addresses</a>
-    <a routerLink="/notifications" routerLinkActive="active">Notifications</a>
+    <a routerLink="/profile" routerLinkActive="active">{{
+      'My profile' | t
+    }}</a>
+    <a routerLink="/orders" routerLinkActive="active">{{ 'My orders' | t }}</a>
+    <a routerLink="/wishlist" routerLinkActive="active">{{
+      'Wishlist' | t
+    }}</a>
+    <a routerLink="/addresses" routerLinkActive="active">{{
+      'Addresses' | t
+    }}</a>
+    <a routerLink="/notifications" routerLinkActive="active">{{
+      'Notifications' | t
+    }}</a>
   </div>
-  <div class="page-head"><h1>My Orders</h1></div>
+  <div class="page-head"><h1>{{ 'My Orders' | t }}</h1></div>
   @if(!auth.isLoggedIn){
-  <p>Please <a routerLink="/login">login</a>.</p>
+  <p>{{ 'Please' | t }} <a routerLink="/login">{{ 'login' | t }}</a>.</p>
   } @else{ @if(error){
   <div class="alert alert-danger" role="alert">{{error}}</div>
   } @if(cancelError){
@@ -16,17 +24,20 @@
   } @if(customerNote){
   <div class="alert alert-info">{{customerNote}}</div>
   } @if(loadingReturns || loadingRefunds){
-  <div class="small text-muted mb-2">Loading your returns and refunds...</div>
+  <div class="small text-muted mb-2">
+    {{ 'Loading your returns and refunds...' | t }}
+  </div>
   } @if(returnsError){
   <div class="alert alert-warning">{{returnsError}}</div>
   } @if(refundsError){
   <div class="alert alert-warning">{{refundsError}}</div>
   } @if(refundsList.length > 0){
   <div class="panel">
-    <h5>Money back</h5>
+    <h5>{{ 'Money back' | t }}</h5>
     @for(f of refundsList; track f._id){
     <div class="small">
-      Money back: {{f.amount}} EGP | {{f.method}} | {{f.status}}
+      {{ 'Money back: {amount} EGP' | t: { amount: f.amount } }} |
+      {{f.method}} | {{f.status}}
     </div>
     }
     <app-pager
@@ -37,7 +48,7 @@
   </div>
   } @if(returnsList.length > 0){
   <div class="panel">
-    <h5>My returns</h5>
+    <h5>{{ 'My returns' | t }}</h5>
     @for(r of returnsList; track r._id){
     <div class="small">
       {{r.status}} | {{r.amount}} EGP | order {{r.order.slice(-6)}} | @for(i of
@@ -51,39 +62,44 @@
     ></app-pager>
   </div>
   } @if(ordersState == 'loading'){
-  <p class="text-muted">Loading your orders...</p>
+  <p class="text-muted">{{ 'Loading your orders...' | t }}</p>
   } @else if(ordersState == 'failed'){
   <button class="btn btn-outline-primary" type="button" (click)="load()">
-    Try again
+    {{ 'Try again' | t }}
   </button>
   } @else if(ordersList.length == 0 && !customerNote){
-  <p>No orders yet.</p>
+  <p>{{ 'No orders yet.' | t }}</p>
   } @for(o of ordersList; track o._id){
   <div class="panel">
     <div>
-      <strong>Status: {{o.status}}</strong> | Total: {{o.total}} EGP |
+      <strong>{{ 'Status: {status}' | t: { status: o.status } }}</strong> |
+      {{ 'Total: {total} EGP' | t: { total: o.total } }} |
       {{cairoDate(o.createdAt)}}
     </div>
     @if(o.tax){
     <div class="small text-muted">
-      Products {{o.subtotal}} EGP + tax {{o.tax}} EGP ({{o.taxRate}}%)
+      {{
+        'Products {subtotal} EGP + tax {tax} EGP ({rate}%)'
+          | t: { subtotal: o.subtotal, tax: o.tax, rate: o.taxRate }
+      }}
     </div>
     }
     <div class="mb-1">
       <a [routerLink]="['/contact']" [queryParams]="{orderId:o._id}"
-        >Contact us about this order</a
+        >{{ 'Contact us about this order' | t }}</a
       >
     </div>
     <ul class="mb-1">
       @for(i of o.items; track i.productId){
-      <li>{{i.name}} x {{i.quantity}} at {{i.price}} EGP</li>
+      <li>{{i.name}} x {{i.quantity}} - {{i.price}} {{ 'EGP' | t }}</li>
       }
     </ul>
     <div class="text-muted">
-      {{o.addressLabel}}: {{o.addressText}} | Phone: {{o.phoneSnapshot}}
+      {{o.addressLabel}}: {{o.addressText}} | {{ 'Phone number' | t }}:
+      <span dir="ltr">{{ o.phoneSnapshot }}</span>
     </div>
     <details class="mt-2">
-      <summary class="small text-muted">Order history</summary>
+      <summary class="small text-muted">{{ 'Order history' | t }}</summary>
       <ul class="small mb-0">
         @for(h of o.statusHistory; track $index){
         <li>{{h.to}} | {{cairoDate(h.at)}}</li>
@@ -93,14 +109,14 @@
     @if(o.status == 'Pending' || o.status == 'Preparing'){ @if(cancelConfirmId
     == o._id){
     <div class="mt-2">
-      <span class="text-danger me-2">Cancel this order?</span>
+      <span class="text-danger me-2">{{ 'Cancel this order?' | t }}</span>
       <button
         class="btn btn-sm btn-danger me-1"
         type="button"
         [disabled]="cancelling[o._id]"
         (click)="cancel(o)"
       >
-        {{cancelling[o._id] ? 'Cancelling...' : 'Yes, cancel it'}}
+        {{ (cancelling[o._id] ? 'Cancelling...' : 'Yes, cancel it') | t }}
       </button>
       <button
         class="btn btn-sm btn-secondary"
@@ -108,7 +124,7 @@
         [disabled]="cancelling[o._id]"
         (click)="clearCancel()"
       >
-        Keep it
+        {{ 'Keep it' | t }}
       </button>
     </div>
     } @else{
@@ -118,15 +134,15 @@
       [disabled]="cancelling[o._id]"
       (click)="askCancel(o)"
     >
-      Cancel order
+      {{ 'Cancel order' | t }}
     </button>
     } } @if(o.status == 'Shipped'){
     <div class="text-muted mt-2">
-      The order is shipped. To cancel it, please contact the store.
+      {{ 'The order is shipped. To cancel it, please contact the store.' | t }}
     </div>
     } @if(o.status == 'Delivered'){
     <details class="mt-2">
-      <summary class="small">Send items back</summary>
+      <summary class="small">{{ 'Send items back' | t }}</summary>
       @for(i of o.items; track i.productId){
       <div class="mt-1">
         <label class="small me-2"
@@ -135,8 +151,10 @@
             [checked]="form(o._id).quantities[i.productId] > 0"
             (change)="tickReturn(o,i,$event)"
           />
-          {{i.name}} (you bought {{i.quantity}}, still returnable
-          {{left(o,i)}})</label
+          {{
+            'you bought {bought}, still returnable {left}'
+              | t: { bought: i.quantity, left: left(o, i) }
+          }}</label
         >
         @if(form(o._id).quantities[i.productId] > 0 ||
         form(o._id).invalid[i.productId]){
@@ -159,20 +177,22 @@
       }
       <input
         class="form-control form-control-sm mt-2"
-        placeholder="Why are you sending them back?"
+        [attr.placeholder]="'Why are you sending them back?' | t"
         [value]="form(o._id).reason"
         (input)="form(o._id).reason = asValue($event)"
-        aria-label="Why are you sending them back?"
+        [attr.aria-label]="'Why are you sending them back?' | t"
       />
       <button
         class="btn btn-sm btn-outline-primary mt-2"
         [disabled]="form(o._id).submitting || hasInvalid(o)"
         (click)="sendReturn(o)"
       >
-        {{ form(o._id).submitting ? 'Sending...' : 'Send the request' }}
+        {{ (form(o._id).submitting ? 'Sending...' : 'Send the request') | t }}
       </button>
       <div class="small text-muted mt-1">
-        The store answers the request first, then the money comes back.
+        {{
+          'The store answers the request first, then the money comes back.' | t
+        }}
       </div>
     </details>
     } @if(form(o._id).message){

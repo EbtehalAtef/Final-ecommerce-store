@@ -2,16 +2,16 @@
   @if(notFound){
   <div class="empty-note">
     <p class="eyebrow">404</p>
-    <h2>Product not found</h2>
+    <h2>{{ 'Product not found' | t }}</h2>
     <a class="btn btn-outline-secondary mt-2" routerLink="/products"
-      >Back to the shop</a
+      >{{ 'Back to the shop' | t }}</a
     >
   </div>
   } @else if(loadError){
   <div class="panel">
     <div class="alert alert-danger" role="alert">{{loadError}}</div>
     <button class="btn btn-primary" type="button" (click)="retryLoad()">
-      Try again
+      {{ 'Try again' | t }}
     </button>
   </div>
   } @else if(!myProduct){
@@ -49,7 +49,7 @@
           class="pd-thumb"
           [class.on]="isShown(picture)"
           (click)="showImage(picture)"
-          [attr.aria-label]="'Show picture ' + picture"
+          [attr.aria-label]="'Show picture {n}' | t: { n: picture }"
         >
           <img
             [src]="staticURL + picture"
@@ -66,33 +66,33 @@
       @if(myProduct.brand){
       <p class="pd-brand">{{myProduct.brand}}</p>
       } @else{
-      <p class="eyebrow">Product</p>
+      <p class="eyebrow">{{ 'Product' | t }}</p>
       }
       <h1>{{myProduct.name}}</h1>
       <p class="pd-desc">{{myProduct.desc}}</p>
 
       <div class="pd-price">
         <span class="now">{{myProduct.price}}</span>
-        <span class="cur">EGP</span>
+        <span class="cur">{{ 'EGP' | t }}</span>
         @if(myProduct.discountPercent){
-        <s>{{myProduct.compareAtPrice}} EGP</s>
+        <s dir="ltr">{{ myProduct.compareAtPrice }} {{ 'EGP' | t }}</s>
         <span class="badge bg-danger">-{{myProduct.discountPercent}}%</span>
         }
       </div>
 
       <ul class="pd-specs">
         <li>
-          <span class="k">Season</span>
-          <span>{{myProduct.season || 'All seasons'}}</span>
+          <span class="k">{{ 'Season' | t }}</span>
+          <span>{{ myProduct.season || ('All seasons' | t) }}</span>
         </li>
         @if(myProduct.brand){
         <li>
-          <span class="k">Brand</span>
+          <span class="k">{{ 'Brand' | t }}</span>
           <span>{{myProduct.brand}}</span>
         </li>
         } @if(myProduct.sku){
         <li>
-          <span class="k">SKU</span>
+          <span class="k">{{ 'SKU' | t }}</span>
           <span>{{myProduct.sku}}</span>
         </li>
         } @for(a of myProduct.attributes; track a.name){
@@ -104,9 +104,11 @@
       </ul>
 
       @if(myProduct.outOfStock){
-      <p class="pd-stock out">Out of stock</p>
+      <p class="pd-stock out">{{ 'Out of stock' | t }}</p>
       } @else if(myProduct.stockLeft){
-      <p class="pd-stock">Only {{myProduct.stockLeft}} left</p>
+      <p class="pd-stock">
+        {{ 'Only {n} left' | t: { n: myProduct.stockLeft } }}
+      </p>
       } @if(message){
       <div
         class="alert"
@@ -118,21 +120,24 @@
       </div>
       } @if(auth.isAdmin){
       <div class="alert alert-info">
-        You are logged in as an admin. The cart, the wishlist and the reviews
-        are for customers only; you can still browse the store and manage it
-        from the admin panel.
+        {{
+          'You are logged in as an admin. The cart, the wishlist and the reviews are for customers only; you can still browse the store and manage it from the admin panel.'
+            | t
+        }}
       </div>
       } @else{
       <div class="pd-actions">
         @if(!myProduct.isAvailable){
-        <button class="btn btn-outline-secondary" disabled>Not available</button>
+        <button class="btn btn-outline-secondary" disabled>
+          {{ 'Not available' | t }}
+        </button>
         } @else{
         <button class="btn btn-primary btn-lg" (click)="addToCart()">
-          Add to cart
+          {{ 'Add to cart' | t }}
         </button>
         } @if(auth.isLoggedIn && !auth.isAdmin){
         <button class="btn btn-outline-secondary btn-lg" (click)="heart()">
-          {{saved ? '♥ In wishlist' : '♡ Save to wishlist'}}
+          {{ (saved ? '♥ In wishlist' : '♡ Save to wishlist') | t }}
         </button>
         }
       </div>
@@ -141,7 +146,7 @@
       @if(myProduct.outOfStock){
       <div class="panel">
         <label class="form-label" for="alert-email"
-          >Tell me when it is back</label
+          >{{ 'Tell me when it is back' | t }}</label
         >
         @if(!auth.isLoggedIn){
         <input
@@ -149,12 +154,12 @@
           class="form-control mb-2"
           [(ngModel)]="alertEmail"
           type="email"
-          placeholder="your email"
-          aria-label="your email"
+          [attr.placeholder]="'your email' | t"
+          [attr.aria-label]="'your email' | t"
         />
         }
         <button class="btn btn-primary" type="button" (click)="askStockAlert()">
-          نبّهني لما يرجع
+          {{ 'Notify me when it is back' | t }}
         </button>
         @if(alertDone){
         <p class="mt-2 mb-0 small">{{alertDone}}</p>
@@ -162,14 +167,20 @@
       </div>
       } @if(bundles.length){
       <div class="pd-section" style="margin-top: 1.6rem; padding-top: 1.4rem">
-        <h2 class="h5">Sets that include this piece</h2>
+        <h2 class="h5">{{ 'Sets that include this piece' | t }}</h2>
         @for(b of bundles; track b._id){
         <div class="bundle-row">
           <span>
-            <strong>{{b.name}}</strong> - {{b.price}} EGP @if(b.saving > 0){
-            <span class="badge bg-success ms-1">saves {{b.saving}} EGP</span> }
-            @if(!b.inStock){
-            <span class="badge bg-warning ms-1">a piece is out of stock</span>
+            <strong>{{b.name}}</strong> -
+            <span dir="ltr">{{ b.price }} {{ 'EGP' | t }}</span>
+            @if(b.saving > 0){
+            <span class="badge bg-success ms-1">{{
+              'saves {n} EGP' | t: { n: b.saving }
+            }}</span>
+            } @if(!b.inStock){
+            <span class="badge bg-warning ms-1">{{
+              'a piece is out of stock' | t
+            }}</span>
             }
           </span>
           <button
@@ -178,7 +189,7 @@
             [disabled]="!b.inStock"
             (click)="addBundle(b._id)"
           >
-            Add the whole set
+            {{ 'Add the whole set' | t }}
           </button>
         </div>
         }
@@ -190,12 +201,12 @@
   <section class="pd-section">
     <div class="strip-head">
       <div>
-        <p class="eyebrow">What buyers say</p>
-        <h2>Reviews</h2>
+        <p class="eyebrow">{{ 'What buyers say' | t }}</p>
+        <h2>{{ 'Reviews' | t }}</h2>
       </div>
     </div>
     @if(reviewsState == 'loading'){
-    <p class="text-muted">Loading the reviews...</p>
+    <p class="text-muted">{{ 'Loading the reviews...' | t }}</p>
     } @else if(reviewsState == 'failed'){
     <div
       class="alert alert-danger d-flex justify-content-between align-items-center"
@@ -207,11 +218,11 @@
         type="button"
         (click)="loadReviews()"
       >
-        Try again
+        {{ 'Try again' | t }}
       </button>
     </div>
     } @else if(reviews.length == 0){
-    <p class="text-muted">No reviews for this product yet.</p>
+    <p class="text-muted">{{ 'No reviews for this product yet.' | t }}</p>
     } @else{
     <div class="review-list">
       @for(t of reviews; track t._id){
@@ -225,9 +236,9 @@
           </span>
           <span class="review-meta">{{t.rank}} / 5</span>
           @if(t.verifiedPurchase){
-          <span class="badge bg-success">Verified purchase</span>
+          <span class="badge bg-success">{{ 'Verified purchase' | t }}</span>
           }@else{
-          <span class="badge bg-secondary">Not verified</span>
+          <span class="badge bg-secondary">{{ 'Not verified' | t }}</span>
           }
         </div>
         <p>{{t.message}}</p>
@@ -242,44 +253,52 @@
       [disabled]="reviewsMore"
       (click)="loadMoreReviews()"
     >
-      {{reviewsMore ? 'Loading more...' : 'Load more reviews (' + reviews.length
-      + ' of ' + reviewsTotal + ')'}}
+      {{
+        reviewsMore
+          ? ('Loading more...' | t)
+          : ('Load more reviews ({a} of {b})'
+            | t: { a: reviews.length, b: reviewsTotal })
+      }}
     </button>
     } @if(auth.isLoggedIn && !auth.isAdmin){
     <div class="panel" style="max-width: 520px; margin-top: 1.4rem">
-      <h5>Write a review about this product</h5>
+      <h5>{{ 'Write a review about this product' | t }}</h5>
       @if(reviewMessage){
       <div class="alert alert-info">{{reviewMessage}}</div>
       }
       <form [formGroup]="reviewForm" (ngSubmit)="sendReview()">
-        <label class="form-label" for="pd-review-rank">Stars</label>
+        <label class="form-label" for="pd-review-rank">{{ 'Stars' | t }}</label>
         <select
           id="pd-review-rank"
           class="form-select mb-2"
           formControlName="rank"
-          aria-label="Stars"
+          [attr.aria-label]="'Stars' | t"
         >
-          <option [value]="5">5 stars</option>
-          <option [value]="4">4 stars</option>
-          <option [value]="3">3 stars</option>
-          <option [value]="2">2 stars</option>
-          <option [value]="1">1 star</option>
+          <option [value]="5">{{ '5 stars' | t }}</option>
+          <option [value]="4">{{ '4 stars' | t }}</option>
+          <option [value]="3">{{ '3 stars' | t }}</option>
+          <option [value]="2">{{ '2 stars' | t }}</option>
+          <option [value]="1">{{ '1 star' | t }}</option>
         </select>
-        <label class="form-label" for="pd-review-text">Your review</label>
+        <label class="form-label" for="pd-review-text"
+          >{{ 'Your review' | t }}</label
+        >
         <textarea
           id="pd-review-text"
           class="form-control mb-2"
           rows="3"
           formControlName="message"
-          placeholder="Your review"
-          aria-label="Your review"
+          [attr.placeholder]="'Your review' | t"
+          [attr.aria-label]="'Your review' | t"
           maxlength="500"
         ></textarea>
         @if(reviewForm.touched && reviewForm.invalid){
-        <p class="text-danger small">The stars and the review are both needed.</p>
+        <p class="text-danger small">
+          {{ 'The stars and the review are both needed.' | t }}
+        </p>
         }
         <button class="btn btn-primary" type="submit" [disabled]="sendingReview">
-          {{sendingReview ? 'Sending...' : 'Send review'}}
+          {{ (sendingReview ? 'Sending...' : 'Send review') | t }}
         </button>
       </form>
     </div>
@@ -290,8 +309,8 @@
   <section class="pd-section">
     <div class="strip-head">
       <div>
-        <p class="eyebrow">Pairs well with</p>
-        <h2>Bought together</h2>
+        <p class="eyebrow">{{ 'Pairs well with' | t }}</p>
+        <h2>{{ 'Bought together' | t }}</h2>
       </div>
     </div>
     <div class="product-grid">
@@ -302,7 +321,9 @@
           (addEvent)="addSuggestion($event)"
         ></app-product-card>
         <p class="review-meta mt-2 mb-0">
-          {{p.boughtTogether}} customer(s) bought them together
+          {{
+            '{n} customer(s) bought them together' | t: { n: p.boughtTogether }
+          }}
         </p>
       </div>
       }
@@ -312,8 +333,8 @@
   <section class="pd-section">
     <div class="strip-head">
       <div>
-        <p class="eyebrow">Keep looking</p>
-        <h2>You looked at these before</h2>
+        <p class="eyebrow">{{ 'Keep looking' | t }}</p>
+        <h2>{{ 'You looked at these before' | t }}</h2>
       </div>
     </div>
     <div class="product-grid">

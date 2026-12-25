@@ -2,9 +2,10 @@ import { ChangeDetectorRef, Component, inject, OnInit } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
 import { IFaq } from "../../core/models/content.model";
 import { ContentService } from "../../core/services/content-service";
+import { TPipe } from "../../core/i18n/t.pipe";
 
 @Component({
-  imports: [],
+  imports: [TPipe, ],
   selector: "app-faq",
   styleUrl: "./faq.css",
   templateUrl: "./faq.html",

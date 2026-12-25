@@ -1,41 +1,51 @@
 <div class="container py-4">
   <div class="account-nav">
-    <a routerLink="/profile" routerLinkActive="active">My profile</a>
-    <a routerLink="/orders" routerLinkActive="active">My orders</a>
-    <a routerLink="/wishlist" routerLinkActive="active">Wishlist</a>
-    <a routerLink="/addresses" routerLinkActive="active">Addresses</a>
-    <a routerLink="/notifications" routerLinkActive="active">Notifications</a>
+    <a routerLink="/profile" routerLinkActive="active">{{
+      'My profile' | t
+    }}</a>
+    <a routerLink="/orders" routerLinkActive="active">{{ 'My orders' | t }}</a>
+    <a routerLink="/wishlist" routerLinkActive="active">{{
+      'Wishlist' | t
+    }}</a>
+    <a routerLink="/addresses" routerLinkActive="active">{{
+      'Addresses' | t
+    }}</a>
+    <a routerLink="/notifications" routerLinkActive="active">{{
+      'Notifications' | t
+    }}</a>
   </div>
-  <div class="page-head"><h1>My Profile</h1></div>
+  <div class="page-head"><h1>{{ 'My Profile' | t }}</h1></div>
   @if(!auth.isLoggedIn){
-  <p>Please <a routerLink="/login">login</a>.</p>
+  <p>{{ 'Please' | t }} <a routerLink="/login">{{ 'login' | t }}</a>.</p>
   } @else{ @if(error){
   <div class="alert alert-danger" role="alert">{{error}}</div>
   } @if(saved){
-  <div class="alert alert-success">Saved</div>
+  <div class="alert alert-success">{{ 'Saved' | t }}</div>
   }
   <form [formGroup]="profileForm" (ngSubmit)="save()" style="max-width: 420px">
-    <div class="text-muted mb-2">Email: {{auth.user?.email}}</div>
+    <div class="text-muted mb-2">
+      {{ 'Email:' | t }} <span dir="ltr">{{ auth.user?.email }}</span>
+    </div>
     <input
       class="form-control mb-2"
       formControlName="name"
-      placeholder="Name"
-      aria-label="Name"
+      [attr.placeholder]="'Name' | t"
+      [attr.aria-label]="'Name' | t"
     />
     <input
       class="form-control mb-2"
       formControlName="phone"
-      placeholder="Phone number"
-      aria-label="Phone number"
+      [attr.placeholder]="'Phone number' | t"
+      [attr.aria-label]="'Phone number' | t"
     />
     <button class="btn btn-primary" type="submit" [disabled]="sending">
-      {{sending ? 'Saving...' : 'Save'}}
+      {{ (sending ? 'Saving...' : 'Save') | t }}
     </button>
   </form>
 
-  <h2 class="h5 mt-4">What I want to hear about</h2>
+  <h2 class="h5 mt-4">{{ 'What I want to hear about' | t }}</h2>
   @if(preferencesSaved){
-  <div class="alert alert-success" role="status">Saved</div>
+  <div class="alert alert-success" role="status">{{ 'Saved' | t }}</div>
   } @if(preferencesError){
   <div class="alert alert-warning" role="alert">
     {{preferencesError}}
@@ -44,11 +54,11 @@
       type="button"
       (click)="retryPreferences()"
     >
-      Try again
+      {{ 'Try again' | t }}
     </button>
   </div>
   } @if(!preferencesLoaded && !preferencesError){
-  <p class="text-muted">Loading your choices...</p>
+  <p class="text-muted">{{ 'Loading your choices...' | t }}</p>
   } @if(preferencesLoaded){
   <div class="panel mb-3" style="max-width: 420px">
     <div class="form-check">
@@ -60,7 +70,7 @@
         [ngModelOptions]="{standalone:true}"
       />
       <label class="form-check-label" for="pref-inapp"
-        >Show me notices inside the website</label
+        >{{ 'Show me notices inside the website' | t }}</label
       >
     </div>
     <div class="form-check">
@@ -72,7 +82,7 @@
         [ngModelOptions]="{standalone:true}"
       />
       <label class="form-check-label" for="pref-email"
-        >Write to me by email</label
+        >{{ 'Write to me by email' | t }}</label
       >
     </div>
     <div class="form-check">
@@ -84,7 +94,7 @@
         [ngModelOptions]="{standalone:true}"
       />
       <label class="form-check-label" for="pref-orders"
-        >My orders and things back in stock</label
+        >{{ 'My orders and things back in stock' | t }}</label
       >
     </div>
     <div class="form-check mb-2">
@@ -96,21 +106,21 @@
         [ngModelOptions]="{standalone:true}"
       />
       <label class="form-check-label" for="pref-promos"
-        >Offers and discounts</label
+        >{{ 'Offers and discounts' | t }}</label
       >
     </div>
     <button class="btn btn-primary" type="button" (click)="savePreferences()">
-      Save my choices
+      {{ 'Save my choices' | t }}
     </button>
   </div>
   }
 
-  <h2 class="h5 mt-4">My devices</h2>
+  <h2 class="h5 mt-4">{{ 'My devices' | t }}</h2>
   <p class="text-muted">
-    The browsers where you are logged in. A login lasts 30 days.
+    {{ 'The browsers where you are logged in. A login lasts 30 days.' | t }}
   </p>
   @if(sessionsLoading){
-  <p class="text-muted">Loading your devices...</p>
+  <p class="text-muted">{{ 'Loading your devices...' | t }}</p>
   }
   <ul class="list-group mb-3" style="max-width: 640px">
     @for(s of sessions; track s.id){
@@ -119,9 +129,11 @@
     >
       <span>
         {{s.device}} @if(s.current){
-        <span class="badge bg-success">this device</span> } <br /><small
+        <span class="badge bg-success">{{ 'this device' | t }}</span> } <br /><small
           class="text-muted"
-          >last used {{s.lastUsedAt | date:'medium'}}</small
+          >{{
+            'last used {when}' | t: { when: (s.lastUsedAt | date: 'medium') }
+          }}</small
         >
       </span>
       @if(!s.current){
@@ -131,7 +143,7 @@
         [disabled]="!!closingSession"
         (click)="closeSession(s.id)"
       >
-        {{closingSession == s.id ? 'Closing...' : 'Close'}}
+        {{ (closingSession == s.id ? 'Closing...' : 'Close') | t }}
       </button>
       }
     </li>
@@ -143,7 +155,7 @@
     [disabled]="loggingOut"
     (click)="logoutAll()"
   >
-    {{loggingOut ? 'Closing the devices...' : 'Logout from all devices'}}
+    {{ (loggingOut ? 'Closing the devices...' : 'Logout from all devices') | t }}
   </button>
   }
 </div>

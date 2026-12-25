@@ -3116,3 +3116,24 @@ html[dir="rtl"] .stat .value {
     gap: 4px;
   }
 }
+
+/* contact details are latin script with digits: keep them in reading order
+   inside an Arabic page */
+.topbar-inner a,
+.topbar-inner span {
+  unicode-bidi: isolate;
+}
+html[dir="rtl"] .topbar-inner a,
+html[dir="rtl"] .topbar-inner span:not(.sep) {
+  direction: ltr;
+}
+/* season labels follow the page language */
+.lbl-ar {
+  display: none;
+}
+html[lang="ar"] .lbl-en {
+  display: none;
+}
+html[lang="ar"] .lbl-ar {
+  display: inline;
+}

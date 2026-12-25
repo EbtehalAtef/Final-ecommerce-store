@@ -13,9 +13,10 @@ import { CartService } from "../../../core/services/cart-service";
 import { WishlistService } from "../../../core/services/wishlist-service";
 import { ProductCard } from "../../products/product-card/product-card";
 import { Pager } from "../../../shared/pager/pager";
+import { TPipe } from "../../../core/i18n/t.pipe";
 
 @Component({
-  imports: [RouterLink, ProductCard, Pager],
+  imports: [TPipe, RouterLink, ProductCard, Pager],
   selector: "app-wishlist",
   templateUrl: "./wishlist.html",
 })

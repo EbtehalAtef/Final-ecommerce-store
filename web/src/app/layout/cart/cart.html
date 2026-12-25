@@ -81,8 +81,10 @@
             <div class="cart-line-top">
               <h3 class="cart-line-name">{{row.name}}</h3>
               <div class="cart-line-price-block">
-                <span class="cart-line-total"
-                  >{{row.isUnavailable ? "-" : rowTotal(row) + " EGP"}}</span
+                <span class="cart-line-total" dir="ltr"
+                  >{{
+                    row.isUnavailable ? "-" : rowTotal(row) + " " + ('EGP' | t)
+                  }}</span
                 >
                 @if(row.isPriceChanged){
                 <div class="price-change">
@@ -172,25 +174,28 @@
     <aside class="summary">
       <h2>{{ 'Order summary' | t }}</h2>
       <div class="summary-row">
-        <span>{{ 'Products' | t }}</span><span>{{shownProducts}} EGP</span>
+        <span>{{ 'Products' | t }}</span
+        ><span dir="ltr">{{ shownProducts }} {{ 'EGP' | t }}</span>
       </div>
       @if(shownTaxRate > 0){
       <div class="summary-row">
-        <span>{{ 'Tax ({rate}%)' | t: { rate: shownTaxRate } }}</span><span>{{shownTax}} EGP</span>
+        <span>{{ 'Tax ({rate}%)' | t: { rate: shownTaxRate } }}</span
+        ><span dir="ltr">{{ shownTax }} {{ 'EGP' | t }}</span>
       </div>
       } @if(shownAutoDiscount > 0){
       <div class="summary-row">
-        <span>{{ 'Automatic offer' | t }}</span><span>-{{shownAutoDiscount}} EGP</span>
+        <span>{{ 'Automatic offer' | t }}</span
+        ><span dir="ltr">-{{ shownAutoDiscount }} {{ 'EGP' | t }}</span>
       </div>
       } @if(shownCouponDiscount > 0){
       <div class="summary-row">
         <span>{{ 'Coupon {code}' | t: { code: appliedCode } }}</span>
-        ><span>-{{shownCouponDiscount}} EGP</span>
+        ><span dir="ltr">-{{ shownCouponDiscount }} {{ 'EGP' | t }}</span>
       </div>
       }
       <div class="summary-total">
         <span>{{ 'Total' | t }}</span>
-        <strong>{{shownFinal}} EGP</strong>
+        <strong dir="ltr">{{ shownFinal }} {{ 'EGP' | t }}</strong>
       </div>
 
       @if(auth.isLoggedIn){
