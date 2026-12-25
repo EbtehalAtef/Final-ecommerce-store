@@ -140,9 +140,8 @@ export const DICTIONARY: Record<string, Entry> = {
   "Phone number (example +201001234567)": {
     ar: "رقم الموبايل (مثال +201001234567)",
   },
-  "Egyptian (01012345678) or international (+201012345678).": {
-    ar: "مصري (01012345678) أو دولي (+201012345678).",
-  },
+  Egyptian: { ar: "مصري" },
+  "or international": { ar: "أو دولي" },
   "Placing the order...": { ar: "بننفّذ الطلب..." },
   "Place order": { ar: "نفّذ الطلب" },
   "Checkout needs a login.": { ar: "إتمام الطلب محتاج تسجيل دخول." },

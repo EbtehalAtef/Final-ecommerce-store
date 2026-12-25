@@ -3137,3 +3137,14 @@ html[lang="ar"] .lbl-en {
 html[lang="ar"] .lbl-ar {
   display: inline;
 }
+
+/* keep the fixed season/language switchers clear of the last line of the
+   footer, in both directions and on small screens */
+.footer-bottom {
+  padding-bottom: calc(20px + 56px);
+}
+@media (max-width: 720px) {
+  .footer-bottom {
+    padding-bottom: calc(20px + 104px);
+  }
+}

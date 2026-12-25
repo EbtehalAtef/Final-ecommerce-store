@@ -279,9 +279,10 @@
             [attr.aria-label]="'Phone number (example +201001234567)' | t"
           />
           <p class="form-text mb-3">
-            {{
-              'Egyptian (01012345678) or international (+201012345678).' | t
-            }}
+            {{ 'Egyptian' | t }}
+            <span dir="ltr">(01012345678)</span>
+            {{ 'or international' | t }}
+            <span dir="ltr">(+201012345678)</span>. 
           </p>
           <button
             class="btn btn-primary"
