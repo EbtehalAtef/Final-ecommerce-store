@@ -14,9 +14,10 @@ import { Subscription } from "rxjs";
 import { IProduct } from "../../../core/models/product.model";
 import { AuthService } from "../../../core/services/auth-service";
 import { WishlistService } from "../../../core/services/wishlist-service";
+import { TPipe } from "../../../core/i18n/t.pipe";
 
 @Component({
-  imports: [RouterLink],
+  imports: [TPipe, RouterLink],
   selector: "app-product-card",
   styleUrl: "./product-card.css",
   templateUrl: "./product-card.html",

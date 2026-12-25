@@ -9,8 +9,12 @@
     >
       <div class="hero-copy">
         <p class="campaign-line">
-          <span class="only-summer">Summer edit — light layers, long days</span>
-          <span class="only-winter">Winter edit — deep tones, warm layers</span>
+          <span class="only-summer"
+            >{{ 'Summer edit: light layers, long days' | t }}</span
+          >
+          <span class="only-winter"
+            >{{ 'Winter edit: deep tones, warm layers' | t }}</span
+          >
         </p>
         <h1>{{store.heroTitle || store.storeName}}</h1>
         @if(store.heroText){
@@ -18,10 +22,10 @@
         }
         <div class="hero-actions">
           <a routerLink="/products" class="btn btn-primary btn-lg"
-            >Shop the collection</a
+            >{{ 'Shop the collection' | t }}</a
           >
           <a routerLink="/contact" class="btn btn-outline-secondary btn-lg"
-            >Contact us</a
+            >{{ 'Contact us' | t }}</a
           >
         </div>
       </div>
@@ -42,14 +46,20 @@
     <div class="hero-inner hero-inner-solo">
       <div class="hero-copy">
         <p class="campaign-line">
-          <span class="only-summer">Summer edit — light layers, long days</span>
-          <span class="only-winter">Winter edit — deep tones, warm layers</span>
+          <span class="only-summer"
+            >{{ 'Summer edit: light layers, long days' | t }}</span
+          >
+          <span class="only-winter"
+            >{{ 'Winter edit: deep tones, warm layers' | t }}</span
+          >
         </p>
         <h1>{{store.storeName || 'Store'}}</h1>
-        <p class="hero-text">Browse the products and order what you like.</p>
+        <p class="hero-text">
+          {{ 'Browse the products and order what you like.' | t }}
+        </p>
         <div class="hero-actions">
           <a routerLink="/products" class="btn btn-primary btn-lg"
-            >Shop the collection</a
+            >{{ 'Shop the collection' | t }}</a
           >
         </div>
       </div>
@@ -68,10 +78,10 @@
   <section class="category-block" aria-labelledby="collections-title">
     <div class="strip-head collections-head">
       <div>
-        <p class="eyebrow">The directory</p>
-        <h2 id="collections-title">Shop by category</h2>
+        <p class="eyebrow">{{ 'The directory' | t }}</p>
+        <h2 id="collections-title">{{ 'Shop by category' | t }}</h2>
       </div>
-      <a class="link-arrow" routerLink="/products">Everything</a>
+      <a class="link-arrow" routerLink="/products">{{ 'Everything' | t }}</a>
     </div>
     <div class="collections">
       @for(c of collections; track c._id){
@@ -90,7 +100,7 @@
         <span class="tile-placeholder" aria-hidden="true"></span>
         }
         <strong>{{c.name}}</strong>
-        <span>Shop {{c.name}}</span>
+        <span>{{ 'Shop {name}' | t: { name: c.name } }}</span>
       </a>
       }
     </div>
@@ -99,14 +109,14 @@
   <section class="strip strip-rail">
     <div class="strip-head">
       <div>
-        <p class="eyebrow">Just in</p>
+        <p class="eyebrow">{{ 'Just in' | t }}</p>
         <h2>{{section.title}}</h2>
       </div>
       <a
         class="link-arrow"
         [routerLink]="['/products']"
         [queryParams]="{section:section.slug}"
-        >See all</a
+        >{{ 'See all' | t }}</a
       >
     </div>
     <div class="rail">
@@ -122,14 +132,14 @@
   <section class="strip strip-mosaic">
     <div class="strip-head">
       <div>
-        <p class="eyebrow">Loved by our customers</p>
+        <p class="eyebrow">{{ 'Loved by our customers' | t }}</p>
         <h2>{{section.title}}</h2>
       </div>
       <a
         class="link-arrow"
         [routerLink]="['/products']"
         [queryParams]="{section:section.slug}"
-        >See all</a
+        >{{ 'See all' | t }}</a
       >
     </div>
     <div class="mosaic">
@@ -146,14 +156,14 @@
     <div class="season-band-inner">
       <div class="strip-head">
         <div>
-          <p class="eyebrow">This season</p>
+          <p class="eyebrow">{{ 'This season' | t }}</p>
           <h2>{{section.title}}</h2>
         </div>
         <a
           class="link-arrow"
           [routerLink]="['/products']"
           [queryParams]="{section:section.slug}"
-          >See all</a
+          >{{ 'See all' | t }}</a
         >
       </div>
       <div class="band-grid">
@@ -170,14 +180,14 @@
   <section class="strip strip-stagger">
     <div class="strip-head">
       <div>
-        <p class="eyebrow">Collection</p>
+        <p class="eyebrow">{{ 'Collection' | t }}</p>
         <h2>{{section.title}}</h2>
       </div>
       <a
         class="link-arrow"
         [routerLink]="['/products']"
         [queryParams]="{section:section.slug}"
-        >See all</a
+        >{{ 'See all' | t }}</a
       >
     </div>
     <div class="stagger">
@@ -193,14 +203,14 @@
   <section class="strip strip-duo">
     <div class="strip-head">
       <div>
-        <p class="eyebrow">Offers</p>
+        <p class="eyebrow">{{ 'Offers' | t }}</p>
         <h2>{{section.title}}</h2>
       </div>
       <a
         class="link-arrow"
         [routerLink]="['/products']"
         [queryParams]="{section:section.slug}"
-        >See all</a
+        >{{ 'See all' | t }}</a
       >
     </div>
     <div class="duo">
@@ -216,14 +226,14 @@
   <section class="strip strip-reviews">
     <div class="strip-head">
       <div>
-        <p class="eyebrow">In their words</p>
-        <h2>Customer Reviews</h2>
+        <p class="eyebrow">{{ 'In their words' | t }}</p>
+        <h2>{{ 'Customer Reviews' | t }}</h2>
       </div>
     </div>
     <div class="review-grid">
       @for(t of testimonialsList; track t._id){
       <figure class="review-card">
-        <div class="review-stars" [attr.aria-label]="t.rank + ' out of 5'">
+        <div class="review-stars" [attr.aria-label]="'{rank} out of 5' | t: { rank: t.rank }">
           @for(star of [1,2,3,4,5]; track star){
           <span [class.on]="star <= t.rank" aria-hidden="true">★</span>
           }
@@ -239,70 +249,75 @@
   </section>
   } @if(auth.isLoggedIn && !auth.isAdmin){
   <section class="panel review-form-panel">
-    <p class="eyebrow">Your turn</p>
-    <h3>Write a review about the store</h3>
+    <p class="eyebrow">{{ 'Your turn' | t }}</p>
+    <h3>{{ 'Write a review about the store' | t }}</h3>
     @if(reviewMessage){
     <div class="alert alert-info" role="status">{{reviewMessage}}</div>
     }
     <form [formGroup]="reviewForm" (ngSubmit)="sendReview()" class="narrow-form">
-      <label class="form-label" for="review-name">Your name</label>
+      <label class="form-label" for="review-name">{{ 'Your name' | t }}</label>
       <input
         id="review-name"
         class="form-control mb-2"
         formControlName="name"
-        placeholder="Your name"
-        aria-label="Your name"
+        [attr.placeholder]="'Your name' | t"
+        [attr.aria-label]="'Your name' | t"
         maxlength="60"
       />
-      <label class="form-label" for="review-rank">Stars</label>
+      <label class="form-label" for="review-rank">{{ 'Stars' | t }}</label>
       <select
         id="review-rank"
         class="form-select mb-2"
         formControlName="rank"
-        aria-label="Stars"
+        [attr.aria-label]="'Stars' | t"
       >
-        <option [value]="5">5 stars</option>
-        <option [value]="4">4 stars</option>
-        <option [value]="3">3 stars</option>
-        <option [value]="2">2 stars</option>
-        <option [value]="1">1 star</option>
+        <option [value]="5">{{ '5 stars' | t }}</option>
+        <option [value]="4">{{ '4 stars' | t }}</option>
+        <option [value]="3">{{ '3 stars' | t }}</option>
+        <option [value]="2">{{ '2 stars' | t }}</option>
+        <option [value]="1">{{ '1 star' | t }}</option>
       </select>
-      <label class="form-label" for="review-message">Your review</label>
+      <label class="form-label" for="review-message">{{ 'Your review' | t }}</label>
       <textarea
         id="review-message"
         class="form-control mb-2"
         rows="3"
         formControlName="message"
-        placeholder="Your review"
-        aria-label="Your review"
+        [attr.placeholder]="'Your review' | t"
+        [attr.aria-label]="'Your review' | t"
         maxlength="500"
       ></textarea>
       @if(reviewForm.touched && reviewForm.invalid){
       <p class="text-danger small">
-        Your name, the stars and the review are all needed.
+        {{ 'Your name, the stars and the review are all needed.' | t }}
       </p>
       }
       <button class="btn btn-primary" type="submit" [disabled]="sendingReview">
-        {{sendingReview ? 'Sending...' : 'Send review'}}
+        {{ (sendingReview ? 'Sending...' : 'Send review') | t }}
       </button>
     </form>
   </section>
   }
 
   <section class="newsletter">
-    <p class="eyebrow">Newsletter</p>
-    <h2>New arrivals and offers, first</h2>
+    <p class="eyebrow">{{ 'Newsletter' | t }}</p>
+    <h2>{{ 'New arrivals and offers, first' | t }}</h2>
     <p>
-      Write to us and we will add you to the list. You can leave it at any time.
+      {{
+        'Write to us and we will add you to the list. You can leave it at any time.'
+          | t
+      }}
     </p>
     @if(store.contactEmail){
     <a
       class="btn btn-primary"
       [href]="'mailto:' + store.contactEmail + '?subject=Newsletter'"
-      >Join the list</a
+      >{{ 'Join the list' | t }}</a
     >
     } @else{
-    <a class="btn btn-outline-secondary" routerLink="/contact">Write to us</a>
+    <a class="btn btn-outline-secondary" routerLink="/contact"
+      >{{ 'Write to us' | t }}</a
+    >
     }
   </section>
 </div>

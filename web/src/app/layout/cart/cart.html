@@ -1,51 +1,66 @@
 <div class="container">
   <div class="page-head">
-    <p class="eyebrow">Your bag</p>
-    <h1>My Cart</h1>
+    <p class="eyebrow">{{ 'Your bag' | t }}</p>
+    <h1>{{ 'My Cart' | t }}</h1>
   </div>
 
   @if(newOrder){
   <div class="alert alert-success" role="status">
-    Order placed. Total {{newOrder.total}} EGP, status {{newOrder.status}}. See
-    <a routerLink="/orders">My Orders</a>.
+    {{
+      'Order placed. Total {total} EGP, status {status}. See'
+        | t: { total: newOrder.total, status: newOrder.status }
+    }}
+    <a routerLink="/orders">{{ 'My Orders' | t }}</a>.
   </div>
   } @if(error){
   <div class="alert alert-danger" role="alert">{{error}}</div>
   } @if(customerNote){
   <div class="alert alert-info">{{customerNote}}</div>
-  <p><a class="link-arrow" routerLink="/admin">Go to the admin panel</a></p>
+  <p>
+    <a class="link-arrow" routerLink="/admin"
+      >{{ 'Go to the admin panel' | t }}</a
+    >
+  </p>
   } @else if(cartState == 'loading'){
   <div class="panel">
-    <p class="mb-0">Loading your cart...</p>
+    <p class="mb-0">{{ 'Loading your cart...' | t }}</p>
   </div>
   } @else if(cartState == 'failed'){
   <div class="panel">
     <div class="alert alert-danger" role="alert">{{cartError}}</div>
     <button class="btn btn-outline-primary" type="button" (click)="retryCart()">
-      Try again
+      {{ 'Try again' | t }}
     </button>
   </div>
   } @else if(rowsList.length == 0){
   <div class="empty-note">
-    <p class="mb-3">Your cart is empty.</p>
-    <a class="btn btn-primary" routerLink="/products">Go to products</a>
+    <p class="mb-3">{{ 'Your cart is empty.' | t }}</p>
+    <a class="btn btn-primary" routerLink="/products"
+      >{{ 'Go to products' | t }}</a
+    >
   </div>
   } @else{
   <div class="cart-layout">
     <div>
       @if(hasUnavailable){
       <div class="alert alert-danger" role="alert">
-        Some products are not available. Remove them to place the order.
+        {{
+          'Some products are not available. Remove them to place the order.' | t
+        }}
       </div>
       } @if(hasOverStock){
       <div class="alert alert-danger" role="alert">
-        The quantity of some products is more than what is in stock. Lower it to
-        place the order.
+        {{
+          'The quantity of some products is more than what is in stock. Lower it to place the order.'
+            | t
+        }}
       </div>
       } @if(hasPriceChanges){
       <div class="alert alert-warning" role="alert">
-        The price of some products changed since you added them. The current
-        price is the one you pay.
+        {{
+          'The price of some products changed since you added them. The current price is the one you pay.'
+            | t
+        }}
       </div>
       }
 
@@ -82,13 +97,15 @@
                     class="btn btn-sm btn-outline-secondary"
                     (click)="acceptPrice(row)"
                     [disabled]="isBusy(row.productId)"
-                    aria-label="Accept the new price"
+                    [attr.aria-label]="'Accept the new price' | t"
                   >
-                    OK
+                    {{ 'OK' | t }}
                   </button>
                 </div>
                 } @else if(row.quantity > 1){
-                <span class="cart-line-meta">{{row.currentPrice}} EGP each</span>
+                <span class="cart-line-meta">{{
+                    '{price} EGP each' | t: { price: row.currentPrice }
+                  }}</span>
                 }
               </div>
             </div>
@@ -96,7 +113,7 @@
             <p class="cart-line-meta text-danger mb-0">{{reasonText(row)}}</p>
             } @if(row.overStock){
             <p class="cart-line-meta text-danger mb-0">
-              only {{row.stockLeft}} in stock, lower the quantity
+              {{ 'only {n} in stock, lower the quantity' | t: { n: row.stockLeft } }}
             </p>
             }
             <div class="cart-line-controls">
@@ -107,7 +124,7 @@
                   [value]="row.quantity"
                   (change)="changeQuantity(row,$event)"
                   [disabled]="isBusy(row.productId)"
-                  aria-label="Quantity of {{row.name}}"
+                  [attr.aria-label]="'Quantity of {name}' | t: { name: row.name }"
                 />
               </div>
               <div class="cart-line-actions">
@@ -117,13 +134,13 @@
                   (click)="keepForLater(row)"
                   [disabled]="isBusy(row.productId)"
                 >
-                  Keep for later</button
+                  {{ 'Keep for later' | t }}</button
                 ><button
                   class="btn btn-sm btn-outline-danger"
                   (click)="deleteItem(row)"
                   [disabled]="isBusy(row.productId)"
                 >
-                  Remove
+                  {{ 'Remove' | t }}
                 </button>
               </div>
             </div>
@@ -134,7 +151,7 @@
 
       @if(savedList.length){
       <div class="saved-later">
-        <h5>Kept for later</h5>
+        <h5>{{ 'Kept for later' | t }}</h5>
         @for(row of savedList; track row.productId){
         <div class="saved-row">
           <span>{{row.name}} - {{row.currentPrice}} EGP x {{row.quantity}}</span>
@@ -144,7 +161,7 @@
             (click)="moveBack(row)"
             [disabled]="isBusy(row.productId)"
           >
-            Move back to the cart
+            {{ 'Move back to the cart' | t }}
           </button>
         </div>
         }
@@ -153,32 +170,32 @@
     </div>
 
     <aside class="summary">
-      <h2>Order summary</h2>
+      <h2>{{ 'Order summary' | t }}</h2>
       <div class="summary-row">
-        <span>Products</span><span>{{shownProducts}} EGP</span>
+        <span>{{ 'Products' | t }}</span><span>{{shownProducts}} EGP</span>
       </div>
       @if(shownTaxRate > 0){
       <div class="summary-row">
-        <span>Tax ({{shownTaxRate}}%)</span><span>{{shownTax}} EGP</span>
+        <span>{{ 'Tax ({rate}%)' | t: { rate: shownTaxRate } }}</span><span>{{shownTax}} EGP</span>
       </div>
       } @if(shownAutoDiscount > 0){
       <div class="summary-row">
-        <span>Automatic offer</span><span>-{{shownAutoDiscount}} EGP</span>
+        <span>{{ 'Automatic offer' | t }}</span><span>-{{shownAutoDiscount}} EGP</span>
       </div>
       } @if(shownCouponDiscount > 0){
       <div class="summary-row">
-        <span>Coupon {{appliedCode}}</span
+        <span>{{ 'Coupon {code}' | t: { code: appliedCode } }}</span>
         ><span>-{{shownCouponDiscount}} EGP</span>
       </div>
       }
       <div class="summary-total">
-        <span>Total</span>
+        <span>{{ 'Total' | t }}</span>
         <strong>{{shownFinal}} EGP</strong>
       </div>
 
       @if(auth.isLoggedIn){
       <div class="checkout-block">
-        <h3>Coupon code</h3>
+        <h3>{{ 'Coupon code' | t }}</h3>
         @if(couponMessage){
         <div class="alert alert-warning" role="status">{{couponMessage}}</div>
         }
@@ -186,8 +203,8 @@
           <input
             class="form-control"
             formControlName="code"
-            placeholder="Coupon code"
-            aria-label="Coupon code"
+            [attr.placeholder]="'Coupon code' | t"
+            [attr.aria-label]="'Coupon code' | t"
           />
           <div class="d-flex gap-2 mt-2">
             <button
@@ -195,7 +212,7 @@
               type="submit"
               [disabled]="applyingCoupon"
             >
-              {{applyingCoupon ? 'Checking...' : 'Apply'}}
+              {{ (applyingCoupon ? 'Checking...' : 'Apply') | t }}
             </button>
             @if(appliedCode){
             <button
@@ -203,7 +220,7 @@
               type="button"
               (click)="clearCoupon()"
             >
-              Clear
+              {{ 'Clear' | t }}
             </button>
             }
           </div>
@@ -212,10 +229,10 @@
       }
 
       <div class="checkout-block">
-        <h3>Checkout</h3>
+        <h3>{{ 'Checkout' | t }}</h3>
         @if(auth.isLoggedIn){
         @if(addressState == 'loading'){
-        <p class="mb-0 text-muted">Loading your addresses...</p>
+        <p class="mb-0 text-muted">{{ 'Loading your addresses...' | t }}</p>
         } @else if(addressState == 'failed'){
         <div class="alert alert-danger" role="alert">{{addressError}}</div>
         <button
@@ -223,16 +240,16 @@
           type="button"
           (click)="loadAddresses()"
         >
-          Try again
+          {{ 'Try again' | t }}
         </button>
         } @else if(addressesList.length == 0){
         <p class="mb-0">
-          You need an address first.
-          <a routerLink="/addresses">Add address</a>
+          {{ 'You need an address first.' | t }}
+          <a routerLink="/addresses">{{ 'Add address' | t }}</a>
         </p>
         } @else{
         <form [formGroup]="checkoutForm" (ngSubmit)="checkout()">
-          <label class="form-label" for="addressId">Deliver to</label>
+          <label class="form-label" for="addressId">{{ 'Deliver to' | t }}</label>
           <select
             id="addressId"
             class="form-select mb-2"
@@ -243,28 +260,31 @@
             <option [value]="a._id">{{a.label}} - {{text(a)}}</option>
             }
           </select>
-          <label class="form-label" for="phone">Phone number</label>
+          <label class="form-label" for="phone">{{ 'Phone number' | t }}</label>
           <input
             id="phone"
             class="form-control mb-1"
             formControlName="phone"
-            placeholder="Phone number (example +201001234567)"
-            aria-label="Phone number (example +201001234567)"
+            [attr.placeholder]="'Phone number (example +201001234567)' | t"
+            [attr.aria-label]="'Phone number (example +201001234567)' | t"
           />
           <p class="form-text mb-3">
-            Egyptian (01012345678) or international (+201012345678).
+            {{
+              'Egyptian (01012345678) or international (+201012345678).' | t
+            }}
           </p>
           <button
             class="btn btn-primary"
             type="submit"
             [disabled]="hasUnavailable || hasOverStock || placing"
           >
-            {{placing ? 'Placing the order...' : 'Place order'}}
+            {{ (placing ? 'Placing the order...' : 'Place order') | t }}
           </button>
         </form>
         } } @else{
         <p class="text-muted mb-0">
-          Checkout needs a login. <a routerLink="/login">Login</a>
+          {{ 'Checkout needs a login.' | t }}
+          <a routerLink="/login">{{ 'Login' | t }}</a>
         </p>
         }
       </div>

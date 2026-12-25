@@ -17,16 +17,16 @@
       }
     </div>
     <div>
-      <h6>Help</h6>
-      <p class="mb-1"><a routerLink="/faq">Questions and answers</a></p>
-      <p class="mb-1"><a routerLink="/contact">Contact us</a></p>
+      <h6>{{ 'Help' | t }}</h6>
+      <p class="mb-1"><a routerLink="/faq">{{ 'Questions and answers' | t }}</a></p>
+      <p class="mb-1"><a routerLink="/contact">{{ 'Contact us' | t }}</a></p>
       <p class="mb-1">
-        <a routerLink="/page/terms">Terms &amp; Conditions</a>
+        <a routerLink="/page/terms">{{ 'Terms & Conditions' | t }}</a>
       </p>
-      <p class="mb-0"><a routerLink="/page/privacy">Privacy Policy</a></p>
+      <p class="mb-0"><a routerLink="/page/privacy">{{ 'Privacy Policy' | t }}</a></p>
     </div>
     <div>
-      <h6>Follow</h6>
+      <h6>{{ 'Follow' | t }}</h6>
       @for(social of socialList(); track social._id){
       <p class="mb-1">
         <a [href]="social.url" target="_blank" rel="noopener"
@@ -34,10 +34,12 @@
         >
       </p>
       }
-      <p class="mb-0"><a routerLink="/page/copyrights">Copyrights</a></p>
+      <p class="mb-0"><a routerLink="/page/copyrights">{{ 'Copyrights' | t }}</a></p>
     </div>
   </div>
   <div class="footer-bottom">
-    <span>{{store().storeName || 'Store'}} - all rights reserved</span>
+    <span
+      >{{ '{name} - all rights reserved' | t: { name: store().storeName || 'Store' } }}</span
+    >
   </div>
 </footer>

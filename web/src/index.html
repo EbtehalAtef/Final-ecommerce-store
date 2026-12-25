@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-season="winter">
+<html lang="en" dir="ltr" data-season="winter">
   <head>
     <meta charset="utf-8" />
     <title>Store</title>
@@ -9,6 +9,14 @@
     <script>
       (function () {
         try {
+          var lang = localStorage.getItem("store-lang");
+          if (lang === "ar" || lang === "en") {
+            document.documentElement.setAttribute("lang", lang);
+            document.documentElement.setAttribute(
+              "dir",
+              lang === "ar" ? "rtl" : "ltr",
+            );
+          }
           var saved = localStorage.getItem("store-season");
           if (saved === "winter" || saved === "summer") {
             document.documentElement.setAttribute("data-season", saved);
@@ -46,13 +54,23 @@
   <body>
     <app-root></app-root>
 
-    <div class="season-switch" role="group" aria-label="Season theme">
-      <button type="button" data-season-set="summer" aria-pressed="true">
-        Summer
-      </button>
-      <button type="button" data-season-set="winter" aria-pressed="false">
-        Winter
-      </button>
+    <div class="switchers">
+      <div class="season-switch" role="group" aria-label="Season theme">
+        <button type="button" data-season-set="summer" aria-pressed="true">
+          Summer
+        </button>
+        <button type="button" data-season-set="winter" aria-pressed="false">
+          Winter
+        </button>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Site language">
+        <button type="button" data-lang-set="en" aria-pressed="true" lang="en">
+          EN
+        </button>
+        <button type="button" data-lang-set="ar" aria-pressed="false" lang="ar">
+          ع
+        </button>
+      </div>
     </div>
     <script>
       (function () {
@@ -84,6 +102,31 @@
           });
         });
         paint(root.getAttribute("data-season") === "winter" ? "winter" : "summer");
+
+        var langButtons = document.querySelectorAll("[data-lang-set]");
+        function paintLang(lang) {
+          root.setAttribute("lang", lang);
+          root.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
+          langButtons.forEach(function (b) {
+            b.setAttribute(
+              "aria-pressed",
+              b.getAttribute("data-lang-set") === lang ? "true" : "false",
+            );
+          });
+        }
+        langButtons.forEach(function (b) {
+          b.addEventListener("click", function () {
+            var lang = b.getAttribute("data-lang-set");
+            paintLang(lang);
+            try {
+              localStorage.setItem("store-lang", lang);
+            } catch (e) {}
+            window.dispatchEvent(
+              new CustomEvent("store-lang-change", { detail: lang }),
+            );
+          });
+        });
+        paintLang(root.getAttribute("lang") === "ar" ? "ar" : "en");
       })();
     </script>
   </body>

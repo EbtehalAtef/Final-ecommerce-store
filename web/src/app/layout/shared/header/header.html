@@ -20,12 +20,12 @@
     >
       <span>{{notice}}</span>
       <button class="btn btn-sm btn-link" type="button" (click)="dismissNotice()">
-        Dismiss
+        {{ 'Dismiss' | t }}
       </button>
     </div>
     }
     <header class="site-header">
-      <a routerLink="/home" class="brand" aria-label="Home">
+      <a routerLink="/home" class="brand" [attr.aria-label]="'Home' | t">
         @if(store.logo && logoBroken !== store.logo){
         <img
           [src]="staticURL + store.logo"
@@ -39,9 +39,9 @@
       </a>
 
       <div class="site-panel" id="site-menu" [class.open]="menuOpen">
-        <nav class="site-nav" id="site-nav" aria-label="Main">
-          <a routerLink="/home" routerLinkActive="active">Home</a>
-          <a routerLink="/products" routerLinkActive="active">Shop</a>
+        <nav class="site-nav" id="site-nav" [attr.aria-label]="'Main menu' | t">
+          <a routerLink="/home" routerLinkActive="active">{{ 'Home' | t }}</a>
+          <a routerLink="/products" routerLinkActive="active">{{ 'Shop' | t }}</a>
           @for(category of navCategories; track category._id){
           <a
             [routerLink]="['/products']"
@@ -50,8 +50,8 @@
             >{{category.name}}</a
           >
           }
-          <a routerLink="/faq" routerLinkActive="active">FAQ</a>
-          <a routerLink="/contact" routerLinkActive="active">Contact</a>
+          <a routerLink="/faq" routerLinkActive="active">{{ 'FAQ' | t }}</a>
+          <a routerLink="/contact" routerLinkActive="active">{{ 'Contact' | t }}</a>
         </nav>
 
         <div class="site-actions">
@@ -60,7 +60,7 @@
             routerLink="/notifications"
             routerLinkActive="active"
             class="icon-btn"
-            aria-label="Notifications"
+            [attr.aria-label]="'Notifications' | t"
           >
             <svg
               viewBox="0 0 24 24"
@@ -78,7 +78,7 @@
             routerLink="/wishlist"
             routerLinkActive="active"
             class="icon-btn"
-            aria-label="Wishlist"
+            [attr.aria-label]="'Wishlist' | t"
           >
             <svg
               viewBox="0 0 24 24"
@@ -96,7 +96,7 @@
             routerLink="/orders"
             routerLinkActive="active"
             class="icon-btn"
-            aria-label="My orders"
+            [attr.aria-label]="'My orders' | t"
           >
             <svg
               viewBox="0 0 24 24"
@@ -114,7 +114,7 @@
             routerLink="/profile"
             routerLinkActive="active"
             class="icon-btn"
-            aria-label="My profile"
+            [attr.aria-label]="'My profile' | t"
           >
             <svg
               viewBox="0 0 24 24"
@@ -129,7 +129,7 @@
           </a>
           @if(user.role == 'admin'){
           <a routerLink="/admin" class="btn btn-sm btn-outline-secondary"
-            >Admin</a
+            >{{ 'Admin' | t }}</a
           >
           }
           <button
@@ -137,19 +137,21 @@
             class="btn btn-sm btn-outline-secondary"
             (click)="logout()"
           >
-            Logout
+            {{ 'Logout' | t }}
           </button>
           } @else{
           <a routerLink="/login" class="btn btn-sm btn-outline-secondary"
-            >Login</a
+            >{{ 'Login' | t }}</a
           >
-          <a routerLink="/signup" class="btn btn-sm btn-primary">Sign up</a>
+          <a routerLink="/signup" class="btn btn-sm btn-primary"
+            >{{ 'Sign up' | t }}</a
+          >
           }
           <a
             routerLink="/cart"
             routerLinkActive="active"
             class="icon-btn site-cart-desktop"
-            aria-label="Cart"
+            [attr.aria-label]="'Cart' | t"
           >
             <svg
               viewBox="0 0 24 24"
@@ -173,7 +175,7 @@
         routerLink="/cart"
         routerLinkActive="active"
         class="icon-btn site-cart-mobile"
-        aria-label="Cart"
+        [attr.aria-label]="'Cart' | t"
       >
         <svg
           viewBox="0 0 24 24"
@@ -196,9 +198,9 @@
         (click)="toggleMenu()"
         [attr.aria-expanded]="menuOpen"
         aria-controls="site-menu"
-        [attr.aria-label]="menuOpen ? 'Close the menu' : 'Open the menu'"
+        [attr.aria-label]="(menuOpen ? 'Close the menu' : 'Open the menu') | t"
       >
-        {{menuOpen ? 'Close' : 'Menu'}}
+        {{ (menuOpen ? 'Close' : 'Menu') | t }}
       </button>
     </header>
   </div>

@@ -23,7 +23,7 @@
     class="p-card-heart"
     type="button"
     (click)="heart()"
-    [attr.aria-label]="saved ? 'Remove from wishlist' : 'Save to wishlist'"
+    [attr.aria-label]="(saved ? 'Remove from wishlist' : 'Save to wishlist') | t"
   >
     {{saved ? '♥' : '♡'}}
   </button>
@@ -38,21 +38,27 @@
     </h3>
     <p class="p-card-desc desc-clamp">{{myProduct.desc}}</p>
     <div class="p-card-price">
-      <span class="price">{{myProduct.price}} <span class="cur">EGP</span></span>
+      <span class="price">{{myProduct.price}} <span class="cur">{{ 'EGP' | t }}</span></span>
       @if(myProduct.discountPercent){
       <s>{{myProduct.compareAtPrice}}</s>
       }
     </div>
     @if(myProduct.outOfStock){
-    <p class="p-card-stock out">Out of stock</p>
+    <p class="p-card-stock out">{{ 'Out of stock' | t }}</p>
     } @else if(myProduct.stockLeft){
-    <p class="p-card-stock">Only {{myProduct.stockLeft}} left</p>
+    <p class="p-card-stock">
+      {{ 'Only {n} left' | t: { n: myProduct.stockLeft } }}
+    </p>
     } @if(wishError){
     <p class="text-danger small mb-0">{{wishError}}</p>
     } @if(!myProduct.isAvailable){
-    <button class="btn btn-outline-secondary" disabled>Not available</button>
+    <button class="btn btn-outline-secondary" disabled>
+      {{ 'Not available' | t }}
+    </button>
     } @else{
-    <button class="btn btn-primary" (click)="add()">Add to cart</button>
+    <button class="btn btn-primary" (click)="add()">
+      {{ 'Add to cart' | t }}
+    </button>
     }
   </div>
 </article>
