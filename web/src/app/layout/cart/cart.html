@@ -1,6 +1,6 @@
 <div class="container">
   <div class="page-head">
-    <p class="eyebrow">Checkout</p>
+    <p class="eyebrow">Your bag</p>
     <h1>My Cart</h1>
   </div>
 
@@ -62,68 +62,71 @@
             }
           </div>
 
-          <div>
-            <h3 class="cart-line-name">{{row.name}}</h3>
+          <div class="cart-line-main">
+            <div class="cart-line-top">
+              <h3 class="cart-line-name">{{row.name}}</h3>
+              <div class="cart-line-price-block">
+                <span class="cart-line-total"
+                  >{{row.isUnavailable ? "-" : rowTotal(row) + " EGP"}}</span
+                >
+                @if(row.isPriceChanged){
+                <div class="price-change">
+                  <span class="text-decoration-line-through text-muted"
+                    >{{row.priceWhenAdded}} EGP</span
+                  >
+                  <span
+                    [class]="row.priceChange == 'up' ? 'text-danger fw-bold' : 'text-success fw-bold'"
+                    >{{row.currentPrice}} EGP</span
+                  >
+                  <button
+                    class="btn btn-sm btn-outline-secondary"
+                    (click)="acceptPrice(row)"
+                    [disabled]="isBusy(row.productId)"
+                    aria-label="Accept the new price"
+                  >
+                    OK
+                  </button>
+                </div>
+                } @else if(row.quantity > 1){
+                <span class="cart-line-meta">{{row.currentPrice}} EGP each</span>
+                }
+              </div>
+            </div>
             @if(row.isUnavailable){
-            <p class="cart-line-meta text-danger">{{reasonText(row)}}</p>
+            <p class="cart-line-meta text-danger mb-0">{{reasonText(row)}}</p>
             } @if(row.overStock){
-            <p class="cart-line-meta text-danger">
+            <p class="cart-line-meta text-danger mb-0">
               only {{row.stockLeft}} in stock, lower the quantity
             </p>
             }
-            <div class="cart-qty">
-              <input
-                type="number"
-                min="1"
-                [value]="row.quantity"
-                (change)="changeQuantity(row,$event)"
-                [disabled]="isBusy(row.productId)"
-                aria-label="Quantity of {{row.name}}"
-              />
+            <div class="cart-line-controls">
+              <div class="cart-qty">
+                <input
+                  type="number"
+                  min="1"
+                  [value]="row.quantity"
+                  (change)="changeQuantity(row,$event)"
+                  [disabled]="isBusy(row.productId)"
+                  aria-label="Quantity of {{row.name}}"
+                />
+              </div>
+              <div class="cart-line-actions">
+                <button
+                  class="btn btn-sm btn-outline-secondary"
+                  type="button"
+                  (click)="keepForLater(row)"
+                  [disabled]="isBusy(row.productId)"
+                >
+                  Keep for later</button
+                ><button
+                  class="btn btn-sm btn-outline-danger"
+                  (click)="deleteItem(row)"
+                  [disabled]="isBusy(row.productId)"
+                >
+                  Remove
+                </button>
+              </div>
             </div>
-            <div class="cart-line-actions mt-2">
-              <button
-                class="btn btn-sm btn-outline-secondary"
-                type="button"
-                (click)="keepForLater(row)"
-                [disabled]="isBusy(row.productId)"
-              >
-                Keep for later</button
-              ><button
-                class="btn btn-sm btn-outline-danger"
-                (click)="deleteItem(row)"
-                [disabled]="isBusy(row.productId)"
-              >
-                Remove
-              </button>
-            </div>
-          </div>
-
-          <div class="cart-line-side">
-            <span class="cart-line-total"
-              >{{row.isUnavailable ? "-" : rowTotal(row) + " EGP"}}</span
-            >
-            @if(row.isPriceChanged){
-            <div class="price-change">
-              <span class="text-decoration-line-through text-muted"
-                >{{row.priceWhenAdded}} EGP</span
-              >
-              <span
-                [class]="row.priceChange == 'up' ? 'text-danger fw-bold' : 'text-success fw-bold'"
-                >{{row.currentPrice}} EGP</span
-              >
-              <button
-                class="btn btn-sm btn-outline-secondary"
-                (click)="acceptPrice(row)"
-                [disabled]="isBusy(row.productId)"
-                aria-label="Accept the new price"
-              >
-                OK
-              </button>
-            </div>
-            } @else if(row.quantity > 1){
-            <span class="cart-line-meta">{{row.currentPrice}} EGP each</span>
-            }
           </div>
         </article>
         }

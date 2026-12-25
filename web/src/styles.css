@@ -2942,3 +2942,58 @@ html[data-season="summer"] .hero-media img {
 .admin-side .side-brand {
   border-bottom-color: color-mix(in srgb, var(--bg) 18%, transparent);
 }
+
+/* cart line: name + price on one row, quantity and actions under them */
+.cart-line {
+  grid-template-columns: 96px minmax(0, 1fr);
+}
+.cart-line-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 0;
+}
+.cart-line-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.cart-line-price-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
+  flex-shrink: 0;
+}
+.cart-line-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.cart-line-controls .cart-qty {
+  margin-top: 0;
+}
+.cart-line-actions {
+  margin-left: auto;
+}
+@media (max-width: 900px) {
+  .cart-line {
+    grid-template-columns: 76px minmax(0, 1fr);
+  }
+  .cart-line-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+  .cart-line-price-block {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .cart-line-actions {
+    margin-left: 0;
+  }
+}
