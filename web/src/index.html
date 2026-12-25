@@ -1,15 +1,32 @@
 <!doctype html>
-<html lang="en" data-palette="1">
+<html lang="en" data-season="summer">
   <head>
     <meta charset="utf-8" />
     <title>Store</title>
-    <meta name="theme-color" content="#702638" />
+    <meta name="theme-color" content="#263FCB" />
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("store-season");
+          if (saved === "winter" || saved === "summer") {
+            document.documentElement.setAttribute("data-season", saved);
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) {
+              meta.setAttribute(
+                "content",
+                saved === "winter" ? "#742C45" : "#263FCB",
+              );
+            }
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..900&family=Manrope:wght@300;400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..700&family=Manrope:wght@300;400;500;600;700&family=Alexandria:wght@300;400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap"
       rel="stylesheet"
     />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
@@ -28,5 +45,46 @@
   </head>
   <body>
     <app-root></app-root>
+
+    <div class="season-switch" role="group" aria-label="Season theme">
+      <button type="button" data-season-set="summer" aria-pressed="true">
+        Summer
+      </button>
+      <button type="button" data-season-set="winter" aria-pressed="false">
+        Winter
+      </button>
+    </div>
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var buttons = document.querySelectorAll("[data-season-set]");
+        var meta = document.querySelector('meta[name="theme-color"]');
+        function paint(season) {
+          root.setAttribute("data-season", season);
+          if (meta) {
+            meta.setAttribute(
+              "content",
+              season === "winter" ? "#742C45" : "#263FCB",
+            );
+          }
+          buttons.forEach(function (b) {
+            b.setAttribute(
+              "aria-pressed",
+              b.getAttribute("data-season-set") === season ? "true" : "false",
+            );
+          });
+        }
+        buttons.forEach(function (b) {
+          b.addEventListener("click", function () {
+            var season = b.getAttribute("data-season-set");
+            paint(season);
+            try {
+              localStorage.setItem("store-season", season);
+            } catch (e) {}
+          });
+        });
+        paint(root.getAttribute("data-season") === "winter" ? "winter" : "summer");
+      })();
+    </script>
   </body>
 </html>

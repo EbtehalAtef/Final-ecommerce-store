@@ -1,12 +1,13 @@
 /* ==========================================================================
    Moda Store — design system
-   One token file. Three palettes, switched with data-palette on <html>.
+   Two seasonal themes, one token file. Summer is the default.
+   Switch with data-season on <html> (summer | winter).
    ========================================================================== */
 
 :root {
-  --font-display: "Fraunces", "IBM Plex Sans Arabic", Georgia, "Times New Roman", serif;
+  --font-display: "Playfair Display", "Alexandria", Georgia, "Times New Roman", serif;
   --font-sans: "Manrope", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
-  --font-arabic: "IBM Plex Sans Arabic", "Manrope", sans-serif;
+  --font-arabic: "Alexandria", "IBM Plex Sans Arabic", "Manrope", sans-serif;
 
   --step--1: clamp(0.76rem, 0.74rem + 0.1vw, 0.84rem);
   --step-0: clamp(0.94rem, 0.91rem + 0.15vw, 1.02rem);
@@ -15,80 +16,85 @@
   --step-3: clamp(1.66rem, 1.38rem + 1.3vw, 2.4rem);
   --step-4: clamp(2.1rem, 1.55rem + 2.5vw, 3.4rem);
   --step-5: clamp(2.7rem, 1.7rem + 4.4vw, 5.6rem);
+  --step-6: clamp(3.2rem, 1.6rem + 7vw, 8rem);
 
   --container: 1300px;
   --pad: clamp(18px, 4vw, 44px);
   --section-y: clamp(52px, 7vw, 104px);
   --gap: clamp(14px, 2vw, 28px);
 
-  --radius: 3px;
-  --radius-lg: 8px;
+  --radius: 2px;
+  --radius-lg: 6px;
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   --header-h: 72px;
 
-  --brand: #702638;
-  --brand-deep: #571d2b;
+  --summer-primary: #263fcb;
+  --summer-pop: #e7785c;
+  --summer-tint: #ebcf75;
+  --summer-calm: #b9cf9b;
+  --winter-primary: #742c45;
+  --winter-deep: #183b46;
+  --winter-plum: #58304e;
+  --winter-lilac: #b9a7d2;
+  --ink-base: #29262c;
 }
 
-/* ---------- Palette 1 — burgundy / warm cream / deep green (default) ------ */
+/* ---------- Summer: cobalt, tomato coral, butter, sage on warm chalk ----- */
 :root,
-html[data-palette="1"] {
-  --bg: #f4eee6;
-  --surface: #fbf7f2;
-  --surface-2: #ece3d7;
-  --ink: #232b26;
-  --ink-soft: #3b4740;
-  --muted: #5a655e;
-  --line: rgba(35, 43, 38, 0.14);
-  --line-strong: rgba(35, 43, 38, 0.32);
-  --accent: #702638;
-  --accent-deep: #571d2b;
-  --accent-soft: #efe0e3;
-  --secondary: #2e3a33;
-  --on-accent: #f8f2ea;
-  --on-secondary: #f3ede4;
-  --ok: #2f5d43;
-  --warn: #8a5a12;
-  --danger: #8e2f2a;
-}
+html[data-season="summer"] {
+  --bg: #f2ebdd;
+  --surface: #f8f3e9;
+  --surface-2: #e7decb;
+  --ink: #29262c;
+  --ink-soft: #423d47;
+  --muted: #5b5761;
+  --line: rgba(41, 38, 44, 0.16);
+  --line-strong: rgba(41, 38, 44, 0.34);
 
-/* ---------- Palette 2 — burgundy / white / charcoal ----------------------- */
-html[data-palette="2"] {
-  --bg: #ffffff;
-  --surface: #f7f7f6;
-  --surface-2: #efefee;
-  --ink: #2b2b2b;
-  --ink-soft: #3d3d3d;
-  --muted: #6a6a6a;
-  --line: rgba(43, 43, 43, 0.14);
-  --line-strong: rgba(43, 43, 43, 0.32);
-  --accent: #702638;
-  --accent-deep: #571d2b;
-  --accent-soft: #f5e7ea;
-  --secondary: #2b2b2b;
+  --accent: #263fcb;
+  --accent-deep: #1b2f9e;
+  --accent-soft: #dfe3f7;
   --on-accent: #ffffff;
-  --on-secondary: #f4f4f4;
+  --secondary: #263fcb;
+  --on-secondary: #f2ebdd;
+
+  --pop: #e7785c;
+  --on-pop: #29262c;
+  --tint: #ebcf75;
+  --on-tint: #29262c;
+  --calm: #b9cf9b;
+  --on-calm: #29262c;
+
   --ok: #2f5d43;
   --warn: #8a5a12;
-  --danger: #8e2f2a;
+  --danger: #a32c22;
 }
 
-/* ---------- Palette 3 — burgundy / beige / midnight ---------------------- */
-html[data-palette="3"] {
-  --bg: #ede3d2;
-  --surface: #f8f1e6;
-  --surface-2: #e3d6c1;
-  --ink: #232b3a;
-  --ink-soft: #333d50;
-  --muted: #59637a;
-  --line: rgba(31, 42, 68, 0.16);
-  --line-strong: rgba(31, 42, 68, 0.34);
-  --accent: #702638;
-  --accent-deep: #571d2b;
-  --accent-soft: #f0e2e5;
-  --secondary: #1f2a44;
-  --on-accent: #f7f1e7;
-  --on-secondary: #f2ecdf;
+/* ---------- Winter: oxblood, deep teal, plum, lavender on soft ivory ----- */
+html[data-season="winter"] {
+  --bg: #e8e0d8;
+  --surface: #f1ebe4;
+  --surface-2: #dcd2c8;
+  --ink: #29262c;
+  --ink-soft: #3f3a42;
+  --muted: #56515a;
+  --line: rgba(41, 38, 44, 0.18);
+  --line-strong: rgba(41, 38, 44, 0.38);
+
+  --accent: #742c45;
+  --accent-deep: #5b1f34;
+  --accent-soft: #e7d5db;
+  --on-accent: #f7f0ea;
+  --secondary: #183b46;
+  --on-secondary: #e8e0d8;
+
+  --pop: #58304e;
+  --on-pop: #f7f0ea;
+  --tint: #b9a7d2;
+  --on-tint: #29262c;
+  --calm: #183b46;
+  --on-calm: #e8e0d8;
+
   --ok: #2f5d43;
   --warn: #8a5a12;
   --danger: #8e2f2a;
@@ -111,10 +117,60 @@ html[data-palette="3"] {
   --bs-link-color: var(--ink);
   --bs-link-hover-color: var(--accent);
   --bs-primary: var(--accent);
-  --bs-primary-rgb: 112, 38, 56;
-  --bs-secondary-rgb: 46, 58, 51;
-  --bs-body-color-rgb: 35, 43, 38;
-  --bs-focus-ring-color: rgba(112, 38, 56, 0.25);
+  --bs-primary-rgb: 38, 63, 203;
+  --bs-body-color-rgb: 41, 38, 44;
+  --bs-focus-ring-color: rgba(38, 63, 203, 0.28);
+}
+
+/* smooth season change */
+html {
+  background-color: var(--bg);
+  transition: background-color 0.55s var(--ease);
+}
+body,
+.header-shell,
+.topbar,
+.site-footer,
+.newsletter,
+.summary,
+.panel,
+.stat,
+.admin-side,
+.review-card,
+.p-card-media,
+.hero,
+.pd-main-image,
+.cart-lines,
+.border.rounded,
+.table-responsive,
+.site-panel.open {
+  transition:
+    background-color 0.55s var(--ease),
+    color 0.45s var(--ease),
+    border-color 0.45s var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body,
+  .header-shell,
+  .topbar,
+  .site-footer,
+  .newsletter,
+  .summary,
+  .panel,
+  .stat,
+  .admin-side,
+  .review-card,
+  .p-card-media,
+  .hero,
+  .pd-main-image,
+  .cart-lines,
+  .border.rounded,
+  .table-responsive,
+  .site-panel.open {
+    transition: none;
+  }
 }
 
 /* ==========================================================================
@@ -2474,4 +2530,403 @@ app-footer {
 }
 .product-cell app-product-card {
   flex: 1;
+}
+
+/* ==========================================================================
+   Season switch + seasonal copy
+   ========================================================================== */
+
+.season-switch {
+  position: fixed;
+  left: 18px;
+  bottom: 18px;
+  z-index: 2100;
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--ink);
+  border-radius: var(--radius);
+}
+.season-switch button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: color-mix(in srgb, var(--bg) 62%, transparent);
+  font-family: var(--font-sans);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 0.72em 1.05em;
+  border-radius: 1px;
+  cursor: pointer;
+  transition: background 0.25s var(--ease), color 0.25s var(--ease);
+}
+.season-switch button[aria-pressed="true"] {
+  background: var(--bg);
+  color: var(--ink);
+}
+.season-switch button:hover {
+  color: var(--bg);
+}
+.season-switch button[aria-pressed="true"]:hover {
+  color: var(--ink);
+}
+
+.only-winter {
+  display: none;
+}
+html[data-season="winter"] .only-winter {
+  display: inline;
+}
+html[data-season="winter"] .only-summer {
+  display: none;
+}
+
+.campaign-line {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0;
+}
+.campaign-line::before {
+  content: "";
+  width: clamp(24px, 4vw, 54px);
+  height: 1px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Editorial hero
+   ========================================================================== */
+
+.hero {
+  background: var(--bg);
+}
+.hero-inner {
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+  min-height: clamp(520px, 78vh, 820px);
+  align-items: stretch;
+}
+.hero-copy {
+  gap: 1.35rem;
+  padding-block: clamp(40px, 6vw, 96px);
+}
+.hero-copy h1 {
+  font-size: var(--step-6);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+.hero-text {
+  font-size: var(--step-1);
+  font-weight: 300;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  max-width: 40ch;
+}
+.hero-media {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.hero-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--pop);
+  opacity: 0.16;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+html[data-season="winter"] .hero-media img {
+  filter: saturate(0.78) contrast(1.08);
+}
+html[data-season="summer"] .hero-media img {
+  filter: saturate(1.1) contrast(1.02) brightness(1.02);
+}
+.hero-stamp {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 2;
+  background: var(--pop);
+  color: var(--on-pop);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  padding: 0.8rem 1.25rem;
+}
+.hero-actions .btn-outline-secondary {
+  --btn-bd: var(--line-strong);
+}
+
+@media (max-width: 900px) {
+  .hero-copy h1 {
+    font-size: clamp(2.9rem, 13vw, 4.4rem);
+  }
+}
+
+/* ==========================================================================
+   Category mosaic
+   ========================================================================== */
+
+.category-block {
+  padding-top: var(--section-y);
+}
+.collections {
+  grid-template-columns: 1.3fr 0.85fr 0.85fr;
+  align-items: end;
+}
+.collection {
+  aspect-ratio: 3 / 4;
+}
+.collection:nth-child(2) {
+  aspect-ratio: 3 / 3.4;
+}
+.collection:nth-child(3) {
+  aspect-ratio: 3 / 3.9;
+}
+.collection strong {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.4vw, 2.3rem);
+}
+.collection::after {
+  background: linear-gradient(
+    180deg,
+    rgba(20, 18, 22, 0) 30%,
+    rgba(20, 18, 22, 0.55) 78%,
+    rgba(20, 18, 22, 0.78) 100%
+  );
+}
+
+@media (max-width: 760px) {
+  .collections {
+    grid-template-columns: 1fr;
+  }
+  .collection,
+  .collection:nth-child(2),
+  .collection:nth-child(3) {
+    aspect-ratio: 16 / 11;
+  }
+}
+
+/* ==========================================================================
+   Section layouts — each strip reads differently
+   ========================================================================== */
+
+.strip-rail .strip-head,
+.strip-mosaic .strip-head,
+.strip-stagger .strip-head,
+.strip-duo .strip-head {
+  border-top: 1px solid var(--line-strong);
+  padding-top: clamp(18px, 2.4vw, 28px);
+}
+
+.rail {
+  display: flex;
+  gap: clamp(12px, 1.8vw, 26px);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+.rail app-product-card {
+  flex: 0 0 clamp(210px, 23vw, 288px);
+  scroll-snap-align: start;
+}
+.rail::-webkit-scrollbar {
+  height: 6px;
+}
+.rail::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+}
+
+.mosaic {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(16px, 2.4vw, 34px);
+  align-items: start;
+}
+.mosaic > *:first-child .p-card-media {
+  aspect-ratio: 3 / 4;
+}
+.mosaic > *:first-child .p-card-desc {
+  -webkit-line-clamp: 3;
+}
+.mosaic > *:first-child .p-card-title {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+.mosaic > *:first-child .p-card-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.season-band {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-top: var(--section-y);
+  background: var(--tint);
+  color: var(--on-tint);
+  padding-block: clamp(38px, 5vw, 72px);
+}
+.season-band-inner {
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--pad);
+}
+.season-band .eyebrow {
+  color: var(--on-tint);
+  opacity: 0.7;
+}
+.season-band .link-arrow {
+  color: var(--on-tint);
+  border-color: color-mix(in srgb, var(--on-tint) 45%, transparent);
+}
+.season-band .link-arrow:hover {
+  color: var(--on-tint);
+}
+.band-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 1.8vw, 26px);
+}
+
+.stagger {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 3vw, 40px);
+  align-items: start;
+}
+.stagger > *:nth-child(3n + 2) {
+  margin-top: clamp(20px, 3.4vw, 56px);
+}
+.stagger > *:nth-child(3n) {
+  margin-top: clamp(8px, 1.4vw, 20px);
+}
+
+.duo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(18px, 4vw, 56px);
+}
+.duo .p-card-media {
+  aspect-ratio: 16 / 11;
+}
+.duo .p-card-title {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.strip-reviews .strip-head {
+  border-top: 1px solid var(--line-strong);
+  padding-top: clamp(18px, 2.4vw, 28px);
+}
+
+@media (max-width: 1080px) {
+  .mosaic {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stagger {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stagger > *:nth-child(3n + 2),
+  .stagger > *:nth-child(3n) {
+    margin-top: 0;
+  }
+  .stagger > *:nth-child(even) {
+    margin-top: clamp(18px, 3vw, 40px);
+  }
+  .band-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 720px) {
+  .stagger,
+  .duo {
+    grid-template-columns: 1fr;
+  }
+  .stagger > *:nth-child(even) {
+    margin-top: 0;
+  }
+  .season-switch {
+    left: 12px;
+    bottom: 12px;
+  }
+}
+
+/* ==========================================================================
+   Seasonal colour discipline: neutral ground, one seasonal field, one pop
+   ========================================================================== */
+
+.site-footer {
+  --on-secondary: var(--bg);
+  background: var(--ink);
+  color: var(--bg);
+}
+.footer-bottom {
+  border-top-color: color-mix(in srgb, var(--bg) 18%, transparent);
+}
+
+.newsletter {
+  background: var(--pop);
+  color: var(--on-pop);
+}
+.newsletter h2 {
+  color: var(--on-pop);
+}
+.newsletter p {
+  color: color-mix(in srgb, var(--on-pop) 80%, transparent);
+}
+.newsletter .eyebrow {
+  color: var(--on-pop);
+  opacity: 0.72;
+}
+.newsletter .btn-primary {
+  --btn-bg: var(--ink);
+  --btn-fg: var(--bg);
+  --btn-bd: var(--ink);
+}
+.newsletter .btn-primary:hover {
+  --btn-bg: var(--accent-deep);
+  --btn-fg: var(--bg);
+  --btn-bd: var(--accent-deep);
+}
+.newsletter .btn-outline-secondary {
+  --btn-fg: var(--on-pop);
+  --btn-bd: color-mix(in srgb, var(--on-pop) 50%, transparent);
+}
+.topbar {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+@media (max-width: 900px) {
+  .hero-media img {
+    object-position: 82% 50%;
+  }
+}
+@media (max-width: 720px) {
+  .season-switch {
+    left: auto;
+    right: 12px;
+    bottom: 12px;
+  }
 }
