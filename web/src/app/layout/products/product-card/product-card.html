@@ -1,46 +1,58 @@
-<div class="card h-100">
-  @if(myProduct.imgURL && brokenImage !== myProduct.imgURL){
-  <img
-    loading="lazy"
-    [src]="staticURL + myProduct.imgURL"
-    class="card-img-top"
-    [alt]="myProduct.name"
-    (error)="brokenImage = myProduct.imgURL"
-  />
-  } @else{
-  <div class="card-img-top card-img-placeholder" aria-hidden="true"></div>
-  }
-  <div class="card-body">
-    <h5 class="card-title">
-      <a [routerLink]="['/product', myProduct.slug]">{{myProduct.name}}</a>
-    </h5>
-    <p class="card-text desc-clamp">{{myProduct.desc}}</p>
-    @if(auth.isLoggedIn && !auth.isAdmin){
-    <button
-      class="btn btn-sm btn-outline-danger float-end"
-      (click)="heart()"
-      [attr.aria-label]="saved ? 'Remove from wishlist' : 'Save to wishlist'"
-    >
-      {{saved ? '♥' : '♡'}}
-    </button>
-    } @if(myProduct.brand){
-    <p class="text-muted small mb-1">{{myProduct.brand}}</p>
+<article class="p-card">
+  <a
+    class="p-card-media"
+    [routerLink]="['/product', myProduct.slug]"
+    [attr.aria-label]="myProduct.name"
+  >
+    @if(myProduct.imgURL && brokenImage !== myProduct.imgURL){
+    <img
+      loading="lazy"
+      [src]="staticURL + myProduct.imgURL"
+      [alt]="myProduct.name"
+      (error)="brokenImage = myProduct.imgURL"
+    />
+    } @else{
+    <span class="p-card-ph" aria-hidden="true"></span>
+    } @if(myProduct.discountPercent){
+    <span class="p-card-badge">-{{myProduct.discountPercent}}%</span>
     }
-    <h6>
-      Price: {{myProduct.price}} EGP @if(myProduct.discountPercent){
-      <s class="text-muted ms-1">{{myProduct.compareAtPrice}}</s>
-      <span class="badge bg-danger">-{{myProduct.discountPercent}}%</span> }
-    </h6>
+  </a>
+
+  @if(auth.isLoggedIn && !auth.isAdmin){
+  <button
+    class="p-card-heart"
+    type="button"
+    (click)="heart()"
+    [attr.aria-label]="saved ? 'Remove from wishlist' : 'Save to wishlist'"
+  >
+    {{saved ? '♥' : '♡'}}
+  </button>
+  }
+
+  <div class="p-card-body">
+    @if(myProduct.brand){
+    <p class="p-card-brand">{{myProduct.brand}}</p>
+    }
+    <h3 class="p-card-title">
+      <a [routerLink]="['/product', myProduct.slug]">{{myProduct.name}}</a>
+    </h3>
+    <p class="p-card-desc desc-clamp">{{myProduct.desc}}</p>
+    <div class="p-card-price">
+      <span class="price">{{myProduct.price}} <span class="cur">EGP</span></span>
+      @if(myProduct.discountPercent){
+      <s>{{myProduct.compareAtPrice}}</s>
+      }
+    </div>
     @if(myProduct.outOfStock){
-    <p class="text-danger fw-bold">Out of Stock</p>
+    <p class="p-card-stock out">Out of stock</p>
     } @else if(myProduct.stockLeft){
-    <p class="text-warning">Only {{myProduct.stockLeft}} left</p>
+    <p class="p-card-stock">Only {{myProduct.stockLeft}} left</p>
     } @if(wishError){
-    <p class="text-danger small">{{wishError}}</p>
+    <p class="text-danger small mb-0">{{wishError}}</p>
     } @if(!myProduct.isAvailable){
-    <button class="btn btn-secondary" disabled>Not available</button>
+    <button class="btn btn-outline-secondary" disabled>Not available</button>
     } @else{
     <button class="btn btn-primary" (click)="add()">Add to cart</button>
     }
   </div>
-</div>
+</article>

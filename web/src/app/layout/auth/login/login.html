@@ -1,34 +1,46 @@
-<div class="container" style="max-width: 420px">
-  <h1>Login</h1>
-  @if(done){
-  <div class="alert alert-success">
-    Logged in. <a routerLink="/home">Home</a> | <a routerLink="/cart">Cart</a>
+<div class="container">
+  <div class="auth-wrap">
+    <p class="eyebrow">Account</p>
+    <h1>Login</h1>
+    @if(done){
+    <p class="auth-sub">You are in.</p>
+    <div class="alert alert-success">
+      Logged in. <a routerLink="/home">Home</a> | <a routerLink="/cart">Cart</a>
+    </div>
+    @for(n of notes; track n){
+    <div class="alert alert-warning">{{n}}</div>
+    } } @else{
+    <p class="auth-sub">Welcome back. Sign in to continue your order.</p>
+    @if(error){
+    <div class="alert alert-danger" role="alert">{{error}}</div>
+    }
+    <form [formGroup]="loginForm" (ngSubmit)="login()">
+      <label class="form-label" for="login-email">Email</label>
+      <input
+        id="login-email"
+        class="form-control mb-2"
+        type="email"
+        formControlName="email"
+        placeholder="Email"
+        aria-label="Email"
+      />
+      <label class="form-label" for="login-password">Password</label>
+      <input
+        id="login-password"
+        class="form-control mb-2"
+        type="password"
+        formControlName="password"
+        placeholder="Password"
+        aria-label="Password"
+      />
+      <button class="btn btn-primary" type="submit" [disabled]="sending">
+        {{sending ? 'Logging in...' : 'Login'}}
+      </button>
+    </form>
+    <div class="auth-links">
+      <p><a routerLink="/forgot-password">Forgot password?</a></p>
+      <p>No account? <a routerLink="/signup">Sign up</a></p>
+    </div>
+    }
   </div>
-  @for(n of notes; track n){
-  <div class="alert alert-warning">{{n}}</div>
-  } } @else{ @if(error){
-  <div class="alert alert-danger" role="alert">{{error}}</div>
-  }
-  <form [formGroup]="loginForm" (ngSubmit)="login()">
-    <input
-      class="form-control mb-2"
-      type="email"
-      formControlName="email"
-      placeholder="Email"
-      aria-label="Email"
-    />
-    <input
-      class="form-control mb-2"
-      type="password"
-      formControlName="password"
-      placeholder="Password"
-      aria-label="Password"
-    />
-    <button class="btn btn-primary" type="submit" [disabled]="sending">
-      {{sending ? 'Logging in...' : 'Login'}}
-    </button>
-  </form>
-  <p class="mt-3"><a routerLink="/forgot-password">Forgot password?</a></p>
-  <p>No account? <a routerLink="/signup">Sign up</a></p>
-  }
 </div>
