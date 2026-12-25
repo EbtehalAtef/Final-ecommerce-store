@@ -79,7 +79,7 @@
 
           <div class="cart-line-main">
             <div class="cart-line-top">
-              <h3 class="cart-line-name">{{row.name}}</h3>
+              <h3 class="cart-line-name" dir="auto">{{row.name}}</h3>
               <div class="cart-line-price-block">
                 <span class="cart-line-total" dir="ltr"
                   >{{
@@ -156,7 +156,11 @@
         <h5>{{ 'Kept for later' | t }}</h5>
         @for(row of savedList; track row.productId){
         <div class="saved-row">
-          <span>{{row.name}} - {{row.currentPrice}} EGP x {{row.quantity}}</span>
+          <span
+            ><span dir="auto">{{ row.name }}</span> -
+            <span dir="ltr">{{ row.currentPrice }} {{ 'EGP' | t }}</span> x
+            {{ row.quantity }}</span
+          >
           <button
             class="btn btn-sm btn-outline-primary"
             type="button"
@@ -268,6 +272,7 @@
           <label class="form-label" for="phone">{{ 'Phone number' | t }}</label>
           <input
             id="phone"
+            dir="ltr"
             class="form-control mb-1"
             formControlName="phone"
             [attr.placeholder]="'Phone number (example +201001234567)' | t"

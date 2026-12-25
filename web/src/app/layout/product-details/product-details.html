@@ -64,12 +64,12 @@
 
     <div class="pd-info">
       @if(myProduct.brand){
-      <p class="pd-brand">{{myProduct.brand}}</p>
+      <p class="pd-brand" dir="auto">{{myProduct.brand}}</p>
       } @else{
       <p class="eyebrow">{{ 'Product' | t }}</p>
       }
-      <h1>{{myProduct.name}}</h1>
-      <p class="pd-desc">{{myProduct.desc}}</p>
+      <h1 dir="auto">{{myProduct.name}}</h1>
+      <p class="pd-desc" dir="auto">{{myProduct.desc}}</p>
 
       <div class="pd-price">
         <span class="now">{{myProduct.price}}</span>
@@ -83,7 +83,7 @@
       <ul class="pd-specs">
         <li>
           <span class="k">{{ 'Season' | t }}</span>
-          <span>{{ myProduct.season || ('All seasons' | t) }}</span>
+          <span dir="auto">{{ myProduct.season || ('All seasons' | t) }}</span>
         </li>
         @if(myProduct.brand){
         <li>
@@ -97,8 +97,8 @@
         </li>
         } @for(a of myProduct.attributes; track a.name){
         <li>
-          <span class="k">{{a.name}}</span>
-          <span>{{a.value}}</span>
+          <span class="k" dir="auto">{{a.name}}</span>
+          <span dir="auto">{{a.value}}</span>
         </li>
         }
       </ul>
@@ -171,7 +171,7 @@
         @for(b of bundles; track b._id){
         <div class="bundle-row">
           <span>
-            <strong>{{b.name}}</strong> -
+            <strong dir="auto">{{b.name}}</strong> -
             <span dir="ltr">{{ b.price }} {{ 'EGP' | t }}</span>
             @if(b.saving > 0){
             <span class="badge bg-success ms-1">{{

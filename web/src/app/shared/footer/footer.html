@@ -1,18 +1,20 @@
 <footer class="site-footer">
   <div class="footer-inner">
     <div>
-      <p class="footer-brand">{{store().storeName || 'Store'}}</p>
+      <p class="footer-brand" dir="auto">{{store().storeName || 'Store'}}</p>
       @if(store().contactAddress){
-      <p class="small text-muted mb-1">{{store().contactAddress}}</p>
+      <p class="small text-muted mb-1" dir="auto">{{store().contactAddress}}</p>
       } @if(store().contactEmail){
       <p class="small mb-1">
-        <a [href]="'mailto:' + store().contactEmail"
+        <a dir="ltr" [href]="'mailto:' + store().contactEmail"
           >{{store().contactEmail}}</a
         >
       </p>
       } @if(store().contactPhone){
       <p class="small mb-0">
-        <a [href]="'tel:' + store().contactPhone">{{store().contactPhone}}</a>
+        <a dir="ltr" [href]="'tel:' + store().contactPhone">{{
+          store().contactPhone
+        }}</a>
       </p>
       }
     </div>
@@ -29,7 +31,7 @@
       <h6>{{ 'Follow' | t }}</h6>
       @for(social of socialList(); track social._id){
       <p class="mb-1">
-        <a [href]="social.url" target="_blank" rel="noopener"
+        <a [href]="social.url" target="_blank" rel="noopener" dir="auto"
           >{{social.name}}</a
         >
       </p>

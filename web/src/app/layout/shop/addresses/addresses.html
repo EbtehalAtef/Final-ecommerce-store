@@ -23,7 +23,9 @@
     <span class="badge bg-success">{{ 'Default' | t }}</span> }
     <div>{{text(a)}}</div>
     @if(a.phone){
-    <div class="text-muted" dir="ltr">{{ 'Mobile:' | t }} {{ a.phone }}</div>
+    <div class="text-muted">
+      {{ 'Mobile:' | t }} <span dir="ltr">{{ a.phone }}</span>
+    </div>
     }
     <button class="btn btn-sm btn-outline-secondary me-1" (click)="edit(a)">
       {{ 'Edit' | t }}
@@ -132,6 +134,7 @@
     />
     <input
       class="form-control mb-1"
+      dir="ltr"
       formControlName="phone"
       [attr.placeholder]="'Mobile (optional, example +201001234567)' | t"
       [attr.aria-label]="'Mobile (optional, example +201001234567)' | t"

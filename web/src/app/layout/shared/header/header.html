@@ -1,7 +1,9 @@
 <div class="topbar">
   <div class="topbar-inner">
     @if(store.contactPhone){
-    <a [href]="'tel:' + store.contactPhone">{{store.contactPhone}}</a>
+    <a dir="ltr" [href]="'tel:' + store.contactPhone">{{
+      store.contactPhone
+    }}</a>
     } @if(store.contactPhone && store.contactAddress){
     <span class="sep" aria-hidden="true">/</span>
     } @if(store.contactAddress){
@@ -34,7 +36,7 @@
           (error)="logoBroken = store.logo"
         />
         } @else{
-        <span class="brand-name">{{store.storeName || 'Store'}}</span>
+        <span class="brand-name" dir="auto">{{store.storeName || 'Store'}}</span>
         }
       </a>
 
@@ -47,7 +49,7 @@
             [routerLink]="['/products']"
             [queryParams]="{category:category.slug}"
             routerLinkActive="active"
-            >{{category.name}}</a
+            ><span dir="auto">{{category.name}}</span></a
           >
           }
           <a routerLink="/faq" routerLinkActive="active">{{ 'FAQ' | t }}</a>

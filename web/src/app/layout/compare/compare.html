@@ -41,7 +41,7 @@
               [alt]="p.name"
               class="d-block mb-1 rounded"
             />
-            <a [routerLink]="['/product',p.slug]">{{p.name}}</a>
+            <a dir="auto" [routerLink]="['/product',p.slug]">{{p.name}}</a>
             <div class="fw-bold" dir="ltr">{{ p.price }} {{ 'EGP' | t }}</div>
             <button
               class="btn btn-sm btn-outline-danger mt-1"
@@ -77,7 +77,7 @@
         <tr>
           <th scope="row">{{spec}}</th>
           @for(p of products; track p._id){
-          <td>{{valueOf(p,spec)}}</td>
+          <td dir="auto">{{valueOf(p,spec)}}</td>
           }
         </tr>
         }

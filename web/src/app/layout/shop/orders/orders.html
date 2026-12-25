@@ -91,7 +91,10 @@
     </div>
     <ul class="mb-1">
       @for(i of o.items; track i.productId){
-      <li>{{i.name}} x {{i.quantity}} - {{i.price}} {{ 'EGP' | t }}</li>
+      <li>
+        <span dir="auto">{{ i.name }}</span> x {{ i.quantity }} -
+        <span dir="ltr">{{ i.price }} {{ 'EGP' | t }}</span>
+      </li>
       }
     </ul>
     <div class="text-muted">

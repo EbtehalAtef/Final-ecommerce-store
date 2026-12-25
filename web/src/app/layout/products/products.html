@@ -2,7 +2,7 @@
   <div class="products-head">
     <div>
       <p class="eyebrow">{{ 'Shop' | t }}</p>
-      <h1>{{ sectionTitle || ('Our Products' | t) }}</h1>
+      <h1 dir="auto">{{ sectionTitle || ('Our Products' | t) }}</h1>
     </div>
     @if(sectionSlug){
     <a class="link-arrow" routerLink="/products"

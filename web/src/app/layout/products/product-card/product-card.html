@@ -31,12 +31,14 @@
 
   <div class="p-card-body">
     @if(myProduct.brand){
-    <p class="p-card-brand">{{myProduct.brand}}</p>
+    <p class="p-card-brand" dir="auto">{{myProduct.brand}}</p>
     }
     <h3 class="p-card-title">
-      <a [routerLink]="['/product', myProduct.slug]">{{myProduct.name}}</a>
+      <a dir="auto" [routerLink]="['/product', myProduct.slug]">{{
+        myProduct.name
+      }}</a>
     </h3>
-    <p class="p-card-desc desc-clamp">{{myProduct.desc}}</p>
+    <p class="p-card-desc desc-clamp" dir="auto">{{myProduct.desc}}</p>
     <div class="p-card-price">
       <span class="price">{{myProduct.price}} <span class="cur">{{ 'EGP' | t }}</span></span>
       @if(myProduct.discountPercent){

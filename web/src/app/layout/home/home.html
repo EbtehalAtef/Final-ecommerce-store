@@ -16,9 +16,9 @@
             >{{ 'Winter edit: deep tones, warm layers' | t }}</span
           >
         </p>
-        <h1>{{store.heroTitle || store.storeName}}</h1>
+        <h1 dir="auto">{{store.heroTitle || store.storeName}}</h1>
         @if(store.heroText){
-        <p class="hero-text">{{store.heroText}}</p>
+        <p class="hero-text" dir="auto">{{store.heroText}}</p>
         }
         <div class="hero-actions">
           <a routerLink="/products" class="btn btn-primary btn-lg"
@@ -53,7 +53,7 @@
             >{{ 'Winter edit: deep tones, warm layers' | t }}</span
           >
         </p>
-        <h1>{{store.storeName || 'Store'}}</h1>
+        <h1 dir="auto">{{store.storeName || 'Store'}}</h1>
         <p class="hero-text">
           {{ 'Browse the products and order what you like.' | t }}
         </p>
@@ -99,7 +99,7 @@
         } @else{
         <span class="tile-placeholder" aria-hidden="true"></span>
         }
-        <strong>{{c.name}}</strong>
+        <strong dir="auto">{{c.name}}</strong>
         <span>{{ 'Shop {name}' | t: { name: c.name } }}</span>
       </a>
       }
@@ -110,7 +110,7 @@
     <div class="strip-head">
       <div>
         <p class="eyebrow">{{ 'Just in' | t }}</p>
-        <h2>{{section.title}}</h2>
+        <h2 dir="auto">{{section.title}}</h2>
       </div>
       <a
         class="link-arrow"
@@ -133,7 +133,7 @@
     <div class="strip-head">
       <div>
         <p class="eyebrow">{{ 'Loved by our customers' | t }}</p>
-        <h2>{{section.title}}</h2>
+        <h2 dir="auto">{{section.title}}</h2>
       </div>
       <a
         class="link-arrow"
@@ -157,7 +157,7 @@
       <div class="strip-head">
         <div>
           <p class="eyebrow">{{ 'This season' | t }}</p>
-          <h2>{{section.title}}</h2>
+          <h2 dir="auto">{{section.title}}</h2>
         </div>
         <a
           class="link-arrow"
@@ -181,7 +181,7 @@
     <div class="strip-head">
       <div>
         <p class="eyebrow">{{ 'Collection' | t }}</p>
-        <h2>{{section.title}}</h2>
+        <h2 dir="auto">{{section.title}}</h2>
       </div>
       <a
         class="link-arrow"
@@ -204,7 +204,7 @@
     <div class="strip-head">
       <div>
         <p class="eyebrow">{{ 'Offers' | t }}</p>
-        <h2>{{section.title}}</h2>
+        <h2 dir="auto">{{section.title}}</h2>
       </div>
       <a
         class="link-arrow"
@@ -238,9 +238,9 @@
           <span [class.on]="star <= t.rank" aria-hidden="true">★</span>
           }
         </div>
-        <blockquote>{{t.message}}</blockquote>
+        <blockquote dir="auto">{{t.message}}</blockquote>
         <figcaption>
-          <span class="review-name">{{t.name}}</span>
+          <span class="review-name" dir="auto">{{t.name}}</span>
           <span class="review-meta">{{t.rank}} / 5</span>
         </figcaption>
       </figure>

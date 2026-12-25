@@ -369,4 +369,37 @@ export const DICTIONARY: Record<string, Entry> = {
   "Loading your notifications...": { ar: "بنجيب إشعاراتك..." },
   "No notifications yet.": { ar: "مفيش إشعارات لسه." },
   "Mark all as read": { ar: "علّم الكل كمقروء" },
+  // ---- contact / misc ----
+  Phone: { ar: "التليفون" },
+  Address: { ar: "العنوان" },
+  "to send a message.": { ar: "عشان تبعت رسالة." },
+  "Sending a message from this form is for customers only. You are logged in as an admin: the customer messages are in the admin panel under Messages.": {
+    ar: "إرسال رسالة من الفورم ده للعملاء بس. انت داخل كأدمن: رسايل العملاء في لوحة الإدارة تحت Messages.",
+  },
+  "Open the messages": { ar: "افتح الرسايل" },
+  "The order this message is about (optional)": {
+    ar: "الطلب اللي الرسالة عنه (اختياري)",
+  },
+  "Not about an order": { ar: "مش عن طلب" },
+  "Order {code} - {status} - {total} EGP": {
+    ar: "طلب {code} - {status} - {total} ج.م",
+  },
+  "Your message": { ar: "رسالتك" },
+  "Write your message first.": { ar: "اكتب رسالتك الأول." },
+  Send: { ar: "ابعت" },
+  "The page you asked for is not here. It may have moved, or the address has a typo.": {
+    ar: "الصفحة اللي طلبتها مش موجودة. يمكن اتنقلت، أو العنوان فيه غلطة.",
+  },
+  "Back to home": { ar: "ارجع للرئيسية" },
+  "Browse products": { ar: "اتفرج على المنتجات" },
+  "You are not allowed to open this page": {
+    ar: "مش مسموح لك تفتح الصفحة دي",
+  },
+  "Stock alerts": { ar: "تنبيهات المخزن" },
+  "Turning the alert off...": { ar: "بنقفل التنبيه..." },
+  Previous: { ar: "السابق" },
+  Next: { ar: "التالي" },
+  "Page {page} of {pages}": { ar: "صفحة {page} من {pages}" },
+  "Previous page": { ar: "الصفحة السابقة" },
+  "Next page": { ar: "الصفحة التالية" },
 };
