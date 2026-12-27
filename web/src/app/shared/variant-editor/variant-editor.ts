@@ -14,10 +14,10 @@ export interface IVariantRow {
   selector: "app-variant-editor",
   template: `
     <div class="border rounded p-3 mb-3">
-      <h5 class="mb-1">{{ 'Sizes and colours' | t }}</h5>
+      <h5 class="mb-1">{{ "Sizes and colours" | t }}</h5>
       <p class="text-muted small">
         {{
-          'When a product has sizes or colours, its stock is the stock of every row. Leave the rows empty for a product without sizes.'
+          "When a product has sizes or colours, its stock is the stock of every row. Leave the rows empty for a product without sizes."
             | t
         }}
       </p>
@@ -26,10 +26,10 @@ export interface IVariantRow {
           <table class="table table-sm align-middle mb-2">
             <thead>
               <tr>
-                <th>{{ 'Size' | t }}</th>
-                <th>{{ 'Colour' | t }}</th>
-                <th>{{ 'SKU' | t }}</th>
-                <th>{{ 'Stock' | t }}</th>
+                <th>{{ "Size" | t }}</th>
+                <th>{{ "Colour" | t }}</th>
+                <th>{{ "SKU" | t }}</th>
+                <th>{{ "Stock" | t }}</th>
                 <th></th>
               </tr>
             </thead>
@@ -66,11 +66,12 @@ export interface IVariantRow {
                       [attr.aria-label]="'SKU' | t"
                     />
                   </td>
-                  <td style="max-width: 110px">
+                  <td style="min-width: 92px">
                     <input
                       class="form-control form-control-sm"
                       type="number"
                       min="0"
+                      style="min-width: 76px"
                       [(ngModel)]="row.stock"
                       [ngModelOptions]="{ standalone: true }"
                       [attr.placeholder]="'Stock' | t"
@@ -83,7 +84,7 @@ export interface IVariantRow {
                       type="button"
                       (click)="removeRow($index)"
                     >
-                      {{ 'Remove' | t }}
+                      {{ "Remove" | t }}
                     </button>
                   </td>
                 </tr>
@@ -92,8 +93,12 @@ export interface IVariantRow {
           </table>
         </div>
       }
-      <button class="btn btn-outline-secondary btn-sm" type="button" (click)="addRow()">
-        {{ 'Add a size or a colour row' | t }}
+      <button
+        class="btn btn-outline-secondary btn-sm"
+        type="button"
+        (click)="addRow()"
+      >
+        {{ "Add a size or a colour row" | t }}
       </button>
     </div>
   `,

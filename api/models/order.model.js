@@ -63,6 +63,23 @@ const orderSchema = new mongoose.Schema(
     returnRequests: { type: Number, default: 0 },
     refundMoves: { type: Number, default: 0 },
     status: { type: String, enum: statuses, default: "Pending" },
+    shipping: {
+      company: { type: String, default: "", trim: true, maxlength: 60 },
+      trackingNumber: { type: String, default: "", trim: true, maxlength: 60 },
+      status: {
+        type: String,
+        enum: ["", "Prepared", "Shipped", "In Transit", "Delivered"],
+        default: "",
+      },
+      history: [
+        {
+          _id: false,
+          status: { type: String, required: true },
+          at: { type: Date, default: Date.now },
+          by: { type: String, default: "" },
+        },
+      ],
+    },
     statusHistory: [
       {
         _id: false,

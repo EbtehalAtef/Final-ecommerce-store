@@ -108,6 +108,64 @@
   </div>
   }
   <details class="mt-2">
+    <summary class="small text-muted">{{ 'Shipping tracking' | t }}</summary>
+    <div class="row g-2 mt-1">
+      <div class="col-md-4">
+        <input
+          class="form-control form-control-sm"
+          [value]="draftOf(o).company"
+          (input)="setShip(o,'company',$event)"
+          maxlength="60"
+          [attr.placeholder]="'Shipping company' | t"
+          [attr.aria-label]="'Shipping company' | t"
+        />
+      </div>
+      <div class="col-md-4">
+        <input
+          class="form-control form-control-sm"
+          [value]="draftOf(o).trackingNumber"
+          (input)="setShip(o,'trackingNumber',$event)"
+          maxlength="60"
+          [attr.placeholder]="'Tracking number' | t"
+          [attr.aria-label]="'Tracking number' | t"
+        />
+      </div>
+      <div class="col-md-3">
+        <select
+          class="form-select form-select-sm"
+          (change)="setShip(o,'status',$event)"
+          [attr.aria-label]="'Shipping status' | t"
+        >
+          <option value="" [selected]="!draftOf(o).status">
+            {{ 'No shipping status' | t }}
+          </option>
+          @for(s of shippingStatuses; track s){
+          <option [value]="s" [selected]="draftOf(o).status == s">
+            {{ s | t }}
+          </option>
+          }
+        </select>
+      </div>
+      <div class="col-md-1">
+        <button
+          class="btn btn-sm btn-primary"
+          type="button"
+          [disabled]="shipBusy == o._id"
+          (click)="saveShipping(o)"
+        >
+          {{ (shipBusy == o._id ? 'Saving...' : 'Save') | t }}
+        </button>
+      </div>
+    </div>
+    @if(o.shipping?.history?.length){
+    <ul class="small mb-0 mt-2">
+      @for(h of o.shipping?.history; track $index){
+      <li>{{ h.status | t }} · {{ cairoDate(h.at) }} · {{h.by}}</li>
+      }
+    </ul>
+    }
+  </details>
+  <details class="mt-2">
     <summary class="small text-muted">{{ 'Status history' | t }}</summary>
     <ul class="small mb-0">
       @for(h of o.statusHistory; track $index){

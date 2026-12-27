@@ -57,6 +57,19 @@ export interface IOrderStatusStep {
   at: string;
 }
 
+export interface IShippingStep {
+  status: string;
+  at: string;
+  by?: string;
+}
+
+export interface IShipping {
+  company: string;
+  trackingNumber: string;
+  status: string;
+  history: IShippingStep[];
+}
+
 export interface IOrder {
   _id: string;
   items: IOrderLine[];
@@ -70,5 +83,6 @@ export interface IOrder {
   status: string;
   allowedNext?: string[];
   statusHistory?: IOrderStatusStep[];
+  shipping?: IShipping;
   createdAt: string;
 }

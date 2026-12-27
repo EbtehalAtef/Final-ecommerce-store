@@ -25,6 +25,12 @@ export class AdminOrders implements OnInit {
     "Cancelled by User",
     "Refund",
   ];
+  shippingStatuses = ["Prepared", "Shipped", "In Transit", "Delivered"];
+  shipDraft: Record<
+    string,
+    { company: string; trackingNumber: string; status: string }
+  > = {};
+  shipBusy = "";
   message = "";
   filterStatus = "";
   filterFrom = "";
@@ -135,6 +141,47 @@ export class AdminOrders implements OnInit {
     this.page = 1;
     this.saveFilters();
     this.load();
+  }
+
+  draftOf(o: IAdminOrder) {
+    if (!this.shipDraft[o._id]) {
+      this.shipDraft[o._id] = {
+        company: o.shipping?.company || "",
+        trackingNumber: o.shipping?.trackingNumber || "",
+        status: o.shipping?.status || "",
+      };
+    }
+    return this.shipDraft[o._id];
+  }
+
+  setShip(
+    o: IAdminOrder,
+    field: "company" | "trackingNumber" | "status",
+    event: Event,
+  ) {
+    const draft = this.draftOf(o);
+    draft[field] = (event.target as HTMLInputElement).value;
+  }
+
+  saveShipping(o: IAdminOrder) {
+    if (this.shipBusy) {
+      return;
+    }
+    this.message = "";
+    const draft = this.draftOf(o);
+    this.shipBusy = o._id;
+    this._admin.update("/order/" + o._id + "/shipping", draft).subscribe({
+      next: () => {
+        this.shipBusy = "";
+        delete this.shipDraft[o._id];
+        this.load();
+      },
+      error: (err) => {
+        this.shipBusy = "";
+        this.message = err.error?.error || "could not save the shipping";
+        this._cdr.detectChanges();
+      },
+    });
   }
 
   changeStatus(o: IAdminOrder, event: Event) {

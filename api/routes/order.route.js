@@ -5,6 +5,7 @@ const {
   cancelMyOrder,
   getAllOrders,
   updateStatus,
+  updateShipping,
 } = require("../controllers/order.controller");
 const express = require("express");
 const router = express.Router();
@@ -17,4 +18,5 @@ router.get("/mine/:id", authenticate, authorize("user"), getMyOrder);
 router.put("/mine/:id/cancel", authenticate, authorize("user"), cancelMyOrder);
 router.get("/", authenticate, authorize("admin"), getAllOrders);
 router.put("/:id/status", authenticate, authorize("admin"), updateStatus);
+router.put("/:id/shipping", authenticate, authorize("admin"), updateShipping);
 module.exports = router;

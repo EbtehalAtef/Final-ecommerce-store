@@ -100,6 +100,26 @@
       </li>
       }
     </ul>
+    @if(o.shipping && (o.shipping.status || o.shipping.history?.length)){
+    <div class="order-shipping border rounded p-2 mb-2">
+      <div class="small">
+        <strong>{{ 'Shipping' | t }}</strong>
+        @if(o.shipping.company){ ·
+        <span dir="auto">{{ o.shipping.company }}</span> }
+        @if(o.shipping.trackingNumber){ · {{ 'Tracking number' | t }}:
+        <span dir="ltr">{{ o.shipping.trackingNumber }}</span> }
+      </div>
+      <ol class="ship-steps mb-0 mt-2">
+        @for(h of o.shipping.history; track $index){
+        <li>
+          <span class="ship-dot" aria-hidden="true"></span>
+          <span>{{ h.status | t }}</span>
+          <span class="text-muted small">· {{ cairoDate(h.at) }}</span>
+        </li>
+        }
+      </ol>
+    </div>
+    }
     <div class="text-muted">
       {{o.addressLabel}}: {{o.addressText}} | {{ 'Phone number' | t }}:
       <span dir="ltr">{{ o.phoneSnapshot }}</span>

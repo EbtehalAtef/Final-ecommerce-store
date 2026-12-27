@@ -1,0 +1,37 @@
+.order-shipping .ship-steps {
+  list-style: none;
+  padding-inline-start: 6px;
+  margin: 0;
+}
+.order-shipping .ship-steps li {
+  position: relative;
+  padding-inline-start: 20px;
+  padding-block: 3px;
+  font-size: 0.86rem;
+}
+.order-shipping .ship-steps li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 5px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--line-strong);
+}
+.order-shipping .ship-steps li:last-child::before {
+  bottom: 50%;
+}
+.order-shipping .ship-dot {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 9px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+.order-shipping .ship-steps li:last-child .ship-dot {
+  background: var(--accent);
+  border-color: var(--accent);
+}

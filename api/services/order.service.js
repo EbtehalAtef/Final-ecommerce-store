@@ -870,4 +870,101 @@ module.exports = {
   returnedPieces,
   fingerprintOf,
   sendOrderCreatedMail,
+  updateShipping: (...args) => updateShipping(...args),
+};
+
+const SHIPPING_STATUSES = ["Prepared", "Shipped", "In Transit", "Delivered"];
+const CLOSED_STATUSES = [
+  "Cancelled by User",
+  "Cancelled by Admin",
+  "Rejected",
+  "Refund",
+  "Returned",
+];
+
+const shippingText = (value, name, max) => {
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  if (typeof value !== "string") {
+    throw new AppError(name + " must be text", 400);
+  }
+  const clean = value.trim();
+  if (clean.length > max) {
+    throw new AppError(
+      name + " is too long (" + max + " letters at most)",
+      400,
+    );
+  }
+  return clean;
+};
+
+const updateShipping = async ({ orderId, body, admin }) => {
+  const myOrder = await Order.findById(orderId);
+  if (!myOrder) {
+    throw new AppError("order not found", 404);
+  }
+  if (CLOSED_STATUSES.includes(myOrder.status)) {
+    throw new AppError(
+      "this order is closed (" +
+        myOrder.status +
+        "), its shipping can not be changed",
+      400,
+    );
+  }
+  const company = shippingText(body.company, "the shipping company", 60);
+  const trackingNumber = shippingText(
+    body.trackingNumber,
+    "the tracking number",
+    60,
+  );
+  const status = shippingText(body.status, "the shipping status", 20);
+  if (
+    status !== undefined &&
+    status !== "" &&
+    !SHIPPING_STATUSES.includes(status)
+  ) {
+    const err = new AppError("the shipping status is not valid", 400);
+    err.data = SHIPPING_STATUSES;
+    throw err;
+  }
+  if (!myOrder.shipping) {
+    myOrder.shipping = {
+      company: "",
+      trackingNumber: "",
+      status: "",
+      history: [],
+    };
+  }
+  if (company !== undefined) {
+    myOrder.shipping.company = company;
+  }
+  if (trackingNumber !== undefined) {
+    myOrder.shipping.trackingNumber = trackingNumber;
+  }
+  if (status !== undefined && status !== myOrder.shipping.status) {
+    myOrder.shipping.status = status;
+    if (status) {
+      myOrder.shipping.history.push({
+        status,
+        at: new Date(),
+        by: String(admin.name || admin.id),
+      });
+    }
+  }
+  await myOrder.save();
+  await record(admin, {
+    action: "ORDER_SHIPPING_CHANGED",
+    entity: "Order",
+    entityId: myOrder._id,
+    entityName: String(myOrder._id).slice(-6),
+    to:
+      "company: " +
+      (myOrder.shipping.company || "-") +
+      ", tracking: " +
+      (myOrder.shipping.trackingNumber || "-") +
+      ", status: " +
+      (myOrder.shipping.status || "-"),
+  });
+  return myOrder;
 };

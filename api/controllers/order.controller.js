@@ -61,3 +61,12 @@ exports.updateStatus = asyncError(async (req, res) => {
   });
   res.status(200).json({ message: "status updated", data: myOrder });
 });
+
+exports.updateShipping = asyncError(async (req, res) => {
+  const myOrder = await service.updateShipping({
+    orderId: req.params.id,
+    body: req.body,
+    admin: { id: String(req.user._id), name: req.user.name },
+  });
+  res.status(200).json({ message: "shipping updated", data: myOrder });
+});

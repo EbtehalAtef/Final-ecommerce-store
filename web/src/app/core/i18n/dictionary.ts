@@ -995,4 +995,31 @@ export const DICTIONARY: Record<string, Entry> = {
 
   // ---- variants (card) ----
   "Choose a size": { ar: "اختار المقاس" },
+
+  // ---- admin page titles ----
+  "Add home section": { ar: "أضف سكشن للرئيسية" },
+  "Add social link": { ar: "أضف لينك سوشيال" },
+  "Delete category": { ar: "احذف قسم" },
+  "Delete home section": { ar: "احذف سكشن من الرئيسية" },
+  "Delete message": { ar: "احذف رسالة" },
+  "Delete product": { ar: "احذف منتج" },
+  "Delete question": { ar: "احذف سؤال" },
+  "Delete social link": { ar: "احذف لينك سوشيال" },
+  "Edit category": { ar: "عدّل القسم" },
+  "Edit home section": { ar: "عدّل السكشن" },
+  "Edit product": { ar: "عدّل المنتج" },
+  "Edit question": { ar: "عدّل السؤال" },
+  "Edit social link": { ar: "عدّل لينك السوشيال" },
+
+  // ---- shipping ----
+  Delivered: { ar: "تم التسليم" },
+  "In Transit": { ar: "في الطريق" },
+  "No shipping status": { ar: "مفيش حالة شحن" },
+  Prepared: { ar: "تم التحضير" },
+  Shipped: { ar: "تم الشحن" },
+  Shipping: { ar: "الشحن" },
+  "Shipping company": { ar: "شركة الشحن" },
+  "Shipping status": { ar: "حالة الشحن" },
+  "Shipping tracking": { ar: "تتبع الشحن" },
+  "Tracking number": { ar: "رقم التتبع" },
 };

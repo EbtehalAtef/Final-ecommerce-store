@@ -11,6 +11,7 @@ import { TPipe } from "../../../core/i18n/t.pipe";
 @Component({
   imports: [TPipe, RouterLink, Pager],
   selector: "app-orders",
+  styleUrl: "./orders.css",
   templateUrl: "./orders.html",
 })
 export class Orders implements OnInit {
