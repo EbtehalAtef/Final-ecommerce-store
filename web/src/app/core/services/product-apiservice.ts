@@ -18,6 +18,31 @@ export class ProductAPIService {
     }>(this.apiURL + "?" + filters);
   }
 
+  getOutfit(query: string) {
+    return this._http.get<{
+      message: string;
+      data: {
+        occasion: string;
+        budget: number;
+        total: number;
+        left: number;
+        pieces: {
+          role: string;
+          why: string;
+          product: {
+            _id: string;
+            name: string;
+            slug: string;
+            price: number;
+            imgURL: string;
+            season?: string;
+          };
+        }[];
+        rules: string[];
+      };
+    }>(this.apiURL + "/outfit?" + query);
+  }
+
   getVariantOptions() {
     return this._http.get<{
       message: string;

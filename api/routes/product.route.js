@@ -13,6 +13,7 @@ const {
   recordView,
   addProductImage,
   variantOptions,
+  suggestOutfit,
 } = require("../controllers/product.controller");
 const { upload, checkImage } = require("../middlewares/upload.middleware");
 const { optionalAuth } = require("../middlewares/optionalauth.middleware");
@@ -27,6 +28,7 @@ const {
 
 router.get("/", optionalAuth, getAllProducts);
 router.get("/options", optionalAuth, variantOptions);
+router.get("/outfit", optionalAuth, suggestOutfit);
 router.get("/related/:slug", optionalAuth, relatedProducts);
 router.get("/recently-viewed", optionalAuth, recentlyViewed);
 router.get("/:id/frequently-bought", optionalAuth, frequentlyBought);

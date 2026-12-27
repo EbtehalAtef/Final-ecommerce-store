@@ -1022,4 +1022,62 @@ export const DICTIONARY: Record<string, Entry> = {
   "Shipping status": { ar: "حالة الشحن" },
   "Shipping tracking": { ar: "تتبع الشحن" },
   "Tracking number": { ar: "رقم التتبع" },
+
+  // ---- stylist ----
+  "Any category": { ar: "أي قسم" },
+  "Budget (EGP)": { ar: "الميزانية (ج.م)" },
+  "Build the look": { ar: "ركّب الطقم" },
+  "Building the look...": { ar: "بنركّب الطقم..." },
+  Evening: { ar: "سهرة" },
+  Event: { ar: "مناسبة خاصة" },
+  Everyday: { ar: "كل يوم" },
+  "How it was picked": { ar: "اتركّب إزاي" },
+  "No product in the store fits these choices right now.": {
+    ar: "مفيش منتج في المتجر يناسب الاختيارات دي دلوقتي.",
+  },
+  Occasion: { ar: "المناسبة" },
+  "Put a look together": { ar: "ركّب طقم كامل" },
+  "Style assistant": { ar: "مساعد التنسيق" },
+  Stylist: { ar: "مساعد التنسيق" },
+  "Tell us the occasion, the season and the budget, and we build a look from the products that are in the store right now. These are fixed rules on the catalogue, not AI.":
+    {
+      ar: "قول لنا المناسبة والموسم والميزانية، وإحنا نركّب لك طقم من المنتجات اللي موجودة في المتجر دلوقتي. ده بقواعد ثابتة على الكتالوج، مش ذكاء اصطناعي.",
+    },
+  "This is not AI: the look comes from fixed rules on the products you sell.": {
+    ar: "ده مش ذكاء اصطناعي: الطقم مبني على قواعد ثابتة على المنتجات اللي بتبيعها.",
+  },
+  "Total {total} EGP out of {budget} EGP, {left} EGP left.": {
+    ar: "الإجمالي {total} ج.م من {budget} ج.م، فاضل {left} ج.م.",
+  },
+  Work: { ar: "شغل" },
+  "Your look": { ar: "الطقم بتاعك" },
+  "a piece is only added if it still fits what is left of the budget": {
+    ar: "القطعة بتتضاف بس لو لسه في الميزانية",
+  },
+  "a second piece from another category, so the look is not one piece only": {
+    ar: "قطعة تانية من قسم مختلف، عشان الطقم ميبقاش قطعة واحدة",
+  },
+  accessory: { ar: "الإكسسوار" },
+  base: { ar: "القطعة الأساسية" },
+  "every next piece comes from another category": {
+    ar: "كل قطعة بعدها بتيجي من قسم مختلف",
+  },
+  "no AI: these are fixed rules on the products you sell": {
+    ar: "مفيش ذكاء اصطناعي: دي قواعد ثابتة على المنتجات اللي بتبيعها",
+  },
+  "no product in the catalogue matches these choices right now": {
+    ar: "مفيش منتج في الكتالوج يناسب الاختيارات دي دلوقتي",
+  },
+  "only products that are in the catalogue, in season and in stock": {
+    ar: "منتجات موجودة فعلًا في الكتالوج، في موسمها، وفي المخزن",
+  },
+  outer: { ar: "القطعة الخارجية" },
+  "the cheapest remaining piece that still fits the budget": {
+    ar: "أرخص قطعة باقية لسه في الميزانية",
+  },
+  "the main piece takes at most 60% of the budget": {
+    ar: "القطعة الأساسية بتاخد ٦٠٪ من الميزانية على الأكثر",
+  },
+  "the main piece, from the category you picked or the cheapest one that fits":
+    { ar: "القطعة الأساسية، من القسم اللي اخترته أو الأرخص اللي يناسب" },
 };

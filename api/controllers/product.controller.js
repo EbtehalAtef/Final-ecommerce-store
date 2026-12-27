@@ -515,6 +515,12 @@ exports.variantOptions = asyncError(async (req, res) => {
   });
 });
 
+exports.suggestOutfit = asyncError(async (req, res) => {
+  const outfit = require("../services/outfit.service");
+  const data = await outfit.suggest(req.query);
+  res.status(200).json({ message: "a look built from the catalogue", data });
+});
+
 exports.getProductBySlug = asyncError(async (req, res) => {
   const myProduct = await Product.findOne({
     slug: req.params.slug,

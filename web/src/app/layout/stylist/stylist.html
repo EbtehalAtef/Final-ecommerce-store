@@ -1,0 +1,104 @@
+<div class="container">
+  <p class="eyebrow">{{ 'Style assistant' | t }}</p>
+  <h1>{{ 'Put a look together' | t }}</h1>
+  <p class="lead">
+    {{
+      'Tell us the occasion, the season and the budget, and we build a look from the products that are in the store right now. These are fixed rules on the catalogue, not AI.'
+        | t
+    }}
+  </p>
+
+  <form [formGroup]="form" (ngSubmit)="suggest()" class="panel">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label" for="sty-occasion">{{ 'Occasion' | t }}</label>
+        <select id="sty-occasion" class="form-select" formControlName="occasion">
+          <option value="casual">{{ 'Everyday' | t }}</option>
+          <option value="work">{{ 'Work' | t }}</option>
+          <option value="evening">{{ 'Evening' | t }}</option>
+          <option value="event">{{ 'Event' | t }}</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="sty-season">{{ 'Season' | t }}</label>
+        <select id="sty-season" class="form-select" formControlName="season">
+          <option value="all">{{ 'All seasons' | t }}</option>
+          <option value="summer">{{ 'Summer' | t }}</option>
+          <option value="winter">{{ 'Winter' | t }}</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="sty-budget">{{ 'Budget (EGP)' | t }}</label>
+        <input
+          id="sty-budget"
+          class="form-control"
+          type="number"
+          min="1"
+          formControlName="budget"
+        />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="sty-category">{{ 'Category' | t }}</label>
+        <select id="sty-category" class="form-select" formControlName="category">
+          <option value="">{{ 'Any category' | t }}</option>
+          @for(c of categoriesList; track c._id){
+          <option [value]="c.slug">{{c.name}}</option>
+          }
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="sty-colour">{{ 'Colour' | t }}</label>
+        <input
+          id="sty-colour"
+          class="form-control"
+          formControlName="color"
+          [attr.placeholder]="'Any colour' | t"
+        />
+      </div>
+      <div class="col-md-4 d-flex align-items-end">
+        <button class="btn btn-primary w-100" type="submit" [disabled]="loading">
+          {{ (loading ? 'Building the look...' : 'Build the look') | t }}
+        </button>
+      </div>
+    </div>
+  </form>
+
+  @if(error){
+  <div class="alert alert-danger" role="alert">{{ error | t }}</div>
+  } @if(outfit){
+  <section class="mt-4">
+    <h2>{{ 'Your look' | t }}</h2>
+    <p class="text-muted">
+      {{ 'Total {total} EGP out of {budget} EGP, {left} EGP left.' | t: { total: outfit.total, budget: outfit.budget, left: outfit.left } }}
+    </p>
+    @if(outfit.pieces.length == 0){
+    <div class="alert alert-info">{{ 'No product in the store fits these choices right now.' | t }}</div>
+    } @else{
+    <div class="outfit-grid">
+      @for(piece of outfit.pieces; track piece.product._id){
+      <article class="outfit-piece">
+        <a [routerLink]="['/product', piece.product.slug]">
+          <img [src]="staticURL + piece.product.imgURL" [alt]="piece.product.name" />
+        </a>
+        <p class="eyebrow">{{ piece.role | t }}</p>
+        <h3 dir="auto">{{ piece.product.name }}</h3>
+        <p class="text-muted small">{{ piece.why | t }}</p>
+        <p class="price">{{ piece.product.price }} {{ 'EGP' | t }}</p>
+      </article>
+      }
+    </div>
+    }
+    <div class="panel mt-3">
+      <p class="eyebrow">{{ 'How it was picked' | t }}</p>
+      <ul class="small mb-0">
+        @for(rule of outfit.rules; track rule){
+        <li>{{ rule | t }}</li>
+        }
+      </ul>
+      <p class="small text-muted mb-0 mt-2">
+        {{ 'This is not AI: the look comes from fixed rules on the products you sell.' | t }}
+      </p>
+    </div>
+  </section>
+  }
+</div>

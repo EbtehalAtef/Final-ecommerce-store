@@ -37,6 +37,12 @@ export const routes: Routes = [
         title: "Compare products - Store",
       },
       {
+        path: "stylist",
+        loadComponent: () =>
+          import("./layout/stylist/stylist").then((m) => m.Stylist),
+        title: "Style assistant - Store",
+      },
+      {
         path: "cart",
         loadComponent: () => import("./layout/cart/cart").then((m) => m.Cart),
         title: "Cart - Store",

@@ -1,9 +1,9 @@
 <div class="topbar">
   <div class="topbar-inner">
     @if(store.contactPhone){
-    <a dir="ltr" [href]="'tel:' + store.contactPhone">{{
-      store.contactPhone
-    }}</a>
+    <a dir="ltr" [href]="'tel:' + store.contactPhone"
+      >{{ store.contactPhone }}</a
+    >
     } @if(store.contactPhone && store.contactAddress){
     <span class="sep" aria-hidden="true">/</span>
     } @if(store.contactAddress){
@@ -21,7 +21,11 @@
       id="logout-notice"
     >
       <span>{{notice}}</span>
-      <button class="btn btn-sm btn-link" type="button" (click)="dismissNotice()">
+      <button
+        class="btn btn-sm btn-link"
+        type="button"
+        (click)="dismissNotice()"
+      >
         {{ 'Dismiss' | t }}
       </button>
     </div>
@@ -36,14 +40,21 @@
           (error)="logoBroken = store.logo"
         />
         } @else{
-        <span class="brand-name" dir="auto">{{store.storeName || 'Store'}}</span>
+        <span class="brand-name" dir="auto"
+          >{{store.storeName || 'Store'}}</span
+        >
         }
       </a>
 
       <div class="site-panel" id="site-menu" [class.open]="menuOpen">
         <nav class="site-nav" id="site-nav" [attr.aria-label]="'Main menu' | t">
           <a routerLink="/home" routerLinkActive="active">{{ 'Home' | t }}</a>
-          <a routerLink="/products" routerLinkActive="active">{{ 'Shop' | t }}</a>
+          <a routerLink="/products" routerLinkActive="active"
+            >{{ 'Shop' | t }}</a
+          >
+          <a routerLink="/stylist" routerLinkActive="active"
+            >{{ 'Stylist' | t }}</a
+          >
           @for(category of navCategories; track category._id){
           <a
             [routerLink]="['/products']"
@@ -53,7 +64,9 @@
           >
           }
           <a routerLink="/faq" routerLinkActive="active">{{ 'FAQ' | t }}</a>
-          <a routerLink="/contact" routerLinkActive="active">{{ 'Contact' | t }}</a>
+          <a routerLink="/contact" routerLinkActive="active"
+            >{{ 'Contact' | t }}</a
+          >
         </nav>
 
         <div class="site-actions">
