@@ -1,28 +1,40 @@
 <div class="container" style="max-width: 520px">
-  <div class="page-head"><h1>Contact us</h1></div>
+  <div class="page-head"><h1>{{ 'Contact us' | t }}</h1></div>
   @if(store.contactEmail || store.contactPhone || store.contactAddress){
   <div class="panel">
     @if(store.contactEmail){
     <p class="mb-1">
-      Email:
-      <a [href]="'mailto:' + store.contactEmail">{{store.contactEmail}}</a>
+      {{ 'Email' | t }}:
+      <a dir="ltr" [href]="'mailto:' + store.contactEmail">{{
+        store.contactEmail
+      }}</a>
     </p>
     } @if(store.contactPhone){
     <p class="mb-1">
-      Phone: <a [href]="'tel:' + store.contactPhone">{{store.contactPhone}}</a>
+      {{ 'Phone' | t }}:
+      <a dir="ltr" [href]="'tel:' + store.contactPhone">{{
+        store.contactPhone
+      }}</a>
     </p>
     } @if(store.contactAddress){
-    <p class="mb-0">Address: {{store.contactAddress}}</p>
+    <p class="mb-0">{{ 'Address' | t }}: <span dir="auto">{{ store.contactAddress }}</span></p>
     }
   </div>
   } @if(!auth.isLoggedIn){
-  <p>Please <a routerLink="/login">login</a> to send a message.</p>
+  <p>
+    {{ 'Please' | t }} <a routerLink="/login">{{ 'login' | t }}</a>
+    {{ 'to send a message.' | t }}
+  </p>
   } @else if(auth.isAdmin){
   <div class="alert alert-info">
-    Sending a message from this form is for customers only. You are logged in as
-    an admin: the customer messages are in the admin panel under Messages.
+    {{
+      'Sending a message from this form is for customers only. You are logged in as an admin: the customer messages are in the admin panel under Messages.'
+        | t
+    }}
   </div>
-  <p><a routerLink="/admin/messages">Open the messages</a></p>
+  <p>
+    <a routerLink="/admin/messages">{{ 'Open the messages' | t }}</a>
+  </p>
   } @else{ @if(message){
   <div class="alert alert-success">{{message}}</div>
   } @if(error){
@@ -32,12 +44,15 @@
     <select
       class="form-select mb-2"
       formControlName="orderId"
-      aria-label="The order this message is about (optional)"
+      [attr.aria-label]="'The order this message is about (optional)' | t"
     >
-      <option value="">Not about an order</option>
+      <option value="">{{ 'Not about an order' | t }}</option>
       @for(o of ordersList; track o._id){
       <option [value]="o._id">
-        Order {{o._id.slice(-6)}} - {{o.status}} - {{o.total}} EGP
+        {{
+          'Order {code} - {status} - {total} EGP'
+            | t: { code: o._id.slice(-6), status: o.status, total: o.total }
+        }}
       </option>
       }
     </select>
@@ -46,15 +61,15 @@
       class="form-control mb-2"
       rows="5"
       formControlName="message"
-      placeholder="Your message"
-      aria-label="Your message"
+      [attr.placeholder]="'Your message' | t"
+      [attr.aria-label]="'Your message' | t"
     ></textarea>
     @if(contactForm.controls.message.touched &&
     contactForm.controls.message.invalid){
-    <p class="text-danger small">Write your message first.</p>
+    <p class="text-danger small">{{ 'Write your message first.' | t }}</p>
     }
     <button class="btn btn-primary" type="submit" [disabled]="sending">
-      {{sending ? 'Sending...' : 'Send'}}
+      {{ (sending ? 'Sending...' : 'Send') | t }}
     </button>
   </form>
   }

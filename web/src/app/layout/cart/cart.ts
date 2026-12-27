@@ -9,9 +9,10 @@ import { ShopService } from "../../core/services/shop-service";
 import { ICartRow, ICouponQuote } from "../../core/models/cart.model";
 import { IAddress, IOrder, addressText } from "../../core/models/user.model";
 import { phoneProblem } from "../../core/validators/phone";
+import { TPipe } from "../../core/i18n/t.pipe";
 
 @Component({
-  imports: [RouterLink, ReactiveFormsModule],
+  imports: [TPipe, RouterLink, ReactiveFormsModule],
   selector: "app-cart",
   styleUrl: "./cart.css",
   templateUrl: "./cart.html",

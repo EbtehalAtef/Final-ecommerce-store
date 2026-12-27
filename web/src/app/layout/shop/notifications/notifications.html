@@ -1,27 +1,38 @@
 <div class="container py-4">
   <div class="account-nav">
-    <a routerLink="/profile" routerLinkActive="active">My profile</a>
-    <a routerLink="/orders" routerLinkActive="active">My orders</a>
-    <a routerLink="/wishlist" routerLinkActive="active">Wishlist</a>
-    <a routerLink="/addresses" routerLinkActive="active">Addresses</a>
-    <a routerLink="/notifications" routerLinkActive="active">Notifications</a>
+    <a routerLink="/profile" routerLinkActive="active">{{
+      'My profile' | t
+    }}</a>
+    <a routerLink="/orders" routerLinkActive="active">{{ 'My orders' | t }}</a>
+    <a routerLink="/wishlist" routerLinkActive="active">{{
+      'Wishlist' | t
+    }}</a>
+    <a routerLink="/addresses" routerLinkActive="active">{{
+      'Addresses' | t
+    }}</a>
+    <a routerLink="/notifications" routerLinkActive="active">{{
+      'Notifications' | t
+    }}</a>
   </div>
-  <div class="page-head"><h1>Notifications</h1></div>
+  <div class="page-head"><h1>{{ 'Notifications' | t }}</h1></div>
   @if(message){
   <div class="alert alert-danger" role="alert">{{message}}</div>
   } @if(!auth.isLoggedIn){
-  <p>Please <a routerLink="/login">login</a> to see your notifications.</p>
+  <p>
+    {{ 'Please' | t }} <a routerLink="/login">{{ 'login' | t }}</a>
+    {{ 'to see your notifications.' | t }}
+  </p>
   } @else{ @if(listState == 'loading'){
-  <p class="text-muted">Loading your notifications...</p>
+  <p class="text-muted">{{ 'Loading your notifications...' | t }}</p>
   } @else if(listState == 'failed'){
   <button class="btn btn-outline-primary" type="button" (click)="load()">
-    Try again
+    {{ 'Try again' | t }}
   </button>
   } @else if(list.length == 0){
-  <p>No notifications yet.</p>
+  <p>{{ 'No notifications yet.' | t }}</p>
   } @if(list.length > 0){
   <button class="btn btn-sm btn-outline-secondary mb-3" (click)="readAll()">
-    Mark all as read
+    {{ 'Mark all as read' | t }}
   </button>
   } @for(n of list; track n._id){
   <div class="panel mb-2" [class.bg-light]="n.isRead">

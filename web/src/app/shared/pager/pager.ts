@@ -1,7 +1,9 @@
 import { Component, EventEmitter, Input, Output } from "@angular/core";
+import { TPipe } from "../../core/i18n/t.pipe";
 
 @Component({
   selector: "app-pager",
+  imports: [TPipe],
   template: `
     @if (pages > 1) {
       <div class="d-flex align-items-center gap-2 my-3">
@@ -9,18 +11,20 @@ import { Component, EventEmitter, Input, Output } from "@angular/core";
           class="btn btn-sm btn-outline-secondary"
           [disabled]="page <= 1"
           (click)="go(page - 1)"
-          aria-label="Previous page"
+          [attr.aria-label]="'Previous page' | t"
         >
-          Previous
+          {{ 'Previous' | t }}
         </button>
-        <span aria-live="polite">Page {{ page }} of {{ pages }}</span>
+        <span aria-live="polite">{{
+            'Page {page} of {pages}' | t: { page: page, pages: pages }
+          }}</span>
         <button
           class="btn btn-sm btn-outline-secondary"
           [disabled]="page >= pages"
           (click)="go(page + 1)"
-          aria-label="Next page"
+          [attr.aria-label]="'Next page' | t"
         >
-          Next
+          {{ 'Next' | t }}
         </button>
       </div>
     }

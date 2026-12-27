@@ -10,9 +10,10 @@ import { RouterLink } from "@angular/router";
 import { AuthService } from "../../../core/services/auth-service";
 import { ShopService } from "../../../core/services/shop-service";
 import { IAddress, addressText } from "../../../core/models/user.model";
+import { TPipe } from "../../../core/i18n/t.pipe";
 
 @Component({
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [TPipe, ReactiveFormsModule, RouterLink],
   selector: "app-addresses",
   templateUrl: "./addresses.html",
 })

@@ -2,9 +2,10 @@ import { ChangeDetectorRef, Component, inject, OnInit } from "@angular/core";
 import { ActivatedRoute, RouterLink } from "@angular/router";
 import { HttpClient } from "@angular/common/http";
 import { environment } from "../../../../environments/environment";
+import { TPipe } from "../../../core/i18n/t.pipe";
 
 @Component({
-  imports: [RouterLink],
+  imports: [TPipe, RouterLink],
   selector: "app-unsubscribe",
   templateUrl: "./unsubscribe.html",
 })

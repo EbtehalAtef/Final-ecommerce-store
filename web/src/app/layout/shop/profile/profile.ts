@@ -17,9 +17,10 @@ import { Subscription } from "rxjs";
 import { AuthService, ISession } from "../../../core/services/auth-service";
 import { HttpClient } from "@angular/common/http";
 import { environment } from "../../../../environments/environment";
+import { TPipe } from "../../../core/i18n/t.pipe";
 
 @Component({
-  imports: [ReactiveFormsModule, FormsModule, RouterLink, DatePipe],
+  imports: [TPipe, ReactiveFormsModule, FormsModule, RouterLink, DatePipe],
   selector: "app-profile",
   templateUrl: "./profile.html",
 })

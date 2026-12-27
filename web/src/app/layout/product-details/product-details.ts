@@ -27,6 +27,7 @@ import { HttpClient } from "@angular/common/http";
 import { IProduct } from "../../core/models/product.model";
 import { SeoService } from "../../core/seo-service";
 import { ProductCard } from "../products/product-card/product-card";
+import { TPipe } from "../../core/i18n/t.pipe";
 
 interface IJsonLdOffer {
   "@type": string;
@@ -53,7 +54,7 @@ interface IJsonLdProduct {
 }
 
 @Component({
-  imports: [ReactiveFormsModule, FormsModule, ProductCard],
+  imports: [TPipe, ReactiveFormsModule, FormsModule, ProductCard],
   selector: "app-product-details",
   styleUrl: "./product-details.css",
   templateUrl: "./product-details.html",

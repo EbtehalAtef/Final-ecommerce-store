@@ -11,9 +11,10 @@ import { AuthService } from "../../../core/services/auth-service";
 import { ShopService } from "../../../core/services/shop-service";
 import { ContentService } from "../../../core/services/content-service";
 import { IStore } from "../../../core/models/content.model";
+import { TPipe } from "../../../core/i18n/t.pipe";
 
 @Component({
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [TPipe, ReactiveFormsModule, RouterLink],
   selector: "app-contact",
   templateUrl: "./contact.html",
 })

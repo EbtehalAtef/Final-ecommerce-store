@@ -1,15 +1,40 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr" data-season="winter">
   <head>
     <meta charset="utf-8" />
     <title>Store</title>
-    <meta name="theme-color" content="#FFFFFF" />
+    <meta name="theme-color" content="#742C45" />
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      (function () {
+        try {
+          var lang = localStorage.getItem("store-lang");
+          if (lang === "ar" || lang === "en") {
+            document.documentElement.setAttribute("lang", lang);
+            document.documentElement.setAttribute(
+              "dir",
+              lang === "ar" ? "rtl" : "ltr",
+            );
+          }
+          var saved = localStorage.getItem("store-season");
+          if (saved === "winter" || saved === "summer") {
+            document.documentElement.setAttribute("data-season", saved);
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) {
+              meta.setAttribute(
+                "content",
+                saved === "winter" ? "#742C45" : "#263FCB",
+              );
+            }
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600&family=Inter:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..700&family=Manrope:wght@300;400;500;600;700&family=Alexandria:wght@300;400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap"
       rel="stylesheet"
     />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
@@ -28,5 +53,81 @@
   </head>
   <body>
     <app-root></app-root>
+
+    <div class="switchers">
+      <div class="season-switch" role="group" aria-label="Season theme">
+        <button type="button" data-season-set="summer" aria-pressed="true">
+          <span class="lbl-en">Summer</span><span class="lbl-ar">الصيف</span>
+        </button>
+        <button type="button" data-season-set="winter" aria-pressed="false">
+          <span class="lbl-en">Winter</span><span class="lbl-ar">الشتاء</span>
+        </button>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Site language">
+        <button type="button" data-lang-set="en" aria-pressed="true" lang="en">
+          EN
+        </button>
+        <button type="button" data-lang-set="ar" aria-pressed="false" lang="ar">
+          ع
+        </button>
+      </div>
+    </div>
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var buttons = document.querySelectorAll("[data-season-set]");
+        var meta = document.querySelector('meta[name="theme-color"]');
+        function paint(season) {
+          root.setAttribute("data-season", season);
+          if (meta) {
+            meta.setAttribute(
+              "content",
+              season === "winter" ? "#742C45" : "#263FCB",
+            );
+          }
+          buttons.forEach(function (b) {
+            b.setAttribute(
+              "aria-pressed",
+              b.getAttribute("data-season-set") === season ? "true" : "false",
+            );
+          });
+        }
+        buttons.forEach(function (b) {
+          b.addEventListener("click", function () {
+            var season = b.getAttribute("data-season-set");
+            paint(season);
+            try {
+              localStorage.setItem("store-season", season);
+            } catch (e) {}
+          });
+        });
+        paint(root.getAttribute("data-season") === "winter" ? "winter" : "summer");
+
+        var langButtons = document.querySelectorAll("[data-lang-set]");
+        function paintLang(lang) {
+          root.setAttribute("lang", lang);
+          root.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
+          langButtons.forEach(function (b) {
+            b.setAttribute(
+              "aria-pressed",
+              b.getAttribute("data-lang-set") === lang ? "true" : "false",
+            );
+          });
+        }
+        langButtons.forEach(function (b) {
+          b.addEventListener("click", function () {
+            var lang = b.getAttribute("data-lang-set");
+            paintLang(lang);
+            try {
+              localStorage.setItem("store-lang", lang);
+            } catch (e) {}
+            window.dispatchEvent(
+              new CustomEvent("store-lang-change", { detail: lang }),
+            );
+          });
+        });
+        paintLang(root.getAttribute("lang") === "ar" ? "ar" : "en");
+      })();
+    </script>
   </body>
 </html>

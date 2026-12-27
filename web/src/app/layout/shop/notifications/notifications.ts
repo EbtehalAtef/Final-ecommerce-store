@@ -4,9 +4,10 @@ import { INotification } from "../../../core/models/content.model";
 import { AuthService } from "../../../core/services/auth-service";
 import { NotificationService } from "../../../core/services/notification-service";
 import { Pager } from "../../../shared/pager/pager";
+import { TPipe } from "../../../core/i18n/t.pipe";
 
 @Component({
-  imports: [RouterLink, Pager],
+  imports: [TPipe, RouterLink, Pager],
   selector: "app-notifications",
   templateUrl: "./notifications.html",
 })

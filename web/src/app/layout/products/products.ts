@@ -18,9 +18,10 @@ import { IHomeSection } from "../../core/models/home.model";
 import { Subscription } from "rxjs";
 import { ProductCard } from "./product-card/product-card";
 import { Pager } from "../../shared/pager/pager";
+import { TPipe } from "../../core/i18n/t.pipe";
 
 @Component({
-  imports: [ReactiveFormsModule, RouterLink, ProductCard, Pager],
+  imports: [TPipe, ReactiveFormsModule, RouterLink, ProductCard, Pager],
   selector: "app-products",
   styleUrl: "./products.css",
   templateUrl: "./products.html",

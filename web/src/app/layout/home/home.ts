@@ -19,9 +19,10 @@ import { IStore, ITestimonial } from "../../core/models/content.model";
 import { ProductCard } from "../products/product-card/product-card";
 import { RouterLink } from "@angular/router";
 import { environment } from "../../../environments/environment";
+import { TPipe } from "../../core/i18n/t.pipe";
 
 @Component({
-  imports: [ProductCard, ReactiveFormsModule, RouterLink],
+  imports: [TPipe, ProductCard, ReactiveFormsModule, RouterLink],
   selector: "app-home",
   styleUrl: "./home.css",
   templateUrl: "./home.html",

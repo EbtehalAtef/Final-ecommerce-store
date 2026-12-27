@@ -3,9 +3,10 @@ import { RouterLink } from "@angular/router";
 import { Subscription } from "rxjs";
 import { ContentService } from "../../core/services/content-service";
 import { ISocial, IStore } from "../../core/models/content.model";
+import { TPipe } from "../../core/i18n/t.pipe";
 
 @Component({
-  imports: [RouterLink],
+  imports: [TPipe, RouterLink],
   selector: "app-footer",
   styleUrl: "./footer.css",
   templateUrl: "./footer.html",

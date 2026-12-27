@@ -1,4 +1,9 @@
-<h3>Dashboard</h3>
+<div class="products-head">
+  <div>
+    <p class="eyebrow">Overview</p>
+    <h1>Dashboard</h1>
+  </div>
+</div>
 @if(loadError){
 <div class="alert alert-warning" role="alert">
   {{loadError}}
@@ -7,33 +12,38 @@
   </button>
 </div>
 } @if(data){
-<div class="row">
-  <div class="col-md-4">
-    <div class="border rounded p-3 mb-3">
-      <h5>Orders</h5>
-      <div class="fs-2">{{data.orders.count}}</div>
-    </div>
+<div class="stat-grid">
+  <div class="stat">
+    <p>Orders</p>
+    <div class="value">{{data.orders.count}}</div>
   </div>
-  <div class="col-md-4">
-    <div class="border rounded p-3 mb-3">
-      <h5>Reviews waiting</h5>
-      <div class="fs-2">{{data.pendingTestimonials.count}}</div>
-    </div>
+  <div class="stat">
+    <p>Reviews waiting</p>
+    <div class="value">{{data.pendingTestimonials.count}}</div>
   </div>
-  <div class="col-md-4">
-    <div class="border rounded p-3 mb-3">
-      <h5>New messages</h5>
-      <div class="fs-2">{{data.unseenMessages.count}}</div>
-    </div>
+  <div class="stat">
+    <p>New messages</p>
+    <div class="value">{{data.unseenMessages.count}}</div>
   </div>
 </div>
-@for(o of data.orders.list; track o._id){
-<div class="border rounded p-3 mb-3">
+<div class="strip-head">
   <div>
-    Status: <strong>{{o.status}}</strong> | Products:
-    <strong>{{o.itemsCount}}</strong> | Total: <strong>{{o.total}} EGP</strong>
+    <p class="eyebrow">Latest</p>
+    <h2>Recent orders</h2>
   </div>
-  <div class="text-muted">{{o.addressLabel}}: {{o.addressText}}</div>
-  <div class="text-muted">Phone: {{o.phone}}</div>
+  <a class="link-arrow" routerLink="/admin/orders">All orders</a>
 </div>
-} }
+<div class="admin-list">
+  @for(o of data.orders.list; track o._id){
+  <div class="admin-row">
+    <div>
+      <strong>{{o.status}}</strong>
+      <div class="meta">{{o.itemsCount}} item(s)</div>
+      <div class="meta">{{o.addressLabel}}: {{o.addressText}}</div>
+      <div class="meta">Phone: {{o.phone}}</div>
+    </div>
+    <div class="total">{{o.total}} EGP</div>
+  </div>
+  }
+</div>
+}

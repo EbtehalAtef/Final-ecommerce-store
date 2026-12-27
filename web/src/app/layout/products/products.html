@@ -1,103 +1,14 @@
 <div class="container">
-  <h1>{{sectionTitle || 'Our Products'}}</h1>
-  @if(sectionSlug){
-  <p><a routerLink="/products">Show all products</a></p>
-  }
-
-  <form [formGroup]="filterForm" (ngSubmit)="search()" class="row g-2 filters">
-    <div class="col-md-3">
-      <input
-        type="text"
-        class="form-control"
-        placeholder="Search name or description"
-        formControlName="search"
-        aria-label="Search name or description"
-        list="search-suggestions"
-        (input)="suggest()"
-      />
-      <datalist id="search-suggestions">
-        @for(word of suggestions; track word){
-        <option [value]="word"></option>
-        }
-      </datalist>
+  <div class="products-head">
+    <div>
+      <p class="eyebrow">{{ 'Shop' | t }}</p>
+      <h1 dir="auto">{{ sectionTitle || ('Our Products' | t) }}</h1>
     </div>
-    <div class="col-md-2">
-      <label class="visually-hidden" for="filter-category">Category</label>
-      <select
-        class="form-select"
-        id="filter-category"
-        formControlName="category"
-        aria-label="Category"
-      >
-        <option value="">
-          {{categoriesFailed ? 'Categories not loaded' : 'All categories'}}
-        </option>
-        @for(category of categoriesList; track category._id){
-        <option [value]="category.slug">
-          {{category.parent ? '- ' : ''}}{{category.name}}
-        </option>
-        }
-      </select>
-    </div>
-    <div class="col-md-2">
-      <input
-        type="number"
-        class="form-control"
-        placeholder="Min price"
-        formControlName="minPrice"
-        aria-label="Min price"
-      />
-    </div>
-    <div class="col-md-2">
-      <input
-        type="number"
-        class="form-control"
-        placeholder="Max price"
-        formControlName="maxPrice"
-        aria-label="Max price"
-      />
-    </div>
-    <div class="col-md-2">
-      <label class="visually-hidden" for="filter-available">Availability</label>
-      <select
-        class="form-select"
-        id="filter-available"
-        formControlName="available"
-        aria-label="Availability"
-      >
-        <option value="">All</option>
-        <option value="true">Available</option>
-        <option value="false">Not available</option>
-      </select>
-    </div>
-    <div class="col-md-1 d-flex gap-1">
-      <button type="submit" class="btn btn-primary">Go</button>
-      <button
-        type="button"
-        class="btn btn-outline-secondary"
-        (click)="clearFilters()"
-        aria-label="Clear the filters"
-      >
-        X
-      </button>
-    </div>
-  </form>
-
-  <div class="d-flex justify-content-end align-items-center gap-2 mb-3">
-    <label for="sortSelect" class="mb-0">Sort by</label>
-    <select
-      id="sortSelect"
-      class="form-select w-auto"
-      [formControl]="sortControl"
-      (change)="search()"
+    @if(sectionSlug){
+    <a class="link-arrow" routerLink="/products"
+      >{{ 'Show all products' | t }}</a
     >
-      <option value="">Newest</option>
-      <option value="createdAt-asc">Oldest</option>
-      <option value="name-asc">Name (A - Z)</option>
-      <option value="name-desc">Name (Z - A)</option>
-      <option value="price-asc">Price (low to high)</option>
-      <option value="price-desc">Price (high to low)</option>
-    </select>
+    }
   </div>
 
   @if(loadError){
@@ -110,7 +21,7 @@
       type="button"
       (click)="loadProducts()"
     >
-      Try again
+      {{ 'Try again' | t }}
     </button>
   </div>
   } @if(filterError){
@@ -124,7 +35,7 @@
       type="button"
       (click)="loadCategories()"
     >
-      Try again
+      {{ 'Try again' | t }}
     </button>
     }
   </div>
@@ -139,61 +50,173 @@
   </div>
   } @if(toast){
   <div class="toast-note" role="status">{{toast}}</div>
-  } @if(compareList.length){
-  <div
-    class="alert alert-info d-flex justify-content-between align-items-center"
-  >
-    <span>{{compareList.length}} product(s) picked for the comparison</span>
+  }
+
+  <form [formGroup]="filterForm" (ngSubmit)="search()" class="filters">
+    <div>
+      <label class="filter-label" for="filter-search">{{ 'Search' | t }}</label>
+      <input
+        id="filter-search"
+        type="text"
+        class="form-control"
+        [attr.placeholder]="'Name or description' | t"
+        formControlName="search"
+        [attr.aria-label]="'Search name or description' | t"
+        list="search-suggestions"
+        (input)="suggest()"
+      />
+      <datalist id="search-suggestions">
+        @for(word of suggestions; track word){
+        <option [value]="word"></option>
+        }
+      </datalist>
+    </div>
+    <div>
+      <label class="filter-label" for="filter-category"
+        >{{ 'Category' | t }}</label
+      >
+      <select
+        class="form-select"
+        id="filter-category"
+        formControlName="category"
+        [attr.aria-label]="'Category' | t"
+      >
+        <option value="">
+          {{ (categoriesFailed ? 'Categories not loaded' : 'All categories') | t }}
+        </option>
+        @for(category of categoriesList; track category._id){
+        <option [value]="category.slug">
+          {{category.parent ? '- ' : ''}}{{category.name}}
+        </option>
+        }
+      </select>
+    </div>
+    <div>
+      <label class="filter-label" for="filter-min">{{ 'Min price' | t }}</label>
+      <input
+        id="filter-min"
+        type="number"
+        class="form-control"
+        placeholder="0"
+        formControlName="minPrice"
+        [attr.aria-label]="'Min price' | t"
+      />
+    </div>
+    <div>
+      <label class="filter-label" for="filter-max">{{ 'Max price' | t }}</label>
+      <input
+        id="filter-max"
+        type="number"
+        class="form-control"
+        [attr.placeholder]="'Any' | t"
+        formControlName="maxPrice"
+        [attr.aria-label]="'Max price' | t"
+      />
+    </div>
+    <div>
+      <label class="filter-label" for="filter-available"
+        >{{ 'Availability' | t }}</label
+      >
+      <select
+        class="form-select"
+        id="filter-available"
+        formControlName="available"
+        [attr.aria-label]="'Availability' | t"
+      >
+        <option value="">{{ 'All' | t }}</option>
+        <option value="true">{{ 'Available' | t }}</option>
+        <option value="false">{{ 'Not available' | t }}</option>
+      </select>
+    </div>
+    <div class="filter-actions">
+      <button type="submit" class="btn btn-primary">{{ 'Go' | t }}</button>
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        (click)="clearFilters()"
+        [attr.aria-label]="'Clear the filters' | t"
+      >
+        X
+      </button>
+    </div>
+  </form>
+
+  <div class="sort-row">
+    @if(!loading && productsList.length > 0){
+    <p class="count">{{ '{n} product(s) found' | t: { n: total } }}</p>
+    } @else{
+    <p class="count"></p>
+    }
+    <div class="sort-control">
+      <label for="sortSelect">{{ 'Sort by' | t }}</label>
+      <select
+        id="sortSelect"
+        class="form-select"
+        [formControl]="sortControl"
+        (change)="search()"
+      >
+        <option value="">{{ 'Newest' | t }}</option>
+        <option value="createdAt-asc">{{ 'Oldest' | t }}</option>
+        <option value="name-asc">{{ 'Name (A - Z)' | t }}</option>
+        <option value="name-desc">{{ 'Name (Z - A)' | t }}</option>
+        <option value="price-asc">{{ 'Price (low to high)' | t }}</option>
+        <option value="price-desc">{{ 'Price (high to low)' | t }}</option>
+      </select>
+    </div>
+  </div>
+
+  @if(compareList.length){
+  <div class="compare-bar">
+    <span>{{
+        '{n} product(s) picked for the comparison' | t: { n: compareList.length }
+      }}</span>
     <a class="btn btn-sm btn-primary" routerLink="/compare"
-      >Compare them side by side</a
+      >{{ 'Compare them side by side' | t }}</a
     >
   </div>
   } @if(loading){
-  <div class="row">
+  <div class="product-grid">
     @for(placeholder of [1,2,3,4,5,6,7,8]; track placeholder){
-    <div class="col-6 col-md-3 mb-3">
-      <div class="skeleton-card">
-        <div class="skeleton skeleton-image"></div>
-        <div class="skeleton skeleton-line"></div>
-        <div class="skeleton skeleton-line short"></div>
-      </div>
+    <div class="skeleton-card">
+      <div class="skeleton skeleton-image"></div>
+      <div class="skeleton skeleton-line"></div>
+      <div class="skeleton skeleton-line short"></div>
     </div>
     }
   </div>
   } @else{
-  <div class="row">
+  <div class="product-grid">
     @for(product of productsList; track product._id){
-    <div class="col-6 col-md-3 mb-3 d-flex flex-column">
+    <div class="product-cell">
       <app-product-card
-        class="flex-grow-1"
         [myProduct]="product"
         (addEvent)="addToCart($event)"
       ></app-product-card>
       <button
-        class="btn btn-sm w-100 mt-1"
+        class="btn btn-sm compare-btn"
         [class.btn-outline-primary]="!inCompare(product)"
         [class.btn-primary]="inCompare(product)"
         type="button"
         (click)="toggleCompare(product)"
       >
-        {{inCompare(product) ? 'In the comparison' : 'Compare'}}
+        {{ (inCompare(product) ? 'In the comparison' : 'Compare') | t }}
       </button>
     </div>
     }
   </div>
-  } @if(!loading && productsList.length > 0){
-  <p class="text-muted">{{total}} product(s) found</p>
   }
+
   <app-pager
     [page]="page"
     [pages]="pages"
     (pageChange)="changePage($event)"
   ></app-pager>
+
   @if(!loading && !loadError && productsList.length == 0){
-  <div class="panel text-center">
-    <p class="mb-3">No products match these filters.</p>
+  <div class="empty-note">
+    <p class="mb-3">{{ 'No products match these filters.' | t }}</p>
     <button class="btn btn-primary" type="button" (click)="clearFilters()">
-      Clear the filters and show all products
+      {{ 'Clear the filters and show all products' | t }}
     </button>
   </div>
   }

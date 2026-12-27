@@ -21,9 +21,10 @@ import { GuestCartService } from "../../../core/services/guest-cart-service";
 import { ICategory } from "../../../core/models/category.model";
 import { IStore } from "../../../core/models/content.model";
 import { environment } from "../../../../environments/environment";
+import { TPipe } from "../../../core/i18n/t.pipe";
 
 @Component({
-  imports: [RouterLink, RouterLinkActive],
+  imports: [TPipe, RouterLink, RouterLinkActive],
   selector: "app-header",
   styleUrl: "./header.css",
   templateUrl: "./header.html",

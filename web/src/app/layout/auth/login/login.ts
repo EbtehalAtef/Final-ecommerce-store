@@ -10,9 +10,10 @@ import { filter, take } from "rxjs";
 import { AuthService } from "../../../core/services/auth-service";
 import { GuestCartService } from "../../../core/services/guest-cart-service";
 import { ShopService } from "../../../core/services/shop-service";
+import { TPipe } from "../../../core/i18n/t.pipe";
 
 @Component({
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [TPipe, ReactiveFormsModule, RouterLink],
   selector: "app-login",
   templateUrl: "./login.html",
 })
