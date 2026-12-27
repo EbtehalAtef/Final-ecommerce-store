@@ -1,5 +1,5 @@
 <div class="d-flex align-items-center justify-content-between mb-3">
-  <h3 class="mb-0">Offers</h3>
+  <h3 class="mb-0">{{ 'Offers' | t }}</h3>
 </div>
 @if(message){
 <div class="alert alert-danger" role="alert">{{message}}</div>
@@ -8,10 +8,10 @@
 }
 
 <div class="panel mb-3">
-  <h4 class="h6">Coupons</h4>
+  <h4 class="h6">{{ 'Coupons' | t }}</h4>
   <div class="row g-2 align-items-end mb-3">
     <div class="col-sm-2">
-      <label class="form-label" for="code">Code</label>
+      <label class="form-label" for="code">{{ 'Code' | t }}</label>
       <input
         id="code"
         class="form-control"
@@ -21,14 +21,14 @@
       />
     </div>
     <div class="col-sm-2">
-      <label class="form-label" for="type">Kind</label>
+      <label class="form-label" for="type">{{ 'Kind' | t }}</label>
       <select id="type" class="form-select" [(ngModel)]="type">
-        <option value="percent">percent</option>
-        <option value="fixed">fixed amount</option>
+        <option value="percent">{{ 'percent' | t }}</option>
+        <option value="fixed">{{ 'fixed amount' | t }}</option>
       </select>
     </div>
     <div class="col-sm-2">
-      <label class="form-label" for="value">Value</label>
+      <label class="form-label" for="value">{{ 'Value' | t }}</label>
       <input
         id="value"
         class="form-control"
@@ -38,7 +38,7 @@
       />
     </div>
     <div class="col-sm-2">
-      <label class="form-label" for="min">Lowest subtotal</label>
+      <label class="form-label" for="min">{{ 'Lowest subtotal' | t }}</label>
       <input
         id="min"
         class="form-control"
@@ -48,7 +48,9 @@
       />
     </div>
     <div class="col-sm-2">
-      <label class="form-label" for="peruser">Once per customer</label>
+      <label class="form-label" for="peruser"
+        >{{ 'Once per customer' | t }}</label
+      >
       <input
         id="peruser"
         class="form-control"
@@ -64,18 +66,20 @@
         [disabled]="!code.trim() || !value"
         (click)="addCoupon()"
       >
-        Add coupon
+        {{ 'Add coupon' | t }}
       </button>
     </div>
   </div>
   <div class="row g-2 align-items-end mb-2">
     <div class="col-sm-4">
-      <label class="form-label" for="coupon-search">Find a coupon</label>
+      <label class="form-label" for="coupon-search"
+        >{{ 'Find a coupon' | t }}</label
+      >
       <input
         id="coupon-search"
         class="form-control"
         [(ngModel)]="couponSearch"
-        placeholder="Type a code and press Enter"
+        [attr.placeholder]="'Type a code and press Enter' | t"
         (keyup.enter)="searchCoupons()"
       />
     </div>
@@ -86,12 +90,13 @@
         id="coupon-search-go"
         (click)="searchCoupons()"
       >
-        Search
+        {{ 'Search' | t }}
       </button>
     </div>
     <div class="col-sm-6 d-flex justify-content-end align-items-center">
       <span class="text-muted small me-2" id="coupon-page-line"
-        >page {{couponPage}} of {{couponPages}}, {{couponTotal}} in all</span
+        >{{ 'page{a}of{b},{c}in all' | t: { a: couponPage, b: couponPages, c:
+        couponTotal } }}</span
       >
       <button
         class="btn btn-sm btn-outline-secondary me-1"
@@ -100,7 +105,7 @@
         [disabled]="couponPage < 2 || couponLoading"
         (click)="couponPrev()"
       >
-        Previous
+        {{ 'Previous' | t }}
       </button>
       <button
         class="btn btn-sm btn-outline-secondary"
@@ -109,23 +114,23 @@
         [disabled]="couponPage >= couponPages || couponLoading"
         (click)="couponNext()"
       >
-        Next
+        {{ 'Next' | t }}
       </button>
     </div>
   </div>
   @if(couponLoading){
-  <p class="text-muted mb-0">Loading the coupons...</p>
+  <p class="text-muted mb-0">{{ 'Loading the coupons...' | t }}</p>
   } @else if(coupons.length == 0){
-  <p class="text-muted mb-0">No coupons yet.</p>
+  <p class="text-muted mb-0">{{ 'No coupons yet.' | t }}</p>
   } @else{
   <div class="table-responsive">
     <table class="table table-sm mb-0">
       <thead>
         <tr>
-          <th>Code</th>
-          <th>Value</th>
-          <th>Used</th>
-          <th>State</th>
+          <th>{{ 'Code' | t }}</th>
+          <th>{{ 'Value' | t }}</th>
+          <th>{{ 'Used' | t }}</th>
+          <th>{{ 'State' | t }}</th>
           <th></th>
         </tr>
       </thead>
@@ -133,11 +138,12 @@
         @for(c of coupons; track c._id){
         <tr>
           <td>{{c.code}}</td>
-          <td>{{c.value}}{{c.type == 'percent' ? '%' : ' EGP'}}</td>
+          <td>{{c.value}}{{ (c.type == 'percent' ? '%' : ' EGP') | t }}</td>
           <td>{{c.usedCount}}@if(c.usageLimit){ / {{c.usageLimit}} }</td>
           <td>
-            @if(c.isActive){ <span class="badge bg-success">on</span> } @else{
-            <span class="badge bg-secondary">off</span> }
+            @if(c.isActive){
+            <span class="badge bg-success">{{ 'on' | t }}</span> } @else{
+            <span class="badge bg-secondary">{{ 'off' | t }}</span> }
           </td>
           <td class="text-end">
             <button
@@ -145,7 +151,7 @@
               type="button"
               (click)="startEdit(c)"
             >
-              Edit
+              {{ 'Edit' | t }}
             </button>
             <button
               class="btn btn-sm btn-outline-primary me-1"
@@ -153,14 +159,14 @@
               [disabled]="couponBusy == c._id"
               (click)="toggleCoupon(c)"
             >
-              {{c.isActive ? 'Switch off' : 'Switch on'}}
+              {{ (c.isActive ? 'Switch off' : 'Switch on') | t }}
             </button>
             <button
               class="btn btn-sm btn-danger"
               type="button"
               (click)="removeCoupon(c)"
             >
-              Delete
+              {{ 'Delete' | t }}
             </button>
           </td>
         </tr>
@@ -170,13 +176,13 @@
   </div>
   } @if(editingId){
   <form (ngSubmit)="saveCoupon()" class="border rounded p-3 mt-3">
-    <h5 class="h6">Edit the coupon</h5>
+    <h5 class="h6">{{ 'Edit the coupon' | t }}</h5>
     @if(editProblem){
-    <div class="alert alert-danger" role="alert">{{editProblem}}</div>
+    <div class="alert alert-danger" role="alert">{{ editProblem | t }}</div>
     }
     <div class="row g-2 align-items-end">
       <div class="col-sm-2">
-        <label class="form-label" for="edit-code">Code</label>
+        <label class="form-label" for="edit-code">{{ 'Code' | t }}</label>
         <input
           id="edit-code"
           class="form-control"
@@ -186,19 +192,19 @@
         />
       </div>
       <div class="col-sm-2">
-        <label class="form-label" for="edit-type">Kind</label>
+        <label class="form-label" for="edit-type">{{ 'Kind' | t }}</label>
         <select
           id="edit-type"
           class="form-select"
           [(ngModel)]="editType"
           name="editType"
         >
-          <option value="percent">percent</option>
-          <option value="fixed">fixed amount</option>
+          <option value="percent">{{ 'percent' | t }}</option>
+          <option value="fixed">{{ 'fixed amount' | t }}</option>
         </select>
       </div>
       <div class="col-sm-2">
-        <label class="form-label" for="edit-value">Value</label>
+        <label class="form-label" for="edit-value">{{ 'Value' | t }}</label>
         <input
           id="edit-value"
           class="form-control"
@@ -209,7 +215,9 @@
         />
       </div>
       <div class="col-sm-2">
-        <label class="form-label" for="edit-min">Lowest subtotal</label>
+        <label class="form-label" for="edit-min"
+          >{{ 'Lowest subtotal' | t }}</label
+        >
         <input
           id="edit-min"
           class="form-control"
@@ -220,7 +228,9 @@
         />
       </div>
       <div class="col-sm-2">
-        <label class="form-label" for="edit-peruser">Once per customer</label>
+        <label class="form-label" for="edit-peruser"
+          >{{ 'Once per customer' | t }}</label
+        >
         <input
           id="edit-peruser"
           class="form-control"
@@ -231,7 +241,9 @@
         />
       </div>
       <div class="col-sm-2">
-        <label class="form-label" for="edit-limit">Total uses</label>
+        <label class="form-label" for="edit-limit"
+          >{{ 'Total uses' | t }}</label
+        >
         <input
           id="edit-limit"
           class="form-control"
@@ -242,7 +254,7 @@
         />
       </div>
       <div class="col-sm-3">
-        <label class="form-label" for="edit-start">Starts</label>
+        <label class="form-label" for="edit-start">{{ 'Starts' | t }}</label>
         <input
           id="edit-start"
           class="form-control"
@@ -252,7 +264,7 @@
         />
       </div>
       <div class="col-sm-3">
-        <label class="form-label" for="edit-end">Ends</label>
+        <label class="form-label" for="edit-end">{{ 'Ends' | t }}</label>
         <input
           id="edit-end"
           class="form-control"
@@ -267,7 +279,7 @@
           type="submit"
           [disabled]="couponSaving"
         >
-          {{couponSaving ? 'Saving...' : 'Save the coupon'}}
+          {{ (couponSaving ? 'Saving...' : 'Save the coupon') | t }}
         </button>
         <button
           class="btn btn-outline-secondary"
@@ -275,28 +287,30 @@
           [disabled]="couponSaving"
           (click)="cancelEdit()"
         >
-          Cancel
+          {{ 'Cancel' | t }}
         </button>
       </div>
     </div>
     <p class="text-muted small mb-0 mt-2">
-      An empty date means no limit on that side. Leave a limit empty to remove
-      it.
+      {{ 'An empty date means no limit on that side. Leave a limit empty to
+      remove it.' | t }}
     </p>
   </form>
   }
 </div>
 
 <div class="panel">
-  <h4 class="h6">Automatic offers</h4>
+  <h4 class="h6">{{ 'Automatic offers' | t }}</h4>
   <div class="row g-2 align-items-end mb-2">
     <div class="col-sm-6">
-      <label class="form-label" for="product-search">Find a product</label>
+      <label class="form-label" for="product-search"
+        >{{ 'Find a product' | t }}</label
+      >
       <input
         id="product-search"
         class="form-control"
         [(ngModel)]="productSearch"
-        placeholder="Type a name and press Enter"
+        [attr.placeholder]="'Type a name and press Enter' | t"
       />
     </div>
     <div class="col-sm-2">
@@ -306,12 +320,13 @@
         id="product-search-go"
         (click)="searchProducts()"
       >
-        Search
+        {{ 'Search' | t }}
       </button>
     </div>
     <div class="col-sm-4 d-flex justify-content-end align-items-center">
       <span class="text-muted small me-2" id="product-page-line"
-        >page {{productPage}} of {{productPages}}, {{productTotal}} in all</span
+        >{{ 'page{a}of{b},{c}in all' | t: { a: productPage, b: productPages, c:
+        productTotal } }}</span
       >
       <button
         class="btn btn-sm btn-outline-secondary me-1"
@@ -320,7 +335,7 @@
         [disabled]="productPage < 2 || productLoading"
         (click)="productPrev()"
       >
-        Previous
+        {{ 'Previous' | t }}
       </button>
       <button
         class="btn btn-sm btn-outline-secondary"
@@ -329,51 +344,51 @@
         [disabled]="productPage >= productPages || productLoading"
         (click)="productNext()"
       >
-        Next
+        {{ 'Next' | t }}
       </button>
     </div>
   </div>
   @if(searchMessage){
   <div class="alert alert-warning" role="status">
-    {{searchMessage}}
+    {{ searchMessage | t }}
     <button
       class="btn btn-sm btn-link"
       type="button"
       (click)="searchProducts()"
     >
-      Try again
+      {{ 'Try again' | t }}
     </button>
   </div>
   }
   <p class="text-muted small">
-    The lists below load ten products at a time; search or page through to reach
-    the rest.
+    {{ 'The lists below load ten products at a time; search or page through to
+    reach the rest.' | t }}
   </p>
   <p class="text-muted small">
-    Buy a number of a product and the same or another product comes cheaper. The
-    customer does nothing; it comes off at checkout.
+    {{ 'Buy a number of a product and the same or another product comes cheaper.
+    The customer does nothing; it comes off at checkout.' | t }}
   </p>
   <div class="row g-2 align-items-end mb-3">
     <div class="col-sm-3">
-      <label class="form-label" for="promo-name">Name</label>
+      <label class="form-label" for="promo-name">{{ 'Name' | t }}</label>
       <input
         id="promo-name"
         class="form-control"
         [(ngModel)]="promoName"
-        placeholder="Dress pair"
+        [attr.placeholder]="'Dress pair' | t"
       />
     </div>
     <div class="col-sm-2">
-      <label class="form-label" for="buy-product">Buy</label>
+      <label class="form-label" for="buy-product">{{ 'Buy' | t }}</label>
       <select id="buy-product" class="form-select" [(ngModel)]="buyProduct">
-        <option value="">choose</option>
+        <option value="">{{ 'choose' | t }}</option>
         @for(p of products; track p._id){
         <option [value]="p._id">{{p.name}}</option>
         }
       </select>
     </div>
     <div class="col-sm-1">
-      <label class="form-label" for="buy-qty">Qty</label>
+      <label class="form-label" for="buy-qty">{{ 'Qty' | t }}</label>
       <input
         id="buy-qty"
         class="form-control"
@@ -383,16 +398,16 @@
       />
     </div>
     <div class="col-sm-2">
-      <label class="form-label" for="get-product">Get</label>
+      <label class="form-label" for="get-product">{{ 'Get' | t }}</label>
       <select id="get-product" class="form-select" [(ngModel)]="getProduct">
-        <option value="">choose</option>
+        <option value="">{{ 'choose' | t }}</option>
         @for(p of products; track p._id){
         <option [value]="p._id">{{p.name}}</option>
         }
       </select>
     </div>
     <div class="col-sm-1">
-      <label class="form-label" for="get-qty">Qty</label>
+      <label class="form-label" for="get-qty">{{ 'Qty' | t }}</label>
       <input
         id="get-qty"
         class="form-control"
@@ -402,7 +417,7 @@
       />
     </div>
     <div class="col-sm-1">
-      <label class="form-label" for="percent">% off</label>
+      <label class="form-label" for="percent">{{ '% off' | t }}</label>
       <input
         id="percent"
         class="form-control"
@@ -419,13 +434,15 @@
         [disabled]="!promoName.trim() || !buyProduct || !getProduct"
         (click)="addPromotion()"
       >
-        Add offer
+        {{ 'Add offer' | t }}
       </button>
     </div>
   </div>
   <div class="row g-2 align-items-end mb-3">
     <div class="col-sm-2">
-      <label class="form-label" for="promo-priority">Priority</label>
+      <label class="form-label" for="promo-priority"
+        >{{ 'Priority' | t }}</label
+      >
       <input
         id="promo-priority"
         class="form-control"
@@ -435,7 +452,7 @@
       />
     </div>
     <div class="col-sm-3">
-      <label class="form-label" for="promo-start">Starts</label>
+      <label class="form-label" for="promo-start">{{ 'Starts' | t }}</label>
       <input
         id="promo-start"
         class="form-control"
@@ -444,7 +461,7 @@
       />
     </div>
     <div class="col-sm-3">
-      <label class="form-label" for="promo-end">Ends</label>
+      <label class="form-label" for="promo-end">{{ 'Ends' | t }}</label>
       <input
         id="promo-end"
         class="form-control"
@@ -454,17 +471,19 @@
     </div>
   </div>
   <p class="text-muted small">
-    When two offers could both apply, the one with the higher priority goes
-    first.
+    {{ 'When two offers could both apply, the one with the higher priority goes
+    first.' | t }}
   </p>
   <div class="row g-2 align-items-end mb-2">
     <div class="col-sm-4">
-      <label class="form-label" for="promo-search">Find an offer</label>
+      <label class="form-label" for="promo-search"
+        >{{ 'Find an offer' | t }}</label
+      >
       <input
         id="promo-search"
         class="form-control"
         [(ngModel)]="promoSearch"
-        placeholder="Type a name and press Enter"
+        [attr.placeholder]="'Type a name and press Enter' | t"
         (keyup.enter)="searchPromotions()"
       />
     </div>
@@ -475,12 +494,13 @@
         id="promo-search-go"
         (click)="searchPromotions()"
       >
-        Search
+        {{ 'Search' | t }}
       </button>
     </div>
     <div class="col-sm-6 d-flex justify-content-end align-items-center">
       <span class="text-muted small me-2" id="promo-page-line"
-        >page {{promoPage}} of {{promoPages}}, {{promoTotal}} in all</span
+        >{{ 'page{a}of{b},{c}in all' | t: { a: promoPage, b: promoPages, c:
+        promoTotal } }}</span
       >
       <button
         class="btn btn-sm btn-outline-secondary me-1"
@@ -489,7 +509,7 @@
         [disabled]="promoPage < 2 || promoLoading"
         (click)="promoPrev()"
       >
-        Previous
+        {{ 'Previous' | t }}
       </button>
       <button
         class="btn btn-sm btn-outline-secondary"
@@ -498,34 +518,34 @@
         [disabled]="promoPage >= promoPages || promoLoading"
         (click)="promoNext()"
       >
-        Next
+        {{ 'Next' | t }}
       </button>
     </div>
   </div>
   @if(promoLoading){
-  <p class="text-muted mb-0">Loading the offers...</p>
+  <p class="text-muted mb-0">{{ 'Loading the offers...' | t }}</p>
   } @else if(promotionsError){
   <div class="alert alert-warning" role="alert">
-    {{promotionsError}}
+    {{ promotionsError | t }}
     <button class="btn btn-sm btn-link" type="button" (click)="load()">
-      Try again
+      {{ 'Try again' | t }}
     </button>
   </div>
   } @else if(promotions.length == 0){
-  <p class="text-muted mb-0">No automatic offers yet.</p>
+  <p class="text-muted mb-0">{{ 'No automatic offers yet.' | t }}</p>
   } @else{ @for(p of promotions; track p._id){
   <div
     class="border rounded p-2 mb-2 d-flex align-items-center justify-content-between"
   >
     <span>
-      <strong>{{p.name}}</strong> - buy {{p.buy.quantity}} x
-      {{productName(p.buy.product)}}, get {{p.get.quantity}} x
-      {{productName(p.get.product)}} at {{p.get.percentOff}}% off
-      <span class="badge bg-light text-dark ms-1"
-        >priority {{p.priority || 0}}</span
+      <strong>{{p.name}}</strong>{{ '- buy{a}x{b}, get{c}x{d}at{e}% off' | t: {
+      a: p.buy.quantity, b: productName(p.buy.product), c: p.get.quantity, d:
+      productName(p.get.product), e: p.get.percentOff } }}<span
+        class="badge bg-light text-dark ms-1"
+        >{{ 'priority{a}' | t: { a: p.priority || 0 } }}</span
       >
-      @if(p.isActive){ <span class="badge bg-success">on</span> } @else{
-      <span class="badge bg-secondary">off</span> }
+      @if(p.isActive){ <span class="badge bg-success">{{ 'on' | t }}</span> }
+      @else{ <span class="badge bg-secondary">{{ 'off' | t }}</span> }
     </span>
     <span class="text-end">
       <button
@@ -533,7 +553,7 @@
         type="button"
         (click)="startPromoEdit(p)"
       >
-        Edit
+        {{ 'Edit' | t }}
       </button>
       <button
         class="btn btn-sm btn-outline-primary me-1"
@@ -541,26 +561,28 @@
         [disabled]="promoBusy == p._id"
         (click)="togglePromotion(p)"
       >
-        {{p.isActive ? 'Switch off' : 'Switch on'}}
+        {{ (p.isActive ? 'Switch off' : 'Switch on') | t }}
       </button>
       <button
         class="btn btn-sm btn-danger"
         type="button"
         (click)="removePromotion(p)"
       >
-        Delete
+        {{ 'Delete' | t }}
       </button>
     </span>
   </div>
   } } @if(editingPromoId){
   <form (ngSubmit)="savePromotion()" class="border rounded p-3 mt-3">
-    <h5 class="h6">Edit the offer</h5>
+    <h5 class="h6">{{ 'Edit the offer' | t }}</h5>
     @if(editPromoProblem){
-    <div class="alert alert-danger" role="alert">{{editPromoProblem}}</div>
+    <div class="alert alert-danger" role="alert">
+      {{ editPromoProblem | t }}
+    </div>
     }
     <div class="row g-2 align-items-end">
       <div class="col-sm-3">
-        <label class="form-label" for="edit-promo-name">Name</label>
+        <label class="form-label" for="edit-promo-name">{{ 'Name' | t }}</label>
         <input
           id="edit-promo-name"
           class="form-control"
@@ -569,21 +591,21 @@
         />
       </div>
       <div class="col-sm-2">
-        <label class="form-label" for="edit-buy-product">Buy</label>
+        <label class="form-label" for="edit-buy-product">{{ 'Buy' | t }}</label>
         <select
           id="edit-buy-product"
           class="form-select"
           [(ngModel)]="editBuyProduct"
           name="editBuyProduct"
         >
-          <option value="">choose</option>
+          <option value="">{{ 'choose' | t }}</option>
           @for(p of products; track p._id){
           <option [value]="p._id">{{p.name}}</option>
           }
         </select>
       </div>
       <div class="col-sm-1">
-        <label class="form-label" for="edit-buy-qty">Qty</label>
+        <label class="form-label" for="edit-buy-qty">{{ 'Qty' | t }}</label>
         <input
           id="edit-buy-qty"
           class="form-control"
@@ -594,21 +616,21 @@
         />
       </div>
       <div class="col-sm-2">
-        <label class="form-label" for="edit-get-product">Get</label>
+        <label class="form-label" for="edit-get-product">{{ 'Get' | t }}</label>
         <select
           id="edit-get-product"
           class="form-select"
           [(ngModel)]="editGetProduct"
           name="editGetProduct"
         >
-          <option value="">choose</option>
+          <option value="">{{ 'choose' | t }}</option>
           @for(p of products; track p._id){
           <option [value]="p._id">{{p.name}}</option>
           }
         </select>
       </div>
       <div class="col-sm-1">
-        <label class="form-label" for="edit-get-qty">Qty</label>
+        <label class="form-label" for="edit-get-qty">{{ 'Qty' | t }}</label>
         <input
           id="edit-get-qty"
           class="form-control"
@@ -619,7 +641,7 @@
         />
       </div>
       <div class="col-sm-1">
-        <label class="form-label" for="edit-percent">% off</label>
+        <label class="form-label" for="edit-percent">{{ '% off' | t }}</label>
         <input
           id="edit-percent"
           class="form-control"
@@ -631,7 +653,9 @@
         />
       </div>
       <div class="col-sm-2">
-        <label class="form-label" for="edit-priority">Priority</label>
+        <label class="form-label" for="edit-priority"
+          >{{ 'Priority' | t }}</label
+        >
         <input
           id="edit-priority"
           class="form-control"
@@ -642,7 +666,9 @@
         />
       </div>
       <div class="col-sm-3">
-        <label class="form-label" for="edit-promo-start">Starts</label>
+        <label class="form-label" for="edit-promo-start"
+          >{{ 'Starts' | t }}</label
+        >
         <input
           id="edit-promo-start"
           class="form-control"
@@ -652,7 +678,7 @@
         />
       </div>
       <div class="col-sm-3">
-        <label class="form-label" for="edit-promo-end">Ends</label>
+        <label class="form-label" for="edit-promo-end">{{ 'Ends' | t }}</label>
         <input
           id="edit-promo-end"
           class="form-control"
@@ -667,7 +693,7 @@
           type="submit"
           [disabled]="promoSaving"
         >
-          {{promoSaving ? 'Saving...' : 'Save the offer'}}
+          {{ (promoSaving ? 'Saving...' : 'Save the offer') | t }}
         </button>
         <button
           class="btn btn-outline-secondary"
@@ -675,13 +701,13 @@
           [disabled]="promoSaving"
           (click)="cancelPromoEdit()"
         >
-          Cancel
+          {{ 'Cancel' | t }}
         </button>
       </div>
     </div>
     <p class="text-muted small mb-0 mt-2">
-      A higher priority goes first when two offers could both apply. An empty
-      date means no limit on that side.
+      {{ 'A higher priority goes first when two offers could both apply. An
+      empty date means no limit on that side.' | t }}
     </p>
   </form>
   }

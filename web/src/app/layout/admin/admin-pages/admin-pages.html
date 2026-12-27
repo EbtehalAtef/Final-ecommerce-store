@@ -1,9 +1,9 @@
-<h3>Pages (terms, privacy, copyrights)</h3>
+<h3>{{ 'Pages (terms, privacy, copyrights)' | t }}</h3>
 @if(loadError){
 <div class="alert alert-warning" role="alert">
-  {{loadError}}
+  {{ loadError | t }}
   <button class="btn btn-sm btn-link" type="button" (click)="load()">
-    Try again
+    {{ 'Try again' | t }}
   </button>
 </div>
 } @if(message){
@@ -12,7 +12,7 @@
 <div class="border rounded p-2 mb-2">
   {{p.title}} ({{p.slug}})
   <button class="btn btn-sm btn-outline-primary ms-2" (click)="edit(p)">
-    Edit
+    {{ 'Edit' | t }}
   </button>
 </div>
 } @if(editSlug){
@@ -25,18 +25,18 @@
   <input
     class="form-control mb-2"
     formControlName="title"
-    placeholder="Title"
-    aria-label="Title"
+    [attr.placeholder]="'Title' | t"
+    [attr.aria-label]="'Title' | t"
   />
   <textarea
     class="form-control mb-2"
     rows="10"
     formControlName="content"
-    placeholder="Content"
-    aria-label="Content"
+    [attr.placeholder]="'Content' | t"
+    [attr.aria-label]="'Content' | t"
   ></textarea>
   <button class="btn btn-primary" type="submit" [disabled]="saving">
-    {{saving ? 'Saving...' : 'Save'}}
+    {{ (saving ? 'Saving...' : 'Save') | t }}
   </button>
 </form>
 }

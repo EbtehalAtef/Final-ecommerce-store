@@ -12,9 +12,10 @@ import { AdminService } from "../../../core/services/admin-service";
 import { AdminForm } from "../../../shared/admin-form/admin-form";
 import { ContentService } from "../../../core/services/content-service";
 import { ISocial } from "../../../core/models/content.model";
+import { TPipe } from "../../../core/i18n/t.pipe";
 
 @Component({
-  imports: [AdminForm, ReactiveFormsModule, RouterLink],
+  imports: [TPipe, AdminForm, ReactiveFormsModule, RouterLink],
   selector: "app-admin-social-edit",
   templateUrl: "./admin-social-edit.html",
 })

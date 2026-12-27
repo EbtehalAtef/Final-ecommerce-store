@@ -9,13 +9,13 @@
 >
   <ng-template #details let-r>
     <div><strong>{{r.title}}</strong></div>
-    <div class="small text-muted">Slug: {{r.slug}}</div>
+    <div class="small text-muted">{{ 'Slug:{a}' | t: { a: r.slug } }}</div>
     <div class="small text-muted">
-      Order on the home page: {{r.sortOrder ?? 0}} | Visible: {{r.isVisible}}
+      {{ 'Order on the home page' | t }}: {{r.sortOrder ?? 0}} | {{ 'Visible' | t }}: {{ (r.isVisible ? 'yes' : 'no') | t }}
     </div>
     <div class="small text-muted">
-      Products in the section: {{r.products.length}} (the products themselves
-      are not deleted)
+      {{ 'Products in the section:{a}(the products themselves are not deleted)'
+      | t: { a: r.products.length } }}
     </div>
   </ng-template>
 </app-confirm-delete>

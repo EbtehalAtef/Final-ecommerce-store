@@ -2,9 +2,10 @@ import { ChangeDetectorRef, Component, inject, OnInit } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { AdminService } from "../../../core/services/admin-service";
 import { ICategory } from "../../../core/models/category.model";
+import { TPipe } from "../../../core/i18n/t.pipe";
 
 @Component({
-  imports: [RouterLink],
+  imports: [TPipe, RouterLink],
   selector: "app-admin-categories-list",
   templateUrl: "./admin-categories-list.html",
 })

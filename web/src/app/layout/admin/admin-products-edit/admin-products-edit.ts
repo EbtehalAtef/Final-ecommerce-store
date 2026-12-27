@@ -14,9 +14,10 @@ import { AdminService } from "../../../core/services/admin-service";
 import { AdminForm } from "../../../shared/admin-form/admin-form";
 import { IAdminProduct } from "../../../core/models/product.model";
 import { ICategory } from "../../../core/models/category.model";
+import { TPipe } from "../../../core/i18n/t.pipe";
 
 @Component({
-  imports: [AdminForm, ReactiveFormsModule, RouterLink, DatePipe],
+  imports: [TPipe, AdminForm, ReactiveFormsModule, RouterLink, DatePipe],
   selector: "app-admin-products-edit",
   templateUrl: "./admin-products-edit.html",
 })

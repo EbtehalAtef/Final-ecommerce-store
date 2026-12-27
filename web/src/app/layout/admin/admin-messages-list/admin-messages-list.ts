@@ -3,9 +3,10 @@ import { RouterLink } from "@angular/router";
 import { Pager } from "../../../shared/pager/pager";
 import { AdminService } from "../../../core/services/admin-service";
 import { IMessage } from "../../../core/models/message.model";
+import { TPipe } from "../../../core/i18n/t.pipe";
 
 @Component({
-  imports: [Pager, RouterLink],
+  imports: [TPipe, Pager, RouterLink],
   selector: "app-admin-messages-list",
   templateUrl: "./admin-messages-list.html",
 })

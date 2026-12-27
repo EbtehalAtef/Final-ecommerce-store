@@ -1,27 +1,29 @@
 <div class="d-flex align-items-center justify-content-between mb-3">
-  <h3 class="mb-0">Message</h3>
+  <h3 class="mb-0">{{ 'Message' | t }}</h3>
   <a class="btn btn-outline-secondary" routerLink="/admin/messages"
-    >Back to the list</a
+    >{{ 'Back to the list' | t }}</a
   >
 </div>
 @if(loading){
-<div class="alert alert-info">Loading the message...</div>
+<div class="alert alert-info">{{ 'Loading the message...' | t }}</div>
 } @if(loadError){
-<div class="alert alert-warning">{{loadError}}</div>
+<div class="alert alert-warning">{{ loadError | t }}</div>
 } @if(message){
 <div class="alert alert-danger" role="alert">{{message}}</div>
 } @if(record){
 <div class="border rounded p-3 mb-3">
   <div><strong>{{record.name}}</strong> ({{record.email}})</div>
   <div class="small text-muted">
-    Received: {{cairoDate(record.createdAt)}} | Seen: {{record.isSeen ? 'yes' :
-    'no'}}
+    Received: {{cairoDate(record.createdAt)}} | Seen: {{ (record.isSeen ? 'yes'
+    : 'no') | t }}
   </div>
   @if(record.order){
   <div class="small">
-    About order
-    <strong>{{record.order.shortId}}</strong> ({{record.order.status}},
-    {{record.order.total}} EGP) <a routerLink="/admin/orders">Open orders</a>
+    {{ 'About order' | t }}<strong>{{record.order.shortId}}</strong>{{
+    '({a},{b}EGP)' | t: { a: record.order.status, b: record.order.total } }}<a
+      routerLink="/admin/orders"
+      >{{ 'Open orders' | t }}</a
+    >
   </div>
   }
   <p class="mb-0 mt-2">{{record.message}}</p>
@@ -33,19 +35,23 @@
   style="max-width: 400px"
 >
   <div class="col-md-7">
-    <select class="form-select" formControlName="status" aria-label="Status">
-      <option value="Pending">Pending</option>
-      <option value="Rejected">Rejected</option>
+    <select
+      class="form-select"
+      formControlName="status"
+      [attr.aria-label]="'Status' | t"
+    >
+      <option value="Pending">{{ 'Pending' | t }}</option>
+      <option value="Rejected">{{ 'Rejected' | t }}</option>
     </select>
   </div>
   <div class="col-md-5">
     <button class="btn btn-primary" type="submit" [disabled]="saving">
-      Save
+      {{ 'Save' | t }}
     </button>
   </div>
 </form>
 <p class="text-muted small">
-  The customer writes the message from the Contact page, so only its status can
-  be changed here. Opening this page marks the message as seen.
+  {{ 'The customer writes the message from the Contact page, so only its status
+  can be changed here. Opening this page marks the message as seen.' | t }}
 </p>
 }

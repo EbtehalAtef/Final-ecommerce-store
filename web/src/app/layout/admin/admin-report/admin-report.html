@@ -1,15 +1,15 @@
-<h3>Sales report</h3>
+<h3>{{ 'Sales report' | t }}</h3>
 <form [formGroup]="reportForm" (ngSubmit)="load()" class="row g-2 mb-3">
   <div class="col-md-3">
     <input
       class="form-control"
       type="date"
       formControlName="from"
-      aria-label="From date"
+      [attr.aria-label]="'From date' | t"
       (input)="clearProblems()"
     />
     @if(fromProblem){
-    <p class="text-danger small mb-0">{{fromProblem}}</p>
+    <p class="text-danger small mb-0">{{ fromProblem | t }}</p>
     }
   </div>
   <div class="col-md-3">
@@ -17,106 +17,118 @@
       class="form-control"
       type="date"
       formControlName="to"
-      aria-label="To date"
+      [attr.aria-label]="'To date' | t"
       (input)="clearProblems()"
     />
     @if(toProblem){
-    <p class="text-danger small mb-0">{{toProblem}}</p>
+    <p class="text-danger small mb-0">{{ toProblem | t }}</p>
     }
   </div>
   <div class="col-md-2">
     <button class="btn btn-primary" type="submit" [disabled]="loading">
-      {{loading ? 'Loading...' : 'Show'}}
+      {{ (loading ? 'Loading...' : 'Show') | t }}
     </button>
   </div>
 </form>
 <p class="text-muted">
-  Every order counts on the day it was delivered, whatever its status today, so
-  a returned order keeps its sale and its return is subtracted in the same
+  {{ 'Every order counts on the day it was delivered, whatever its status today,
+  so a returned order keeps its sale and its return is subtracted in the same
   period. Discounts and bundle savings are taken off the gross sales, and
   returns come from the return record of those orders. The period uses Cairo
   days (Africa/Cairo), both dates included. Prices and unit costs are the ones
-  saved on the order at the time of sale.
+  saved on the order at the time of sale.' | t }}
 </p>
 @if(error){
 <div class="alert alert-danger" role="alert">{{error}}</div>
 } @if(report){
 <p>
-  Orders: <strong>{{report.ordersCount}}</strong> | Items sold:
+  {{ 'Orders:' | t }}<strong>{{report.ordersCount}}</strong> | Items sold:
   <strong>{{report.itemsSold}}</strong>
 </p>
 @if(report.money){
 <div class="border rounded p-2 mb-2">
   <div>
-    Gross sales (before discounts):
-    <strong>{{report.money.grossSales}} EGP</strong>
+    {{ 'Gross sales (before discounts):' | t }}<strong
+      >{{report.money.grossSales}} EGP</strong
+    >
   </div>
   <div>
-    Discounts and bundle savings:
-    <strong>-{{report.money.discounts}} EGP</strong>
+    {{ 'Discounts and bundle savings:' | t }}<strong
+      >-{{report.money.discounts}} EGP</strong
+    >
   </div>
   <div>
-    Returns: <strong>-{{report.money.returns}} EGP</strong>
-    <span class="text-muted">({{report.money.returnsCount}} return(s))</span>
-  </div>
-  <div>Net sales: <strong>{{report.money.netSales}} EGP</strong></div>
-  <div>
-    Cost of the sold pieces: <strong>{{report.money.costTotal}} EGP</strong>
-  </div>
-  <div>
-    Margin: <strong>{{report.money.margin}} EGP</strong>
+    {{ 'Returns:' | t }}<strong>-{{report.money.returns}} EGP</strong>
     <span class="text-muted"
-      >({{report.money.marginPercent}}% of net sales)</span
+      >{{ '({a}return(s))' | t: { a: report.money.returnsCount } }}</span
+    >
+  </div>
+  <div>
+    {{ 'Net sales:' | t }}<strong>{{report.money.netSales}} EGP</strong>
+  </div>
+  <div>
+    {{ 'Cost of the sold pieces:' | t }}<strong
+      >{{report.money.costTotal}} EGP</strong
+    >
+  </div>
+  <div>
+    {{ 'Margin:' | t }}<strong>{{report.money.margin}} EGP</strong>
+    <span class="text-muted"
+      >{{ '({a}% of net sales)' | t: { a: report.money.marginPercent } }}</span
     >
   </div>
   <div class="text-muted small">{{report.money.note}}</div>
 </div>
 } @if(report.products?.length){
 <h5 class="mt-3">
-  Top selling products <small class="text-muted">(by revenue)</small>
+  {{ 'Top selling products' | t }}<small class="text-muted"
+    >{{ '(by revenue)' | t }}</small
+  >
 </h5>
 @for(p of report.products.slice(0,5); track p.productId){
 <div class="border rounded p-2 mb-2">
   <strong>{{p.name}}</strong>
-  <div>Sold: {{p.quantity}} | Revenue: {{p.total}} EGP</div>
+  <div>{{ 'Sold:{a}| Revenue:{b}EGP' | t: { a: p.quantity, b: p.total } }}</div>
 </div>
 } } @if(report.cancellation){
-<h5 class="mt-3">Cancellation rate</h5>
+<h5 class="mt-3">{{ 'Cancellation rate' | t }}</h5>
 <div class="border rounded p-2 mb-2">
   <div>
-    Orders created in this period: {{report.cancellation.ordersCreated}}
+    {{ 'Orders created in this period:{a}' | t: { a:
+    report.cancellation.ordersCreated } }}
   </div>
   <div>
-    Cancelled by customer: {{report.cancellation.cancelledByUser}} | Cancelled
-    by admin: {{report.cancellation.cancelledByAdmin}} | Rejected:
-    {{report.cancellation.rejected}}
+    {{ 'Cancelled by customer:{a}| Cancelled by admin:{b}| Rejected:{c}' | t: {
+    a: report.cancellation.cancelledByUser, b:
+    report.cancellation.cancelledByAdmin, c: report.cancellation.rejected } }}
   </div>
   <div>
-    Cancellation rate:
-    <strong>{{report.cancellation.cancellationRate}}%</strong>
+    {{ 'Cancellation rate:' | t }}<strong
+      >{{report.cancellation.cancellationRate}}%</strong
+    >
     <span class="text-muted"
-      >(rejected orders are not counted as cancelled)</span
+      >{{ '(rejected orders are not counted as cancelled)' | t }}</span
     >
   </div>
 </div>
 } @if(report.topUsers?.length){
-<h5 class="mt-3">Top customers</h5>
+<h5 class="mt-3">{{ 'Top customers' | t }}</h5>
 @for(u of report.topUsers; track u.email){
 <div class="border rounded p-2 mb-2">
   <strong>{{u.name}}</strong> ({{u.email}})
   <div>
-    Spent: {{u.totalSpent}} EGP | Orders: {{u.totalPurchases}} | Items:
-    {{u.totalQuantity}}
+    {{ 'Spent:{a}EGP | Orders:{b}| Items:{c}' | t: { a: u.totalSpent, b:
+    u.totalPurchases, c: u.totalQuantity } }}
   </div>
 </div>
 } } @if(report.monthlySales?.length){
-<h5 class="mt-3">Sales by month</h5>
+<h5 class="mt-3">{{ 'Sales by month' | t }}</h5>
 @for(m of report.monthlySales; track m.year + '-' + m.month){
 <div class="border rounded p-2 mb-2">
   <strong>{{m.year}}-{{m.month}}</strong>
   <div>
-    Revenue: {{m.totalRevenue}} EGP | Orders: {{m.totalPurchases}} | Items:
-    {{m.totalQuantity}}
+    {{ 'Revenue:{a}EGP | Orders:{b}| Items:{c}' | t: { a: m.totalRevenue, b:
+    m.totalPurchases, c: m.totalQuantity } }}
   </div>
 </div>
 } } }

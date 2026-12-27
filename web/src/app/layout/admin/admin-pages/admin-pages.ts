@@ -2,9 +2,10 @@ import { ChangeDetectorRef, Component, inject, OnInit } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { AdminService } from "../../../core/services/admin-service";
 import { IPage } from "../../../core/models/content.model";
+import { TPipe } from "../../../core/i18n/t.pipe";
 
 @Component({
-  imports: [ReactiveFormsModule],
+  imports: [TPipe, ReactiveFormsModule],
   selector: "app-admin-pages",
   templateUrl: "./admin-pages.html",
 })

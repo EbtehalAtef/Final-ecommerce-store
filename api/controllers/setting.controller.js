@@ -23,6 +23,8 @@ const STORE_KEYS = [
   "heroTitle",
   "heroText",
   "heroImage",
+  "heroImageSummer",
+  "heroImageWinter",
 ];
 
 const removeUploadedFile = (name) => {
@@ -188,23 +190,19 @@ exports.setTax = asyncError(async (req, res) => {
       to: cleared ? "the default (" + rate + "%)" : rate + "%",
     });
   }
-  res
-    .status(200)
-    .json({
-      message: cleared
-        ? "tax rate cleared, the default is used"
-        : "tax rate updated",
-      data: { taxRate: rate },
-    });
+  res.status(200).json({
+    message: cleared
+      ? "tax rate cleared, the default is used"
+      : "tax rate updated",
+    data: { taxRate: rate },
+  });
 });
 
 exports.getReturnWindow = asyncError(async (req, res) => {
-  res
-    .status(200)
-    .json({
-      message: "return window",
-      data: { days: await getReturnWindowDays() },
-    });
+  res.status(200).json({
+    message: "return window",
+    data: { days: await getReturnWindowDays() },
+  });
 });
 
 exports.setReturnWindow = asyncError(async (req, res) => {
@@ -297,3 +295,5 @@ exports.setStore = asyncError(async (req, res) => {
 
 exports.setLogo = saveImage("logo", "LOGO_CHANGED");
 exports.setHeroImage = saveImage("heroImage", "HERO_IMAGE_CHANGED");
+exports.setHeroImageSummer = saveImage("heroImageSummer", "HERO_IMAGE_CHANGED");
+exports.setHeroImageWinter = saveImage("heroImageWinter", "HERO_IMAGE_CHANGED");

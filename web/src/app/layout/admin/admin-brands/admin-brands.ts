@@ -1,6 +1,7 @@
 import { ChangeDetectorRef, Component, inject, OnInit } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { AdminService } from "../../../core/services/admin-service";
+import { TPipe } from "../../../core/i18n/t.pipe";
 
 interface IBrand {
   _id: string;
@@ -10,7 +11,7 @@ interface IBrand {
 }
 
 @Component({
-  imports: [FormsModule],
+  imports: [TPipe, FormsModule],
   selector: "app-admin-brands",
   templateUrl: "./admin-brands.html",
 })

@@ -4,30 +4,30 @@
   [message]="message"
 >
   @if(loading){
-  <div class="alert alert-info">Loading the link...</div>
+  <div class="alert alert-info">{{ 'Loading the link...' | t }}</div>
   } @if(loadError){
-  <div class="alert alert-warning">{{loadError}}</div>
+  <div class="alert alert-warning">{{ loadError | t }}</div>
   } @if(!loading && !loadError){
   <form [formGroup]="socialForm" (ngSubmit)="save()" class="row g-2 mb-4">
     <div class="col-md-3">
       <input
         class="form-control"
         formControlName="name"
-        placeholder="Name (Instagram)"
-        aria-label="Name (Instagram)"
+        [attr.placeholder]="'Name (Instagram)' | t"
+        [attr.aria-label]="'Name (Instagram)' | t"
       />
     </div>
     <div class="col-md-6">
       <input
         class="form-control"
         formControlName="url"
-        placeholder="https://..."
-        aria-label="https://..."
+        [attr.placeholder]="'https://...' | t"
+        [attr.aria-label]="'https://...' | t"
       />
     </div>
     <div class="col-md-2">
       <button class="btn btn-primary" type="submit" [disabled]="saving">
-        Save
+        {{ 'Save' | t }}
       </button>
     </div>
   </form>

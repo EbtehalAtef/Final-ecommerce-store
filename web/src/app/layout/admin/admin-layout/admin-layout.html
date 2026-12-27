@@ -1,20 +1,24 @@
 <div class="container">
   @if(!auth.isAdmin){
   <div class="panel">
-    <p class="mb-0">This area is for admins only. <a routerLink="/login">Login</a></p>
+    <p class="mb-0">
+      {{ 'This area is for admins only.' | t }}<a routerLink="/login"
+        >{{ 'Login' | t }}</a
+      >
+    </p>
   </div>
   } @else{
   <div class="admin-shell">
     <aside class="admin-side">
-      <p class="side-brand">Admin</p>
+      <p class="side-brand">{{ 'Admin' | t }}</p>
       <ul class="nav">
-        <li><span class="nav-link disabled">Catalogue</span></li>
+        <li><span class="nav-link disabled">{{ 'Catalogue' | t }}</span></li>
         <li>
           <a
             class="nav-link"
             routerLink="/admin/dashboard"
             routerLinkActive="active"
-            >Dashboard</a
+            >{{ 'Dashboard' | t }}</a
           >
         </li>
         <li>
@@ -22,7 +26,7 @@
             class="nav-link"
             routerLink="/admin/products"
             routerLinkActive="active"
-            >Products</a
+            >{{ 'Products' | t }}</a
           >
         </li>
         <li>
@@ -30,7 +34,7 @@
             class="nav-link"
             routerLink="/admin/categories"
             routerLinkActive="active"
-            >Categories</a
+            >{{ 'Categories' | t }}</a
           >
         </li>
         <li>
@@ -38,7 +42,7 @@
             class="nav-link"
             routerLink="/admin/home-sections"
             routerLinkActive="active"
-            >Home sections</a
+            >{{ 'Home sections' | t }}</a
           >
         </li>
         <li>
@@ -46,16 +50,16 @@
             class="nav-link"
             routerLink="/admin/inventory"
             routerLinkActive="active"
-            >Inventory</a
+            >{{ 'Inventory' | t }}</a
           >
         </li>
-        <li><span class="nav-link disabled">Orders</span></li>
+        <li><span class="nav-link disabled">{{ 'Orders' | t }}</span></li>
         <li>
           <a
             class="nav-link"
             routerLink="/admin/orders"
             routerLinkActive="active"
-            >Orders</a
+            >{{ 'Orders' | t }}</a
           >
         </li>
         <li>
@@ -63,7 +67,7 @@
             class="nav-link"
             routerLink="/admin/returns"
             routerLinkActive="active"
-            >Returns</a
+            >{{ 'Returns' | t }}</a
           >
         </li>
         <li>
@@ -71,7 +75,7 @@
             class="nav-link"
             routerLink="/admin/reviews"
             routerLinkActive="active"
-            >Reviews</a
+            >{{ 'Reviews' | t }}</a
           >
         </li>
         <li>
@@ -79,16 +83,16 @@
             class="nav-link"
             routerLink="/admin/messages"
             routerLinkActive="active"
-            >Messages</a
+            >{{ 'Messages' | t }}</a
           >
         </li>
-        <li><span class="nav-link disabled">Marketing</span></li>
+        <li><span class="nav-link disabled">{{ 'Marketing' | t }}</span></li>
         <li>
           <a
             class="nav-link"
             routerLink="/admin/brands"
             routerLinkActive="active"
-            >Brands</a
+            >{{ 'Brands' | t }}</a
           >
         </li>
         <li>
@@ -96,7 +100,7 @@
             class="nav-link"
             routerLink="/admin/bundles"
             routerLinkActive="active"
-            >Bundles</a
+            >{{ 'Bundles' | t }}</a
           >
         </li>
         <li>
@@ -104,7 +108,7 @@
             class="nav-link"
             routerLink="/admin/offers"
             routerLinkActive="active"
-            >Offers</a
+            >{{ 'Offers' | t }}</a
           >
         </li>
         <li>
@@ -112,12 +116,15 @@
             class="nav-link"
             routerLink="/admin/social"
             routerLinkActive="active"
-            >Social</a
+            >{{ 'Social' | t }}</a
           >
         </li>
         <li>
-          <a class="nav-link" routerLink="/admin/pages" routerLinkActive="active"
-            >Pages</a
+          <a
+            class="nav-link"
+            routerLink="/admin/pages"
+            routerLinkActive="active"
+            >{{ 'Pages' | t }}</a
           >
         </li>
         <li>
@@ -125,13 +132,13 @@
             >FAQ</a
           >
         </li>
-        <li><span class="nav-link disabled">Reports</span></li>
+        <li><span class="nav-link disabled">{{ 'Reports' | t }}</span></li>
         <li>
           <a
             class="nav-link"
             routerLink="/admin/reports"
             routerLinkActive="active"
-            >Reports</a
+            >{{ 'Reports' | t }}</a
           >
         </li>
         <li>
@@ -139,26 +146,29 @@
             class="nav-link"
             routerLink="/admin/report"
             routerLinkActive="active"
-            >Sales report</a
+            >{{ 'Sales report' | t }}</a
           >
         </li>
-        <li><span class="nav-link disabled">Settings</span></li>
+        <li><span class="nav-link disabled">{{ 'Settings' | t }}</span></li>
         <li>
           <a
             class="nav-link"
             routerLink="/admin/season"
             routerLinkActive="active"
-            >Season</a
+            >{{ 'Season' | t }}</a
           >
         </li>
         <li>
           <a class="nav-link" routerLink="/admin/tax" routerLinkActive="active"
-            >Tax</a
+            >{{ 'Tax' | t }}</a
           >
         </li>
         <li>
-          <a class="nav-link" routerLink="/admin/audit" routerLinkActive="active"
-            >Audit log</a
+          <a
+            class="nav-link"
+            routerLink="/admin/audit"
+            routerLinkActive="active"
+            >{{ 'Audit log' | t }}</a
           >
         </li>
         <li>
@@ -166,7 +176,7 @@
             class="nav-link"
             routerLink="/admin/settings"
             routerLinkActive="active"
-            >Store settings</a
+            >{{ 'Store settings' | t }}</a
           >
         </li>
       </ul>

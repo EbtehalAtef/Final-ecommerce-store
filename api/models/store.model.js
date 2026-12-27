@@ -11,6 +11,8 @@ const storeSchema = new mongoose.Schema(
     heroTitle: { type: String, default: "" },
     heroText: { type: String, default: "" },
     heroImage: { type: String, default: "" },
+    heroImageSummer: { type: String, default: "" },
+    heroImageWinter: { type: String, default: "" },
   },
   {
     timestamps: true,

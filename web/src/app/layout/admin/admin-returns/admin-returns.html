@@ -1,32 +1,32 @@
-<h3>Returns and refunds</h3>
+<h3>{{ 'Returns and refunds' | t }}</h3>
 @if(message){
 <div class="alert alert-danger" role="alert">{{message}}</div>
 } @if(ok){
 <div class="alert alert-success">{{ok}}</div>
 } @if(loadError){
-<div class="alert alert-warning">{{loadError}}</div>
+<div class="alert alert-warning">{{ loadError | t }}</div>
 } @if(refundsError){
-<div class="alert alert-warning">{{refundsError}}</div>
+<div class="alert alert-warning">{{ refundsError | t }}</div>
 }
 
-<h5 class="mt-3">Return requests</h5>
+<h5 class="mt-3">{{ 'Return requests' | t }}</h5>
 <div class="mb-2">
   <select
     class="form-select form-select-sm d-inline"
     style="width: 180px"
     (change)="filter($event)"
-    aria-label="Filter the returns by status"
+    [attr.aria-label]="'Filter the returns by status' | t"
   >
-    <option value="">All the statuses</option>
+    <option value="">{{ 'All the statuses' | t }}</option>
     @for(s of statuses; track s){
     <option [value]="s">{{s}}</option>
     }
   </select>
 </div>
 @if(returnsLoading){
-<p class="text-muted">Loading the return requests...</p>
+<p class="text-muted">{{ 'Loading the return requests...' | t }}</p>
 } @else if(returnsList.length == 0 && !loadError){
-<div class="alert alert-info">No return requests.</div>
+<div class="alert alert-info">{{ 'No return requests.' | t }}</div>
 } @for(r of returnsList; track r._id){
 <div class="border rounded p-3 mb-2">
   <div>
@@ -35,15 +35,21 @@
   </div>
   <ul class="mb-1 small">
     @for(i of r.items; track i.productId){
-    <li>{{i.name}} x {{i.quantity}} at {{i.price}} EGP</li>
+    <li>
+      {{ '{a}x{b}at{c}EGP' | t: { a: i.name, b: i.quantity, c: i.price } }}
+    </li>
     }
   </ul>
-  <div class="small text-muted">The customer wrote: {{r.reason}}</div>
+  <div class="small text-muted">
+    {{ 'The customer wrote:{a}' | t: { a: r.reason } }}
+  </div>
   @if(r.adminNote){
-  <div class="small text-muted">Your note: {{r.adminNote}}</div>
+  <div class="small text-muted">
+    {{ 'Your note:{a}' | t: { a: r.adminNote } }}
+  </div>
   }
   <details class="mt-1">
-    <summary class="small text-muted">History</summary>
+    <summary class="small text-muted">{{ 'History' | t }}</summary>
     <ul class="small mb-0">
       @for(h of r.history; track $index){
       <li>
@@ -56,9 +62,9 @@
   @if(r.status == 'Requested' || r.status == 'Approved'){
   <input
     class="form-control form-control-sm mt-2"
-    placeholder="A note for the history (optional)"
+    [attr.placeholder]="'A note for the history (optional)' | t"
     (input)="setNote(r,$event)"
-    aria-label="A note for the history (optional)"
+    [attr.aria-label]="'A note for the history (optional)' | t"
   />
   } @if(r.status == 'Requested'){
   <button
@@ -66,21 +72,21 @@
     [disabled]="!!busyReturn"
     (click)="decide(r,'Approved')"
   >
-    Accept
+    {{ 'Accept' | t }}
   </button>
   <button
     class="btn btn-sm btn-danger mt-2"
     [disabled]="!!busyReturn"
     (click)="decide(r,'Rejected')"
   >
-    Refuse
+    {{ 'Refuse' | t }}
   </button>
   } @if(r.status == 'Approved'){
   <div class="mt-2">
     @for(i of r.items; track i.productId){
     <label class="small me-2"
-      >{{i.name}} ({{i.quantity}} back, how many broken?)
-      <input
+      >{{ '{a}({b}back, how many broken?)' | t: { a: i.name, b: i.quantity }
+      }}<input
         type="number"
         class="form-control form-control-sm d-inline"
         style="width: 70px"
@@ -114,7 +120,7 @@
       [disabled]="!!busyReturn || !!damagedProblem(r)"
       (click)="decide(r,'Received')"
     >
-      The goods are back
+      {{ 'The goods are back' | t }}
     </button>
   </div>
   }
@@ -126,21 +132,21 @@
   (pageChange)="changePage($event)"
 ></app-pager>
 
-<h5 class="mt-4">Refunds to pay</h5>
+<h5 class="mt-4">{{ 'Refunds to pay' | t }}</h5>
 @if(refundsLoading){
-<p class="text-muted">Loading the refunds...</p>
+<p class="text-muted">{{ 'Loading the refunds...' | t }}</p>
 } @else if(refundsList.length == 0 && !refundsError){
-<div class="alert alert-info">No refunds.</div>
+<div class="alert alert-info">{{ 'No refunds.' | t }}</div>
 } @if(refundsList.length > 0){
 <div class="table-responsive">
   <table class="table table-sm">
     <thead>
       <tr>
-        <th>Order</th>
-        <th>Amount</th>
-        <th>Method</th>
-        <th>Status</th>
-        <th>Tries</th>
+        <th>{{ 'Order' | t }}</th>
+        <th>{{ 'Amount' | t }}</th>
+        <th>{{ 'Method' | t }}</th>
+        <th>{{ 'Status' | t }}</th>
+        <th>{{ 'Tries' | t }}</th>
         <th></th>
       </tr>
     </thead>
@@ -168,20 +174,20 @@
           @if(f.status != 'Paid'){
           <input
             class="form-control form-control-sm mb-1"
-            placeholder="Transfer / receipt number (required for transfers)"
+            [attr.placeholder]="'Transfer / receipt number (required for transfers)' | t"
             (input)="setReference(f,$event)"
-            aria-label="Transfer / receipt number (required for transfers)"
+            [attr.aria-label]="'Transfer / receipt number (required for transfers)' | t"
           />
           <button
             class="btn btn-sm btn-success"
             [disabled]="!!busyRefund"
             (click)="pay(f)"
           >
-            Mark paid
+            {{ 'Mark paid' | t }}
           </button>
           } @if(f.attempts.length > 0){
           <details class="mt-1">
-            <summary class="small text-muted">Tries</summary>
+            <summary class="small text-muted">{{ 'Tries' | t }}</summary>
             <ul class="small mb-0">
               @for(a of f.attempts; track $index){
               <li>

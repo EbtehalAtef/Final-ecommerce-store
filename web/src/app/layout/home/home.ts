@@ -20,6 +20,7 @@ import { ProductCard } from "../products/product-card/product-card";
 import { RouterLink } from "@angular/router";
 import { environment } from "../../../environments/environment";
 import { TPipe } from "../../core/i18n/t.pipe";
+import { ThemeService } from "../../core/theme-service";
 
 @Component({
   imports: [TPipe, ProductCard, ReactiveFormsModule, RouterLink],
@@ -30,11 +31,6 @@ import { TPipe } from "../../core/i18n/t.pipe";
 export class Home implements OnInit {
   sectionsList: IHomeSection[] = [];
   categoriesList: ICategory[] = [];
-  newArrivals: IHomeSection[] = [];
-  bestSellers: IHomeSection[] = [];
-  seasonal: IHomeSection[] = [];
-  offers: IHomeSection[] = [];
-  others: IHomeSection[] = [];
   testimonialsList: ITestimonial[] = [];
   message = "";
   messageKind: "ok" | "bad" = "ok";
@@ -48,6 +44,8 @@ export class Home implements OnInit {
     heroTitle: "",
     heroText: "",
     heroImage: "",
+    heroImageSummer: "",
+    heroImageWinter: "",
   };
   staticURL = environment.filesURL;
   heroBroken = "";
@@ -74,6 +72,7 @@ export class Home implements OnInit {
   sendingReview = false;
   private _cdr = inject(ChangeDetectorRef);
   private _seo = inject(SeoService);
+  private _theme = inject(ThemeService);
 
   ngOnInit(): void {
     this._contentService.getStoreData().subscribe({
@@ -110,13 +109,11 @@ export class Home implements OnInit {
     this._homeService.getHome().subscribe({
       next: (res) => {
         this.sectionsList = res.data;
-        this.splitSections();
         this.reviewForm.patchValue({ name: this.auth.user?.name || "" });
         this._cdr.detectChanges();
       },
       error: (err) => {
         this.sectionsList = [];
-        this.splitSections();
         this.loadError =
           err.error?.error || "could not load the products on the home page";
         this._cdr.detectChanges();
@@ -144,23 +141,62 @@ export class Home implements OnInit {
       .slice(0, 3);
   }
 
-  private splitSections() {
-    const filled = this.sectionsList.filter(
-      (s) => (s.products || []).length > 0,
+  private get shownSections(): IHomeSection[] {
+    const theme = this._theme.theme();
+    return this.sectionsList.filter(
+      (s) =>
+        (s.products || []).length > 0 &&
+        (!s.season || s.season == "all" || s.season == theme),
     );
-    const of = (test: (text: string) => boolean) =>
-      filled.filter((s) => test(String(s.slug || s.title || "").toLowerCase()));
-    this.newArrivals = of((t) => /new|arrival/.test(t));
-    this.bestSellers = of((t) => /best|seller|top|popular/.test(t));
-    this.seasonal = of((t) => /season/.test(t));
-    this.offers = of((t) => /offer|sale|discount|deal/.test(t));
+  }
+
+  private of(test: (text: string) => boolean): IHomeSection[] {
+    return this.shownSections.filter((s) =>
+      test(String(s.slug || s.title || "").toLowerCase()),
+    );
+  }
+
+  get newArrivals(): IHomeSection[] {
+    return this.of((t) => /new|arrival/.test(t));
+  }
+
+  get bestSellers(): IHomeSection[] {
+    return this.of((t) => /best|seller|top|popular/.test(t));
+  }
+
+  get seasonal(): IHomeSection[] {
+    return this.of((t) => /season/.test(t));
+  }
+
+  get offers(): IHomeSection[] {
+    return this.of((t) => /offer|sale|discount|deal/.test(t));
+  }
+
+  get others(): IHomeSection[] {
     const placed = [
       ...this.newArrivals,
       ...this.bestSellers,
       ...this.seasonal,
       ...this.offers,
     ];
-    this.others = filled.filter((s) => !placed.includes(s));
+    return this.shownSections.filter((s) => !placed.includes(s));
+  }
+
+  get heroSrc(): string {
+    const theme = this._theme.theme();
+    const picked =
+      theme == "winter"
+        ? this.store.heroImageWinter || this.store.heroImage
+        : this.store.heroImageSummer || this.store.heroImage;
+    return picked ? this.staticURL + picked : "";
+  }
+
+  get hasHero(): boolean {
+    return !!(
+      this.store.heroImageSummer ||
+      this.store.heroImageWinter ||
+      this.store.heroImage
+    );
   }
 
   addToCart(product: IProduct) {

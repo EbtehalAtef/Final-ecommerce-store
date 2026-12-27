@@ -8,6 +8,17 @@ const AppError = require("../utils/appError.util");
 const { record } = require("../utils/audit.util");
 const asyncError = require("../utils/catchAsync.util");
 
+const cleanSeason = (value) => {
+  if (value === undefined || value === null || value === "") {
+    return undefined;
+  }
+  const season = String(value).toLowerCase();
+  if (!["summer", "winter", "all"].includes(season)) {
+    throw new AppError("season must be summer, winter or all", 400);
+  }
+  return season;
+};
+
 const cleanProducts = async (products) => {
   if (
     !Array.isArray(products) ||
@@ -31,12 +42,25 @@ const cleanProducts = async (products) => {
 };
 
 exports.getHome = asyncError(async (req, res) => {
-  const mySections = await HomeSection.find({
+  const currentSeason = await getCurrentSeason();
+  const activeSeason =
+    currentSeason === "Winter"
+      ? "winter"
+      : currentSeason === "Summer"
+        ? "summer"
+        : null;
+  const foundSections = await HomeSection.find({
     isDeleted: false,
     isVisible: true,
   }).sort({ sortOrder: 1, createdAt: 1 });
+  const mySections = foundSections.filter(
+    (sec) =>
+      !activeSeason ||
+      !sec.season ||
+      sec.season === "all" ||
+      sec.season === activeSeason,
+  );
   const data = [];
-  const currentSeason = await getCurrentSeason();
   const wanted = [
     ...new Set(
       mySections
@@ -67,6 +91,7 @@ exports.getHome = asyncError(async (req, res) => {
         _id: section._id,
         title: section.title,
         slug: section.slug,
+        season: section.season || "all",
         products: shown,
       });
     }
@@ -102,6 +127,7 @@ exports.getAllSections = asyncError(async (req, res) => {
 
 exports.addSection = asyncError(async (req, res) => {
   const { title, slug, products, isVisible, sortOrder } = req.body;
+  const season = cleanSeason(req.body.season);
   if (
     sortOrder !== undefined &&
     sortOrder !== "" &&
@@ -120,6 +146,7 @@ exports.addSection = asyncError(async (req, res) => {
     title,
     slug,
     products: cleaned ? cleaned.list : undefined,
+    season: season === undefined ? "all" : season,
     isVisible,
     sortOrder:
       sortOrder === undefined || sortOrder === "" ? 0 : Number(sortOrder),
@@ -136,6 +163,7 @@ exports.addSection = asyncError(async (req, res) => {
 
 exports.updateSection = asyncError(async (req, res) => {
   const { title, slug, products, isVisible, sortOrder } = req.body;
+  const season = cleanSeason(req.body.season);
   if (
     sortOrder !== undefined &&
     sortOrder !== "" &&
@@ -165,6 +193,9 @@ exports.updateSection = asyncError(async (req, res) => {
   }
   if (cleaned) {
     mySection.products = cleaned.list;
+  }
+  if (season !== undefined) {
+    mySection.season = season;
   }
   if (isVisible !== undefined) {
     mySection.isVisible = isVisible;

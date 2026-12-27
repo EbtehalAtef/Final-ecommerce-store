@@ -11,9 +11,10 @@ import { Subscription } from "rxjs";
 import { AdminService } from "../../../core/services/admin-service";
 import { AdminForm } from "../../../shared/admin-form/admin-form";
 import { IFaq } from "../../../core/models/content.model";
+import { TPipe } from "../../../core/i18n/t.pipe";
 
 @Component({
-  imports: [AdminForm, ReactiveFormsModule, RouterLink],
+  imports: [TPipe, AdminForm, ReactiveFormsModule, RouterLink],
   selector: "app-admin-faq-edit",
   templateUrl: "./admin-faq-edit.html",
 })

@@ -4,9 +4,10 @@ import { Router, RouterLink } from "@angular/router";
 import { AdminService } from "../../../core/services/admin-service";
 import { AdminForm } from "../../../shared/admin-form/admin-form";
 import { ContentService } from "../../../core/services/content-service";
+import { TPipe } from "../../../core/i18n/t.pipe";
 
 @Component({
-  imports: [AdminForm, ReactiveFormsModule, RouterLink],
+  imports: [TPipe, AdminForm, ReactiveFormsModule, RouterLink],
   selector: "app-admin-social-add",
   templateUrl: "./admin-social-add.html",
 })

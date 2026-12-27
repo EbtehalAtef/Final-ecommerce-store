@@ -1,18 +1,23 @@
 <div class="d-flex align-items-center justify-content-between mb-3">
-  <h3 class="mb-0">{{title}}</h3>
+  <h3 class="mb-0">{{ title | t }}</h3>
   <a class="btn btn-outline-secondary" [routerLink]="listPath"
-    >Back to the list</a
+    >{{ 'Back to the list' | t }}</a
   >
 </div>
 @if(loading){
-<div class="alert alert-info" role="status">Loading the {{entityLabel}}...</div>
+<div class="alert alert-info" role="status">
+  {{ 'Loading the {name}...' | t: { name: (entityLabel | t) } }}
+</div>
 } @if(loadError){
-<div class="alert alert-warning" role="alert">{{loadError}}</div>
+<div class="alert alert-warning" role="alert">{{ loadError | t }}</div>
 } @if(message){
-<div class="alert alert-danger" role="alert">{{message}}</div>
+<div class="alert alert-danger" role="alert">{{ message | t }}</div>
 } @if(record){
 <div class="border rounded p-3 mb-3">
-  <p class="mb-2">Are you sure you want to delete this {{entityLabel}}?</p>
+  <p class="mb-2">
+    {{ 'Are you sure you want to delete this {name}?' | t: { name: (entityLabel
+    | t) } }}
+  </p>
   @if(details(); as tpl){
   <ng-container
     [ngTemplateOutlet]="tpl"
@@ -28,7 +33,8 @@
   [disabled]="pending"
   [attr.aria-busy]="pending"
 >
-  {{pending ? 'Deleting...' : 'Yes, delete this ' + entityLabel}}
+  {{ (pending ? 'Deleting...' : 'Yes, delete this {name}') | t: { name:
+  (entityLabel | t) } }}
 </button>
-<a class="btn btn-secondary ms-1" [routerLink]="listPath">Cancel</a>
+<a class="btn btn-secondary ms-1" [routerLink]="listPath">{{ 'Cancel' | t }}</a>
 }

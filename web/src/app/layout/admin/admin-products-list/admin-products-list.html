@@ -1,14 +1,16 @@
 <div class="d-flex align-items-center justify-content-between mb-3">
-  <h3 class="mb-0">Products</h3>
-  <a class="btn btn-primary" routerLink="/admin/products/add">Add product</a>
+  <h3 class="mb-0">{{ 'Products' | t }}</h3>
+  <a class="btn btn-primary" routerLink="/admin/products/add"
+    >{{ 'Add product' | t }}</a
+  >
 </div>
 @if(message){
 <div class="alert alert-danger" role="alert">{{message}}</div>
 } @if(loading){
-<p class="text-muted">Loading the products...</p>
+<p class="text-muted">{{ 'Loading the products...' | t }}</p>
 } @else if(productsList.length == 0 && !message){
 <div class="alert alert-info">
-  No products yet. Use "Add product" to add the first one.
+  {{ 'No products yet. Use "Add product" to add the first one.' | t }}
 </div>
 }
 <div class="table-responsive">
@@ -16,12 +18,12 @@
     <thead>
       <tr>
         <th></th>
-        <th>Name</th>
+        <th>{{ 'Name' | t }}</th>
         <th>SKU</th>
-        <th>Brand</th>
-        <th>Price</th>
-        <th>Stock</th>
-        <th>Available</th>
+        <th>{{ 'Brand' | t }}</th>
+        <th>{{ 'Price' | t }}</th>
+        <th>{{ 'Stock' | t }}</th>
+        <th>{{ 'Available' | t }}</th>
         <th></th>
       </tr>
     </thead>
@@ -44,16 +46,16 @@
           <s class="text-muted">{{p.compareAtPrice}}</s> }
         </td>
         <td>{{p.stock}}</td>
-        <td>{{p.isAvailable}}</td>
+        <td>{{ (p.isAvailable ? 'yes' : 'no') | t }}</td>
         <td>
           <a
             class="btn btn-sm btn-outline-primary me-1"
             [routerLink]="['/admin/products/edit',p._id]"
-            >Edit</a
+            >{{ 'Edit' | t }}</a
           ><a
             class="btn btn-sm btn-danger"
             [routerLink]="['/admin/products/delete',p._id]"
-            >Delete</a
+            >{{ 'Delete' | t }}</a
           >
         </td>
       </tr>

@@ -1,5 +1,5 @@
 <div class="d-flex align-items-center justify-content-between mb-3">
-  <h3 class="mb-0">Brands</h3>
+  <h3 class="mb-0">{{ 'Brands' | t }}</h3>
 </div>
 @if(message){
 <div class="alert alert-danger" role="alert">{{message}}</div>
@@ -8,10 +8,10 @@
 }
 
 <div class="panel mb-3">
-  <h4 class="h6">Add a brand</h4>
+  <h4 class="h6">{{ 'Add a brand' | t }}</h4>
   <div class="row g-2 align-items-end">
     <div class="col-sm-4">
-      <label class="form-label" for="brand-name">Name</label>
+      <label class="form-label" for="brand-name">{{ 'Name' | t }}</label>
       <input
         id="brand-name"
         class="form-control"
@@ -20,13 +20,15 @@
       />
     </div>
     <div class="col-sm-4">
-      <label class="form-label" for="brand-slug">Slug (optional)</label>
+      <label class="form-label" for="brand-slug"
+        >{{ 'Slug (optional)' | t }}</label
+      >
       <input
         id="brand-slug"
         class="form-control"
         [(ngModel)]="slug"
         maxlength="60"
-        placeholder="made from the name"
+        [attr.placeholder]="'made from the name' | t"
       />
     </div>
     <div class="col-sm-4">
@@ -36,21 +38,23 @@
         [disabled]="!name.trim() || !!brandBusy"
         (click)="add()"
       >
-        {{brandBusy == 'add' ? 'Adding...' : 'Add brand'}}
+        {{ (brandBusy == 'add' ? 'Adding...' : 'Add brand') | t }}
       </button>
     </div>
   </div>
 </div>
 
 @if(loading){
-<p class="text-muted">Loading the brands...</p>
+<p class="text-muted">{{ 'Loading the brands...' | t }}</p>
 } @else if(brands.length == 0 && !message){
-<div class="alert alert-info">No brands yet. Add the first one above.</div>
+<div class="alert alert-info">
+  {{ 'No brands yet. Add the first one above.' | t }}
+</div>
 } @for(b of brands; track b._id){ @if(editingId == b._id){
 <div class="border rounded p-2 mb-2">
   <div class="row g-2 align-items-end">
     <div class="col-sm-4">
-      <label class="form-label">Name</label>
+      <label class="form-label">{{ 'Name' | t }}</label>
       <input
         class="form-control"
         [(ngModel)]="editName"
@@ -59,7 +63,7 @@
       />
     </div>
     <div class="col-sm-4">
-      <label class="form-label">Slug</label>
+      <label class="form-label">{{ 'Slug' | t }}</label>
       <input
         class="form-control"
         [(ngModel)]="editSlug"
@@ -74,7 +78,7 @@
         [disabled]="!editName.trim() || !!brandBusy"
         (click)="saveEdit(b)"
       >
-        {{brandBusy == b._id ? 'Saving...' : 'Save'}}
+        {{ (brandBusy == b._id ? 'Saving...' : 'Save') | t }}
       </button>
       <button
         class="btn btn-outline-secondary"
@@ -82,7 +86,7 @@
         [disabled]="!!brandBusy"
         (click)="cancelEdit()"
       >
-        Cancel
+        {{ 'Cancel' | t }}
       </button>
     </div>
   </div>
@@ -92,8 +96,8 @@
   class="border rounded p-2 mb-2 d-flex align-items-center justify-content-between"
 >
   <span
-    ><strong>{{b.name}}</strong> <span class="text-muted">({{b.slug}})</span> -
-    {{b.products}} product(s)</span
+    ><strong>{{b.name}}</strong> <span class="text-muted">({{b.slug}})</span>{{
+    '-{a}product(s)' | t: { a: b.products } }}</span
   >
   <span class="d-flex gap-2">
     <button
@@ -102,7 +106,7 @@
       [disabled]="!!brandBusy"
       (click)="startEdit(b)"
     >
-      Edit
+      {{ 'Edit' | t }}
     </button>
     <button
       class="btn btn-sm btn-danger"
@@ -111,7 +115,7 @@
       [title]="b.products > 0 ? 'Move the products of this brand to another brand first' : ''"
       (click)="remove(b)"
     >
-      {{brandBusy == b._id ? 'Deleting...' : 'Delete'}}
+      {{ (brandBusy == b._id ? 'Deleting...' : 'Delete') | t }}
     </button>
   </span>
 </div>

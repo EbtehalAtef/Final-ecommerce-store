@@ -1,6 +1,7 @@
 import { ChangeDetectorRef, Component, inject, OnInit } from "@angular/core";
 import { FormsModule } from "@angular/forms";
 import { AdminService } from "../../../core/services/admin-service";
+import { TPipe } from "../../../core/i18n/t.pipe";
 
 interface ICoupon {
   _id: string;
@@ -31,7 +32,7 @@ interface IProductRow {
 }
 
 @Component({
-  imports: [FormsModule],
+  imports: [TPipe, FormsModule],
   selector: "app-admin-offers",
   templateUrl: "./admin-offers.html",
 })

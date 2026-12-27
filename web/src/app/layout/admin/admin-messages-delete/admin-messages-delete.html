@@ -10,7 +10,9 @@
 >
   <ng-template #details let-r>
     <div><strong>{{r.name}}</strong> ({{r.email}}) - {{r.status}}</div>
-    <div class="small text-muted">Received: {{cairoDate(r.createdAt)}}</div>
+    <div class="small text-muted">
+      {{ 'Received:{a}' | t: { a: cairoDate(r.createdAt) } }}
+    </div>
     <p class="mb-0 mt-2">{{r.message}}</p>
   </ng-template>
 </app-confirm-delete>

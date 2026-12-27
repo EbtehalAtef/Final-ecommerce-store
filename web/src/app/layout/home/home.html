@@ -1,11 +1,11 @@
 <div class="container">
   @if(loadError){
   <div class="alert alert-warning" role="alert">{{loadError}}</div>
-  } @if(store.heroTitle || store.heroText || store.heroImage){
+  } @if(store.heroTitle || store.heroText || hasHero){
   <section class="hero">
     <div
       class="hero-inner"
-      [class.hero-inner-solo]="!store.heroImage || heroBroken === store.heroImage"
+      [class.hero-inner-solo]="!hasHero || heroBroken === heroSrc"
     >
       <div class="hero-copy">
         <p class="campaign-line">
@@ -29,12 +29,12 @@
           >
         </div>
       </div>
-      @if(store.heroImage && heroBroken !== store.heroImage){
+      @if(hasHero && heroBroken !== heroSrc){
       <div class="hero-media">
         <img
-          [src]="staticURL + store.heroImage"
+          [src]="heroSrc"
           [alt]="store.heroTitle || store.storeName"
-          (error)="heroBroken = store.heroImage"
+          (error)="heroBroken = heroSrc"
         />
         <span class="hero-stamp">{{store.storeName}}</span>
       </div>
@@ -233,7 +233,10 @@
     <div class="review-grid">
       @for(t of testimonialsList; track t._id){
       <figure class="review-card">
-        <div class="review-stars" [attr.aria-label]="'{rank} out of 5' | t: { rank: t.rank }">
+        <div
+          class="review-stars"
+          [attr.aria-label]="'{rank} out of 5' | t: { rank: t.rank }"
+        >
           @for(star of [1,2,3,4,5]; track star){
           <span [class.on]="star <= t.rank" aria-hidden="true">★</span>
           }
@@ -254,7 +257,11 @@
     @if(reviewMessage){
     <div class="alert alert-info" role="status">{{reviewMessage}}</div>
     }
-    <form [formGroup]="reviewForm" (ngSubmit)="sendReview()" class="narrow-form">
+    <form
+      [formGroup]="reviewForm"
+      (ngSubmit)="sendReview()"
+      class="narrow-form"
+    >
       <label class="form-label" for="review-name">{{ 'Your name' | t }}</label>
       <input
         id="review-name"
@@ -277,7 +284,9 @@
         <option [value]="2">{{ '2 stars' | t }}</option>
         <option [value]="1">{{ '1 star' | t }}</option>
       </select>
-      <label class="form-label" for="review-message">{{ 'Your review' | t }}</label>
+      <label class="form-label" for="review-message"
+        >{{ 'Your review' | t }}</label
+      >
       <textarea
         id="review-message"
         class="form-control mb-2"
@@ -303,10 +312,8 @@
     <p class="eyebrow">{{ 'Newsletter' | t }}</p>
     <h2>{{ 'New arrivals and offers, first' | t }}</h2>
     <p>
-      {{
-        'Write to us and we will add you to the list. You can leave it at any time.'
-          | t
-      }}
+      {{ 'Write to us and we will add you to the list. You can leave it at any
+      time.' | t }}
     </p>
     @if(store.contactEmail){
     <a

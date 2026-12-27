@@ -10,18 +10,19 @@
 >
   <ng-template #details let-r>
     <div><strong>{{r.name}}</strong></div>
-    <div class="small text-muted">Slug: {{r.slug}}</div>
+    <div class="small text-muted">{{ 'Slug:{a}' | t: { a: r.slug } }}</div>
     <div class="small text-muted">
-      Parent: {{parentLabel}} | Visible: {{r.isVisible}}
+      {{ 'Parent:{a}| Visible:{b}' | t: { a: parentLabel, b: r.isVisible } }}
     </div>
     @if(!r.parent){
     <div class="small text-muted">
-      If this main category has subcategories, they are deleted with it.
+      {{ 'If this main category has subcategories, they are deleted with it.' |
+      t }}
     </div>
     }
     <div class="small text-muted">
-      A category that still has products can not be deleted: move or delete its
-      products first.
+      {{ 'A category that still has products can not be deleted: move or delete
+      its products first.' | t }}
     </div>
   </ng-template>
 </app-confirm-delete>

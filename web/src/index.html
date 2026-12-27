@@ -91,6 +91,9 @@
               b.getAttribute("data-season-set") === season ? "true" : "false",
             );
           });
+          window.dispatchEvent(
+            new CustomEvent("store-season-change", { detail: season }),
+          );
         }
         buttons.forEach(function (b) {
           b.addEventListener("click", function () {
@@ -101,7 +104,9 @@
             } catch (e) {}
           });
         });
-        paint(root.getAttribute("data-season") === "winter" ? "winter" : "summer");
+        paint(
+          root.getAttribute("data-season") === "winter" ? "winter" : "summer",
+        );
 
         var langButtons = document.querySelectorAll("[data-lang-set]");
         function paintLang(lang) {

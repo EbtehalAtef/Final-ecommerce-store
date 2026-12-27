@@ -1,37 +1,37 @@
 <div class="products-head">
   <div>
-    <p class="eyebrow">Overview</p>
-    <h1>Dashboard</h1>
+    <p class="eyebrow">{{ 'Overview' | t }}</p>
+    <h1>{{ 'Dashboard' | t }}</h1>
   </div>
 </div>
 @if(loadError){
 <div class="alert alert-warning" role="alert">
-  {{loadError}}
+  {{ loadError | t }}
   <button class="btn btn-sm btn-link" type="button" (click)="load()">
-    Try again
+    {{ 'Try again' | t }}
   </button>
 </div>
 } @if(data){
 <div class="stat-grid">
   <div class="stat">
-    <p>Orders</p>
+    <p>{{ 'Orders' | t }}</p>
     <div class="value">{{data.orders.count}}</div>
   </div>
   <div class="stat">
-    <p>Reviews waiting</p>
+    <p>{{ 'Reviews waiting' | t }}</p>
     <div class="value">{{data.pendingTestimonials.count}}</div>
   </div>
   <div class="stat">
-    <p>New messages</p>
+    <p>{{ 'New messages' | t }}</p>
     <div class="value">{{data.unseenMessages.count}}</div>
   </div>
 </div>
 <div class="strip-head">
   <div>
-    <p class="eyebrow">Latest</p>
-    <h2>Recent orders</h2>
+    <p class="eyebrow">{{ 'Latest' | t }}</p>
+    <h2>{{ 'Recent orders' | t }}</h2>
   </div>
-  <a class="link-arrow" routerLink="/admin/orders">All orders</a>
+  <a class="link-arrow" routerLink="/admin/orders">{{ 'All orders' | t }}</a>
 </div>
 <div class="admin-list">
   @for(o of data.orders.list; track o._id){
@@ -40,7 +40,7 @@
       <strong>{{o.status}}</strong>
       <div class="meta">{{o.itemsCount}} item(s)</div>
       <div class="meta">{{o.addressLabel}}: {{o.addressText}}</div>
-      <div class="meta">Phone: {{o.phone}}</div>
+      <div class="meta">{{ 'Phone:{a}' | t: { a: o.phone } }}</div>
     </div>
     <div class="total">{{o.total}} EGP</div>
   </div>

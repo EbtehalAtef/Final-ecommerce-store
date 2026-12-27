@@ -26,6 +26,8 @@ export class ContentService {
     heroTitle: "",
     heroText: "",
     heroImage: "",
+    heroImageSummer: "",
+    heroImageWinter: "",
   });
 
   getSocialList() {

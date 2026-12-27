@@ -1,7 +1,9 @@
 import { ChangeDetectorRef, Component, inject, OnInit } from "@angular/core";
 import { AdminService } from "../../../core/services/admin-service";
+import { TPipe } from "../../../core/i18n/t.pipe";
 
 @Component({
+  imports: [TPipe],
   selector: "app-admin-season",
   templateUrl: "./admin-season.html",
 })

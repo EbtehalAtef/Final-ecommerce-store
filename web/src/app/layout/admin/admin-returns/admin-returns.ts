@@ -7,9 +7,10 @@ import { IAdminRefund } from "../../../core/models/return.model";
 import { IReturnItem } from "../../../core/models/return.model";
 import { IReturnDecision } from "../../../core/models/return.model";
 import { IRefundPayment } from "../../../core/models/return.model";
+import { TPipe } from "../../../core/i18n/t.pipe";
 
 @Component({
-  imports: [Pager],
+  imports: [TPipe, Pager],
   selector: "app-admin-returns",
   templateUrl: "./admin-returns.html",
 })

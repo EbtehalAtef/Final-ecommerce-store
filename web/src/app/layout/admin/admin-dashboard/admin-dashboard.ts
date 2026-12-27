@@ -1,8 +1,10 @@
 import { ChangeDetectorRef, Component, inject, OnInit } from "@angular/core";
 import { AdminService } from "../../../core/services/admin-service";
 import { IDashboardData } from "../../../core/models/order.model";
+import { TPipe } from "../../../core/i18n/t.pipe";
 
 @Component({
+  imports: [TPipe],
   selector: "app-admin-dashboard",
   templateUrl: "./admin-dashboard.html",
 })

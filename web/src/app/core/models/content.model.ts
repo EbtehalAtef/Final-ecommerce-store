@@ -38,6 +38,8 @@ export interface IStore {
   heroTitle: string;
   heroText: string;
   heroImage: string;
+  heroImageSummer?: string;
+  heroImageWinter?: string;
 }
 
 export interface INotification {

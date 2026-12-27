@@ -3,9 +3,10 @@ import { RouterLink } from "@angular/router";
 import { AdminService } from "../../../core/services/admin-service";
 import { ContentService } from "../../../core/services/content-service";
 import { ISocial } from "../../../core/models/content.model";
+import { TPipe } from "../../../core/i18n/t.pipe";
 
 @Component({
-  imports: [RouterLink],
+  imports: [TPipe, RouterLink],
   selector: "app-admin-social-list",
   templateUrl: "./admin-social-list.html",
 })

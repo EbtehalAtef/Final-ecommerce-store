@@ -4,6 +4,7 @@ import { DatePipe } from "@angular/common";
 import { HttpClient } from "@angular/common/http";
 import { environment } from "../../../../environments/environment";
 import { AdminService } from "../../../core/services/admin-service";
+import { TPipe } from "../../../core/i18n/t.pipe";
 
 interface ISearchRow {
   term: string;
@@ -20,7 +21,7 @@ interface IRefund {
 }
 
 @Component({
-  imports: [FormsModule, DatePipe],
+  imports: [TPipe, FormsModule, DatePipe],
   selector: "app-admin-reports",
   templateUrl: "./admin-reports.html",
 })

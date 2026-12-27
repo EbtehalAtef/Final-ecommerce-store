@@ -9,9 +9,10 @@ import { environment } from "../../../../environments/environment";
 import { AdminService } from "../../../core/services/admin-service";
 import { ContentService } from "../../../core/services/content-service";
 import { IStore } from "../../../core/models/content.model";
+import { TPipe } from "../../../core/i18n/t.pipe";
 
 @Component({
-  imports: [ReactiveFormsModule, FormsModule],
+  imports: [TPipe, ReactiveFormsModule, FormsModule],
   selector: "app-admin-settings",
   templateUrl: "./admin-settings.html",
 })
@@ -25,6 +26,8 @@ export class AdminSettings implements OnInit {
     heroTitle: "",
     heroText: "",
     heroImage: "",
+    heroImageSummer: "",
+    heroImageWinter: "",
   };
   message = "";
   loadError = "";
@@ -34,6 +37,8 @@ export class AdminSettings implements OnInit {
   logoFile: File | null = null;
   uploading = "";
   heroFile: File | null = null;
+  heroSummerFile: File | null = null;
+  heroWinterFile: File | null = null;
   windowDays: number | null = null;
   windowSaved = "";
   windowProblem = "";
@@ -156,6 +161,30 @@ export class AdminSettings implements OnInit {
     const input = event.target as HTMLInputElement;
     this.logoFile =
       input.files && input.files.length > 0 ? input.files[0] : null;
+  }
+
+  pickHeroSummer(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.heroSummerFile =
+      input.files && input.files.length > 0 ? input.files[0] : null;
+  }
+
+  pickHeroWinter(event: Event) {
+    const input = event.target as HTMLInputElement;
+    this.heroWinterFile =
+      input.files && input.files.length > 0 ? input.files[0] : null;
+  }
+
+  uploadHeroSummer() {
+    this.upload("/setting/hero-image-summer", this.heroSummerFile, () => {
+      this.heroSummerFile = null;
+    });
+  }
+
+  uploadHeroWinter() {
+    this.upload("/setting/hero-image-winter", this.heroWinterFile, () => {
+      this.heroWinterFile = null;
+    });
   }
 
   pickHero(event: Event) {

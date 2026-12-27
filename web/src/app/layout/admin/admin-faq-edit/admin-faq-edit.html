@@ -1,8 +1,8 @@
 <app-admin-form title="Edit question" listPath="/admin/faq" [message]="message">
   @if(loading){
-  <div class="alert alert-info">Loading the question...</div>
+  <div class="alert alert-info">{{ 'Loading the question...' | t }}</div>
   } @if(loadError){
-  <div class="alert alert-warning">{{loadError}}</div>
+  <div class="alert alert-warning">{{ loadError | t }}</div>
   } @if(!loading && !loadError){
   <form
     [formGroup]="faqForm"
@@ -13,15 +13,15 @@
     <input
       class="form-control mb-2"
       formControlName="question"
-      placeholder="Question"
-      aria-label="Question"
+      [attr.placeholder]="'Question' | t"
+      [attr.aria-label]="'Question' | t"
     />
     <textarea
       class="form-control mb-2"
       rows="3"
       formControlName="answer"
-      placeholder="Answer"
-      aria-label="Answer"
+      [attr.placeholder]="'Answer' | t"
+      [attr.aria-label]="'Answer' | t"
     ></textarea>
     <input
       class="form-control mb-2"
@@ -29,11 +29,11 @@
       min="0"
       max="9999"
       formControlName="order"
-      placeholder="Order (0 shows first)"
-      aria-label="Order (0 shows first)"
+      [attr.placeholder]="'Order (0 shows first)' | t"
+      [attr.aria-label]="'Order (0 shows first)' | t"
     />
     <button class="btn btn-primary" type="submit" [disabled]="saving">
-      Save
+      {{ 'Save' | t }}
     </button>
   </form>
   }

@@ -12,9 +12,10 @@ import { AdminService } from "../../../core/services/admin-service";
 import { AdminForm } from "../../../shared/admin-form/admin-form";
 import { IAdminProduct } from "../../../core/models/product.model";
 import { IAdminHomeSection } from "../../../core/models/home.model";
+import { TPipe } from "../../../core/i18n/t.pipe";
 
 @Component({
-  imports: [AdminForm, ReactiveFormsModule, RouterLink],
+  imports: [TPipe, AdminForm, ReactiveFormsModule, RouterLink],
   selector: "app-admin-home-sections-edit",
   templateUrl: "./admin-home-sections-edit.html",
 })
@@ -31,6 +32,7 @@ export class AdminHomeSectionsEdit implements OnInit, OnDestroy {
     slug: new FormControl(""),
     sortOrder: new FormControl("0"),
     isVisible: new FormControl("true"),
+    season: new FormControl("all"),
   });
   private _admin = inject(AdminService);
   private _router = inject(Router);
@@ -102,6 +104,7 @@ export class AdminHomeSectionsEdit implements OnInit, OnDestroy {
             slug: s.slug,
             sortOrder: String(s.sortOrder ?? 0),
             isVisible: String(s.isVisible),
+            season: s.season || "all",
           });
           this.loading = false;
           this._cdr.detectChanges();
@@ -149,6 +152,7 @@ export class AdminHomeSectionsEdit implements OnInit, OnDestroy {
         slug: v.slug,
         sortOrder: order,
         isVisible: v.isVisible == "true",
+        season: v.season,
         products: this.selectedIds,
       })
       .subscribe({

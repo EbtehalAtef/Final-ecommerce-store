@@ -17,12 +17,12 @@
       />
       <div>
         <div><strong>{{r.name}}</strong></div>
-        <div class="small text-muted">Slug: {{r.slug}}</div>
+        <div class="small text-muted">{{ 'Slug:{a}' | t: { a: r.slug } }}</div>
         <div class="small text-muted">
           SKU: {{r.sku || '-'}} | Brand: {{r.brand || '-'}}
         </div>
         <div class="small text-muted">
-          Price: {{r.price}} EGP | Stock: {{r.stock}}
+          {{ 'Price:{a}EGP | Stock:{b}' | t: { a: r.price, b: r.stock } }}
         </div>
       </div>
     </div>

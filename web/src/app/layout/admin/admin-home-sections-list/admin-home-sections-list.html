@@ -1,28 +1,29 @@
 <div class="d-flex align-items-center justify-content-between mb-3">
-  <h3 class="mb-0">Home sections</h3>
+  <h3 class="mb-0">{{ 'Home sections' | t }}</h3>
   <a class="btn btn-primary" routerLink="/admin/home-sections/add"
-    >Add section</a
+    >{{ 'Add section' | t }}</a
   >
 </div>
 @if(message){
 <div class="alert alert-danger" role="alert">{{message}}</div>
 } @if(loading){
-<p class="text-muted">Loading the home sections...</p>
+<p class="text-muted">{{ 'Loading the home sections...' | t }}</p>
 } @else if(sectionsList.length == 0 && !message){
 <div class="alert alert-info">
-  No home sections yet. Add sections such as Best Sellers and New Arrivals, then
-  choose the products of each one from its Edit page.
+  {{ 'No home sections yet. Add sections such as Best Sellers and New Arrivals,
+  then choose the products of each one from its Edit page.' | t }}
 </div>
 }
 <div class="table-responsive">
   <table class="table align-middle">
     <thead>
       <tr>
-        <th>Title</th>
-        <th>Slug</th>
-        <th>Order on the home page</th>
-        <th>Visible</th>
-        <th>Products</th>
+        <th>{{ 'Title' | t }}</th>
+        <th>{{ 'Slug' | t }}</th>
+        <th>{{ 'Season' | t }}</th>
+        <th>{{ 'Order on the home page' | t }}</th>
+        <th>{{ 'Visible' | t }}</th>
+        <th>{{ 'Products' | t }}</th>
         <th></th>
       </tr>
     </thead>
@@ -31,18 +32,19 @@
       <tr>
         <td>{{s.title}}</td>
         <td>{{s.slug}}</td>
+        <td>{{ (s.season || 'all') | t }}</td>
         <td>{{s.sortOrder ?? 0}}</td>
-        <td>{{s.isVisible}}</td>
+        <td>{{ (s.isVisible ? 'yes' : 'no') | t }}</td>
         <td>{{s.products.length}}</td>
         <td>
           <a
             class="btn btn-sm btn-outline-primary me-1"
             [routerLink]="['/admin/home-sections/edit',s._id]"
-            >Edit</a
+            >{{ 'Edit' | t }}</a
           ><a
             class="btn btn-sm btn-danger"
             [routerLink]="['/admin/home-sections/delete',s._id]"
-            >Delete</a
+            >{{ 'Delete' | t }}</a
           >
         </td>
       </tr>

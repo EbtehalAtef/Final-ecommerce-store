@@ -4,9 +4,10 @@ import { cairoDate } from "../../../core/date";
 import { Pager } from "../../../shared/pager/pager";
 import { IAdminOrder } from "../../../core/models/order.model";
 import { EmptyState } from "../../../shared/empty-state/empty-state";
+import { TPipe } from "../../../core/i18n/t.pipe";
 
 @Component({
-  imports: [Pager, EmptyState],
+  imports: [TPipe, Pager, EmptyState],
   selector: "app-admin-orders",
   templateUrl: "./admin-orders.html",
 })

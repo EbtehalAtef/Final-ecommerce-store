@@ -1,28 +1,30 @@
-<h3>Messages</h3>
+<h3>{{ 'Messages' | t }}</h3>
 @if(message){
 <div class="alert alert-danger" role="alert">{{message}}</div>
 } @if(messagesList.length == 0 && !message){
 <div class="alert alert-info">
-  No messages yet. The customers write them from the Contact page.
+  {{ 'No messages yet. The customers write them from the Contact page.' | t }}
 </div>
 } @for(m of messagesList; track m._id){
 <div class="border rounded p-3 mb-2" [class.bg-light]="m.isSeen">
   <strong>{{m.name}}</strong> ({{m.email}}) - {{m.status}} @if(!m.isSeen){
-  <span class="badge bg-primary">New</span> } @if(m.order){
+  <span class="badge bg-primary">{{ 'New' | t }}</span> } @if(m.order){
   <div class="small">
-    About order <strong>{{m.order.shortId}}</strong> ({{m.order.status}},
-    {{m.order.total}} EGP) <a routerLink="/admin/orders">Open orders</a>
+    {{ 'About order' | t }}<strong>{{m.order.shortId}}</strong>{{ '({a},{b}EGP)'
+    | t: { a: m.order.status, b: m.order.total } }}<a routerLink="/admin/orders"
+      >{{ 'Open orders' | t }}</a
+    >
   </div>
   }
   <p class="mb-2">{{m.message}}</p>
   <a
     class="btn btn-sm btn-outline-primary me-1"
     [routerLink]="['/admin/messages/edit',m._id]"
-    >Open / Edit</a
+    >{{ 'Open / Edit' | t }}</a
   ><a
     class="btn btn-sm btn-danger"
     [routerLink]="['/admin/messages/delete',m._id]"
-    >Delete</a
+    >{{ 'Delete' | t }}</a
   >
 </div>
 }

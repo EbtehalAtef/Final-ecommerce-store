@@ -1,5 +1,5 @@
 <div class="d-flex align-items-center justify-content-between mb-3">
-  <h3 class="mb-0">Bundles</h3>
+  <h3 class="mb-0">{{ 'Bundles' | t }}</h3>
 </div>
 @if(message){
 <div class="alert alert-danger" role="alert">{{message}}</div>
@@ -8,20 +8,20 @@
 }
 
 <div class="panel mb-3">
-  <h4 class="h6">Put a bundle together</h4>
+  <h4 class="h6">{{ 'Put a bundle together' | t }}</h4>
   <div class="row g-2 align-items-end mb-2">
     <div class="col-sm-5">
-      <label class="form-label" for="bundle-name">Name</label>
+      <label class="form-label" for="bundle-name">{{ 'Name' | t }}</label>
       <input
         id="bundle-name"
         class="form-control"
         [(ngModel)]="name"
-        placeholder="Weekend set"
+        [attr.placeholder]="'Weekend set' | t"
       />
     </div>
     <div class="col-sm-3">
       <label class="form-label" for="bundle-price"
-        >Price for the whole set (optional)</label
+        >{{ 'Price for the whole set (optional)' | t }}</label
       >
       <input
         id="bundle-price"
@@ -29,23 +29,25 @@
         type="number"
         min="0"
         [(ngModel)]="price"
-        placeholder="leave it empty to add the pieces up"
+        [attr.placeholder]="'leave it empty to add the pieces up' | t"
       />
     </div>
     <div class="col-sm-4">
-      <span class="text-muted small">Pieces add up to {{chosenSum}} EGP</span>
+      <span class="text-muted small"
+        >{{ 'Pieces add up to{a}EGP' | t: { a: chosenSum } }}</span
+      >
     </div>
   </div>
   <div class="row g-2 align-items-end mb-2">
     <div class="col-sm-6">
       <label class="form-label" for="bundle-product-search"
-        >Find a product</label
+        >{{ 'Find a product' | t }}</label
       >
       <input
         id="bundle-product-search"
         class="form-control"
         [(ngModel)]="productSearch"
-        placeholder="Type a name and press Enter"
+        [attr.placeholder]="'Type a name and press Enter' | t"
       />
     </div>
     <div class="col-sm-2">
@@ -54,43 +56,47 @@
         type="button"
         (click)="searchProducts()"
       >
-        Search
+        {{ 'Search' | t }}
       </button>
     </div>
   </div>
   @if(searchMessage){
   <div class="alert alert-warning" role="status">
-    {{searchMessage}}
+    {{ searchMessage | t }}
     <button
       class="btn btn-sm btn-link"
       type="button"
       (click)="searchProducts()"
     >
-      Try again
+      {{ 'Try again' | t }}
     </button>
   </div>
   }
   <p class="text-muted small">
-    The list starts with the first hundred products; search to reach any of
-    them.
+    {{ 'The list starts with the first hundred products; search to reach any of
+    them.' | t }}
   </p>
   @for(piece of chosen; track $index){
   <div class="row g-2 align-items-end mb-2">
     <div class="col-sm-6">
-      <label class="form-label" [attr.for]="'piece-' + $index">Product</label>
+      <label class="form-label" [attr.for]="'piece-' + $index"
+        >{{ 'Product' | t }}</label
+      >
       <select
         class="form-select"
         [id]="'piece-' + $index"
         [(ngModel)]="piece.product"
       >
-        <option value="">choose a product</option>
+        <option value="">{{ 'choose a product' | t }}</option>
         @for(p of products; track p._id){
         <option [value]="p._id">{{p.name}} - {{p.price}} EGP</option>
         }
       </select>
     </div>
     <div class="col-sm-2">
-      <label class="form-label" [attr.for]="'qty-' + $index">Quantity</label>
+      <label class="form-label" [attr.for]="'qty-' + $index"
+        >{{ 'Quantity' | t }}</label
+      >
       <input
         class="form-control"
         [id]="'qty-' + $index"
@@ -105,7 +111,7 @@
         type="button"
         (click)="removePiece($index)"
       >
-        Remove
+        {{ 'Remove' | t }}
       </button>
     </div>
   </div>
@@ -115,7 +121,7 @@
     type="button"
     (click)="addPiece()"
   >
-    Add another piece
+    {{ 'Add another piece' | t }}
   </button>
   <button
     class="btn btn-primary"
@@ -123,26 +129,28 @@
     [disabled]="!name.trim() || creating"
     (click)="save()"
   >
-    {{creating ? 'Saving...' : 'Save bundle'}}
+    {{ (creating ? 'Saving...' : 'Save bundle') | t }}
   </button>
 </div>
 
 @if(bundles.length == 0 && !message){
-<div class="alert alert-info">No bundles yet.</div>
+<div class="alert alert-info">{{ 'No bundles yet.' | t }}</div>
 } @for(b of bundles; track b._id){
 <div class="border rounded p-2 mb-2">
   <div class="d-flex align-items-center justify-content-between">
     <strong>{{b.name}}</strong>
     <span>
       @if(b.saving > 0){
-      <span class="badge bg-success me-2">saves {{b.saving}} EGP</span> }
-      @if(!b.inStock){
+      <span class="badge bg-success me-2"
+        >{{ 'saves{a}EGP' | t: { a: b.saving } }}</span
+      >
+      } @if(!b.inStock){
       <span class="badge bg-warning text-dark me-2"
-        >a piece is out of stock</span
+        >{{ 'a piece is out of stock' | t }}</span
       >
       }
       <button class="btn btn-sm btn-danger" type="button" (click)="remove(b)">
-        Delete
+        {{ 'Delete' | t }}
       </button>
     </span>
   </div>

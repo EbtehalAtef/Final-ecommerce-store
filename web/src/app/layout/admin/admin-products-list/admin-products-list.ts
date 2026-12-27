@@ -4,9 +4,10 @@ import { RouterLink } from "@angular/router";
 import { AdminService } from "../../../core/services/admin-service";
 import { Pager } from "../../../shared/pager/pager";
 import { IAdminProduct } from "../../../core/models/product.model";
+import { TPipe } from "../../../core/i18n/t.pipe";
 
 @Component({
-  imports: [RouterLink, Pager],
+  imports: [TPipe, RouterLink, Pager],
   selector: "app-admin-products-list",
   templateUrl: "./admin-products-list.html",
 })

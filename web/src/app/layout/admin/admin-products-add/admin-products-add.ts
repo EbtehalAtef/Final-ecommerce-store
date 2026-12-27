@@ -4,9 +4,10 @@ import { Router, RouterLink } from "@angular/router";
 import { AdminService } from "../../../core/services/admin-service";
 import { AdminForm } from "../../../shared/admin-form/admin-form";
 import { ICategory } from "../../../core/models/category.model";
+import { TPipe } from "../../../core/i18n/t.pipe";
 
 @Component({
-  imports: [AdminForm, ReactiveFormsModule, RouterLink],
+  imports: [TPipe, AdminForm, ReactiveFormsModule, RouterLink],
   selector: "app-admin-products-add",
   templateUrl: "./admin-products-add.html",
 })

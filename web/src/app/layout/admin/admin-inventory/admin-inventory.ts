@@ -6,9 +6,10 @@ import { Pager } from "../../../shared/pager/pager";
 import { IAdminProduct } from "../../../core/models/product.model";
 import { IInventoryMovement } from "../../../core/models/inventory.model";
 import { ILowStockProduct } from "../../../core/models/inventory.model";
+import { TPipe } from "../../../core/i18n/t.pipe";
 
 @Component({
-  imports: [ReactiveFormsModule, Pager],
+  imports: [TPipe, ReactiveFormsModule, Pager],
   selector: "app-admin-inventory",
   templateUrl: "./admin-inventory.html",
 })

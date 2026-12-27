@@ -7,6 +7,8 @@ const {
   setStore,
   setLogo,
   setHeroImage,
+  setHeroImageSummer,
+  setHeroImageWinter,
   getReturnWindow,
   setReturnWindow,
 } = require("../controllers/setting.controller");
@@ -42,5 +44,23 @@ router.put(
   upload.single("img"),
   checkImage,
   setHeroImage,
+);
+router.put(
+  "/hero-image-summer",
+  authenticate,
+  authorize("admin"),
+  uploadLimiter,
+  upload.single("img"),
+  checkImage,
+  setHeroImageSummer,
+);
+router.put(
+  "/hero-image-winter",
+  authenticate,
+  authorize("admin"),
+  uploadLimiter,
+  upload.single("img"),
+  checkImage,
+  setHeroImageWinter,
 );
 module.exports = router;

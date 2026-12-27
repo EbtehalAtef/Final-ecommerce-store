@@ -4,66 +4,66 @@
   [message]="message"
 >
   @if(loading){
-  <div class="alert alert-info">Loading the category...</div>
+  <div class="alert alert-info">{{ 'Loading the category...' | t }}</div>
   } @if(loadError){
-  <div class="alert alert-warning">{{loadError}}</div>
+  <div class="alert alert-warning">{{ loadError | t }}</div>
   } @if(!loading && !loadError){
   <form [formGroup]="categoryForm" (ngSubmit)="save()" class="row g-2 mb-4">
     <div class="col-md-3">
       <input
         class="form-control"
         formControlName="name"
-        placeholder="Name"
-        aria-label="Name"
+        [attr.placeholder]="'Name' | t"
+        [attr.aria-label]="'Name' | t"
       />
     </div>
     <div class="col-md-3">
       <input
         class="form-control"
         formControlName="slug"
-        placeholder="Slug"
-        aria-label="Slug"
+        [attr.placeholder]="'Slug' | t"
+        [attr.aria-label]="'Slug' | t"
       />
     </div>
     <div class="col-md-3">
       <select
         class="form-select"
         formControlName="parent"
-        aria-label="Parent category"
+        [attr.aria-label]="'Parent category' | t"
       >
-        <option value="">Main category</option>
+        <option value="">{{ 'Main category' | t }}</option>
         @for(c of categoriesList; track c._id){ @if(!c.parent && c._id !=
         editId){
-        <option [value]="c._id">Under {{c.name}}</option>
+        <option [value]="c._id">{{ 'Under{a}' | t: { a: c.name } }}</option>
         } }
       </select>
       <p class="text-muted small mb-0">
-        The store has two levels: a main category and the categories under it.
-        Only main categories can be a parent, and a category can not sit under
-        itself.
+        {{ 'The store has two levels: a main category and the categories under
+        it. Only main categories can be a parent, and a category can not sit
+        under itself.' | t }}
       </p>
     </div>
     <div class="col-md-2">
       <select
         class="form-select"
         formControlName="isVisible"
-        aria-label="Visible in the shop"
+        [attr.aria-label]="'Visible in the shop' | t"
       >
-        <option value="true">Visible</option>
-        <option value="false">Hidden</option>
+        <option value="true">{{ 'Visible' | t }}</option>
+        <option value="false">{{ 'Hidden' | t }}</option>
       </select>
     </div>
     <div class="col-md-1">
       <button class="btn btn-primary" type="submit" [disabled]="saving">
-        Save
+        {{ 'Save' | t }}
       </button>
     </div>
   </form>
 
   <div class="border rounded p-3 mb-4">
-    <h5>Category picture</h5>
+    <h5>{{ 'Category picture' | t }}</h5>
     @if(imageMessage){
-    <div class="alert alert-info" role="status">{{imageMessage}}</div>
+    <div class="alert alert-info" role="status">{{ imageMessage | t }}</div>
     } @if(imgURL){
     <img
       [src]="staticURL + imgURL"
@@ -73,18 +73,19 @@
     />
     } @else{
     <p class="text-muted">
-      No picture uploaded yet. The home tile shows the category name only.
+      {{ 'No picture uploaded yet. The home tile shows the category name only.'
+      | t }}
     </p>
     }
     <input
       class="form-control mb-2"
       type="file"
       accept="image/jpeg,image/png,image/webp"
-      aria-label="Category picture"
+      [attr.aria-label]="'Category picture' | t"
       (change)="pickImage($event)"
     />
     <button class="btn btn-primary" type="button" (click)="uploadImage()">
-      Save picture
+      {{ 'Save picture' | t }}
     </button>
   </div>
   }

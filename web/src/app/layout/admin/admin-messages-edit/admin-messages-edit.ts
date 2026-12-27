@@ -11,9 +11,10 @@ import { Subscription } from "rxjs";
 import { AdminService } from "../../../core/services/admin-service";
 import { cairoDate } from "../../../core/date";
 import { IMessage } from "../../../core/models/message.model";
+import { TPipe } from "../../../core/i18n/t.pipe";
 
 @Component({
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [TPipe, ReactiveFormsModule, RouterLink],
   selector: "app-admin-messages-edit",
   templateUrl: "./admin-messages-edit.html",
 })

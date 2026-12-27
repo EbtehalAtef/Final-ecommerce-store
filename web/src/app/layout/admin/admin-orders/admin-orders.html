@@ -1,52 +1,54 @@
-<h3>Orders</h3>
+<h3>{{ 'Orders' | t }}</h3>
 @if(message){
 <div class="alert alert-danger" role="alert">{{message}}</div>
 } @if(loadError){
-<div class="alert alert-danger" role="alert">{{loadError}}</div>
+<div class="alert alert-danger" role="alert">{{ loadError | t }}</div>
 }
 <div class="row g-2 mb-3 align-items-end">
   <div class="col-md-3">
-    <label class="form-label small mb-0">Status</label>
+    <label class="form-label small mb-0">{{ 'Status' | t }}</label>
     <select
       class="form-select"
       (change)="filter($event)"
-      aria-label="Filter by status"
+      [attr.aria-label]="'Filter by status' | t"
     >
-      <option value="">All statuses</option>
+      <option value="">{{ 'All statuses' | t }}</option>
       @for(s of statuses; track s){
       <option [value]="s" [selected]="s == filterStatus">{{s}}</option>
       }
     </select>
   </div>
   <div class="col-md-2">
-    <label class="form-label small mb-0">From</label>
+    <label class="form-label small mb-0">{{ 'From' | t }}</label>
     <input
       #fromBox
       type="date"
       class="form-control"
       [value]="filterFrom"
-      aria-label="Orders from this date"
+      [attr.aria-label]="'Orders from this date' | t"
     />
   </div>
   <div class="col-md-2">
-    <label class="form-label small mb-0">To</label>
+    <label class="form-label small mb-0">{{ 'To' | t }}</label>
     <input
       #toBox
       type="date"
       class="form-control"
       [value]="filterTo"
-      aria-label="Orders up to this date"
+      [attr.aria-label]="'Orders up to this date' | t"
     />
   </div>
   <div class="col-md-3">
-    <label class="form-label small mb-0">Customer (name or email)</label>
+    <label class="form-label small mb-0"
+      >{{ 'Customer (name or email)' | t }}</label
+    >
     <input
       #customerBox
       type="text"
       class="form-control"
       [value]="filterCustomer"
       (keyup.enter)="applyFilters(fromBox.value,toBox.value,customerBox.value)"
-      aria-label="Customer name or email"
+      [attr.aria-label]="'Customer name or email' | t"
     />
   </div>
   <div class="col-md-2 d-flex gap-1">
@@ -55,13 +57,13 @@
       class="btn btn-primary"
       (click)="applyFilters(fromBox.value,toBox.value,customerBox.value)"
     >
-      Search
+      {{ 'Search' | t }}
     </button>
     <button
       type="button"
       class="btn btn-outline-secondary"
       (click)="clearFilters()"
-      aria-label="Clear the filters"
+      [attr.aria-label]="'Clear the filters' | t"
     >
       X
     </button>
@@ -76,13 +78,15 @@
 <div class="border rounded p-3 mb-3">
   <div><strong>{{o.userName}}</strong> {{o.userEmail}}</div>
   <div>
-    Total: <strong>{{o.total}} EGP</strong> | {{cairoDate(o.createdAt)}} |
-    Phone: {{o.phoneSnapshot}}@if(o.tax){ | Products {{o.subtotal}} + tax
-    {{o.tax}} ({{o.taxRate}}%)}
+    {{ 'Total:' | t }}<strong>{{o.total}} EGP</strong> |
+    {{cairoDate(o.createdAt)}} | Phone: {{o.phoneSnapshot}}@if(o.tax){ |
+    Products {{o.subtotal}} + tax {{o.tax}} ({{o.taxRate}}%)}
   </div>
   <ul class="mb-1">
     @for(i of o.items; track i.productId){
-    <li>{{i.name}} x {{i.quantity}} at {{i.price}} EGP</li>
+    <li>
+      {{ '{a}x{b}at{c}EGP' | t: { a: i.name, b: i.quantity, c: i.price } }}
+    </li>
     }
   </ul>
   <div class="text-muted mb-2">{{o.addressLabel}}: {{o.addressText}}</div>
@@ -99,11 +103,11 @@
   </select>
   @if(o.allowedNext.length == 0){
   <div class="text-muted small mt-1">
-    This status is final. No more changes.
+    {{ 'This status is final. No more changes.' | t }}
   </div>
   }
   <details class="mt-2">
-    <summary class="small text-muted">Status history</summary>
+    <summary class="small text-muted">{{ 'Status history' | t }}</summary>
     <ul class="small mb-0">
       @for(h of o.statusHistory; track $index){
       <li>

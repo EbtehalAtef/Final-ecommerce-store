@@ -1,22 +1,22 @@
-<h3>Tax</h3>
+<h3>{{ 'Tax' | t }}</h3>
 @if(loadError){
 <div class="alert alert-warning" role="alert">
-  {{loadError}}
+  {{ loadError | t }}
   <button class="btn btn-sm btn-link" type="button" (click)="load()">
-    Try again
+    {{ 'Try again' | t }}
   </button>
 </div>
 }
 <p>
-  The tax rate (in percent) that is added to the products of every new order. 0
-  means no tax. Old orders keep the tax they were made with.
+  {{ 'The tax rate (in percent) that is added to the products of every new
+  order. 0 means no tax. Old orders keep the tax they were made with.' | t }}
 </p>
 @if(message){
 <div class="alert alert-danger" role="alert">{{message}}</div>
 } @if(ok){
 <div class="alert alert-success">{{ok}}</div>
 }
-<p>Now: <strong>{{current}}%</strong></p>
+<p>{{ 'Now:' | t }}<strong>{{current}}%</strong></p>
 @if(problem){
 <p class="text-muted small">{{problem}}</p>
 }
@@ -34,8 +34,8 @@
       min="0"
       max="100"
       formControlName="taxRate"
-      placeholder="Tax rate %"
-      aria-label="Tax rate %"
+      [attr.placeholder]="'Tax rate %' | t"
+      [attr.aria-label]="'Tax rate %' | t"
     />
   </div>
   <div class="col-4">
@@ -44,7 +44,7 @@
       type="submit"
       [disabled]="saving || !!problem || !!loadError"
     >
-      {{saving ? 'Saving...' : 'Save'}}
+      {{ (saving ? 'Saving...' : 'Save') | t }}
     </button>
   </div>
 </form>

@@ -41,6 +41,8 @@ export class Header implements OnInit, OnDestroy {
     heroTitle: "",
     heroText: "",
     heroImage: "",
+    heroImageSummer: "",
+    heroImageWinter: "",
   };
   staticURL = environment.filesURL;
   logoBroken = "";

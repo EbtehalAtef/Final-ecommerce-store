@@ -3,9 +3,10 @@ import { FormControl, FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { Router, RouterLink } from "@angular/router";
 import { AdminService } from "../../../core/services/admin-service";
 import { AdminForm } from "../../../shared/admin-form/admin-form";
+import { TPipe } from "../../../core/i18n/t.pipe";
 
 @Component({
-  imports: [AdminForm, ReactiveFormsModule, RouterLink],
+  imports: [TPipe, AdminForm, ReactiveFormsModule, RouterLink],
   selector: "app-admin-home-sections-add",
   templateUrl: "./admin-home-sections-add.html",
 })
@@ -17,6 +18,7 @@ export class AdminHomeSectionsAdd {
     slug: new FormControl(""),
     sortOrder: new FormControl("0"),
     isVisible: new FormControl("true"),
+    season: new FormControl("all"),
   });
   private _admin = inject(AdminService);
   private _router = inject(Router);
@@ -35,6 +37,7 @@ export class AdminHomeSectionsAdd {
         slug: v.slug,
         sortOrder: v.sortOrder,
         isVisible: v.isVisible == "true",
+        season: v.season,
         products: [],
       })
       .subscribe({

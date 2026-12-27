@@ -1,15 +1,15 @@
 @if(message){
 <div class="alert alert-danger" role="alert">{{message}}</div>
 }
-<h3>Audit log</h3>
+<h3>{{ 'Audit log' | t }}</h3>
 <select
   class="form-select mb-3"
   style="max-width: 260px"
   [disabled]="loading"
   (change)="setFilter($event)"
-  aria-label="Filter the log by action"
+  [attr.aria-label]="'Filter the log by action' | t"
 >
-  <option value="">All actions</option>
+  <option value="">{{ 'All actions' | t }}</option>
   @for(a of actions; track a){
   <option [value]="a">{{a}}</option>
   }
@@ -18,13 +18,13 @@
   <table class="table table-sm align-middle">
     <thead>
       <tr>
-        <th>When</th>
-        <th>Admin</th>
-        <th>Action</th>
-        <th>What</th>
-        <th>From</th>
-        <th>To</th>
-        <th>Note</th>
+        <th>{{ 'When' | t }}</th>
+        <th>{{ 'Admin' | t }}</th>
+        <th>{{ 'Action' | t }}</th>
+        <th>{{ 'What' | t }}</th>
+        <th>{{ 'From' | t }}</th>
+        <th>{{ 'To' | t }}</th>
+        <th>{{ 'Note' | t }}</th>
       </tr>
     </thead>
     <tbody>
@@ -43,9 +43,9 @@
   </table>
 </div>
 @if(loading){
-<p class="text-muted">Loading the log...</p>
+<p class="text-muted">{{ 'Loading the log...' | t }}</p>
 } @else if(rows.length == 0){
-<p>No rows.</p>
+<p>{{ 'No rows.' | t }}</p>
 }
 <app-pager
   [page]="page"

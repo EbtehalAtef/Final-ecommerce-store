@@ -16,9 +16,10 @@ import {
 import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 import { Subscription } from "rxjs";
 import { AdminService } from "../../core/services/admin-service";
+import { TPipe } from "../../core/i18n/t.pipe";
 
 @Component({
-  imports: [RouterLink, NgTemplateOutlet],
+  imports: [RouterLink, NgTemplateOutlet, TPipe],
   selector: "app-confirm-delete",
   templateUrl: "./confirm-delete.html",
 })

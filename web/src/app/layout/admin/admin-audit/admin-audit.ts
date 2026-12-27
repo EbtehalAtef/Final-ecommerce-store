@@ -2,9 +2,10 @@ import { ChangeDetectorRef, Component, inject, OnInit } from "@angular/core";
 import { AdminService } from "../../../core/services/admin-service";
 import { Pager } from "../../../shared/pager/pager";
 import { IAuditEntry } from "../../../core/models/audit.model";
+import { TPipe } from "../../../core/i18n/t.pipe";
 
 @Component({
-  imports: [Pager],
+  imports: [TPipe, Pager],
   selector: "app-admin-audit",
   templateUrl: "./admin-audit.html",
 })
