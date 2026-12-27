@@ -83,7 +83,8 @@
     Products {{o.subtotal}} + tax {{o.tax}} ({{o.taxRate}}%)}
   </div>
   <ul class="mb-1">
-    @for(i of o.items; track i.productId){
+    @for(i of o.items; track i.productId + '-' + (i.size || '') + '-' + (i.color
+    || '')){
     <li>
       {{ '{a}x{b}at{c}EGP' | t: { a: i.name, b: i.quantity, c: i.price } }}
     </li>

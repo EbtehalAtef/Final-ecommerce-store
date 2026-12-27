@@ -5,15 +5,20 @@ import { AdminService } from "../../../core/services/admin-service";
 import { AdminForm } from "../../../shared/admin-form/admin-form";
 import { ICategory } from "../../../core/models/category.model";
 import { TPipe } from "../../../core/i18n/t.pipe";
+import {
+  IVariantRow,
+  VariantEditor,
+} from "../../../shared/variant-editor/variant-editor";
 
 @Component({
-  imports: [TPipe, AdminForm, ReactiveFormsModule, RouterLink],
+  imports: [TPipe, AdminForm, ReactiveFormsModule, RouterLink, VariantEditor],
   selector: "app-admin-products-add",
   templateUrl: "./admin-products-add.html",
 })
 export class AdminProductsAdd implements OnInit {
   categoriesList: ICategory[] = [];
   file: File | null = null;
+  variantRows: IVariantRow[] = [];
   message = "";
   saving = false;
   productForm = new FormGroup({
@@ -98,6 +103,19 @@ export class AdminProductsAdd implements OnInit {
       v["season"] !== "All"
     ) {
       form.append("season", String(v["season"]));
+    }
+    const rows = this.variantRows
+      .filter((row) => row.size.trim() || row.color.trim())
+      .map((row) => ({
+        size: row.size.trim(),
+        color: row.color.trim(),
+        sku: row.sku.trim(),
+        stock: row.stock === "" ? 0 : Number(row.stock),
+      }));
+    if (rows.length > 0) {
+      form.append("variants", JSON.stringify(rows));
+      form.delete("stock");
+      form.append("stock", "0");
     }
     if (this.file) {
       form.append("img", this.file);

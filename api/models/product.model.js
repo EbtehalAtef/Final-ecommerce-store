@@ -70,6 +70,30 @@ const productSchema = new mongoose.Schema(
         message: "stock must be a whole number",
       },
     },
+    variants: [
+      {
+        size: { type: String, trim: true, maxlength: 20, default: "" },
+        color: { type: String, trim: true, maxlength: 30, default: "" },
+        sku: {
+          type: String,
+          trim: true,
+          maxlength: [40, "variant sku is too long (40 at most)"],
+          match: [
+            /^[A-Za-z0-9._-]+$/,
+            "variant sku can have letters, numbers, dot, dash and underscore only",
+          ],
+        },
+        stock: {
+          type: Number,
+          required: true,
+          min: 0,
+          validate: {
+            validator: Number.isInteger,
+            message: "variant stock must be a whole number",
+          },
+        },
+      },
+    ],
     isAvailable: { type: Boolean, default: true },
     season: { type: String, enum: ["Winter", "Summer"] },
     category: String,
@@ -85,6 +109,8 @@ productSchema.index(
   { unique: true, partialFilterExpression: { sku: { $type: "string" } } },
 );
 productSchema.index({ isDeleted: 1, category: 1, createdAt: -1 });
+productSchema.index({ isDeleted: 1, "variants.size": 1 });
+productSchema.index({ isDeleted: 1, "variants.color": 1 });
 productSchema.index({ isDeleted: 1, createdAt: -1 });
 productSchema.index(
   { isDeleted: 1, price: 1, _id: 1 },

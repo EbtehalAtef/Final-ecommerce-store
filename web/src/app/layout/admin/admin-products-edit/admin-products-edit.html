@@ -13,6 +13,10 @@
     (ngSubmit)="save()"
     class="border rounded p-3 mb-4"
   >
+    <app-variant-editor
+      [rows]="variantRows"
+      (rowsChange)="variantRows = $event"
+    ></app-variant-editor>
     <div class="row g-2">
       <div class="col-md-4">
         <input
@@ -71,6 +75,7 @@
           class="form-control"
           formControlName="stock"
           type="number"
+          [disabled]="variantRows.length > 0"
           [attr.placeholder]="'Stock' | t"
           [attr.aria-label]="'Stock' | t"
         />

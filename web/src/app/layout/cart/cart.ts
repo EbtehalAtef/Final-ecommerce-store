@@ -94,18 +94,22 @@ export class Cart implements OnInit {
     });
   }
 
-  isBusy(productId: string) {
-    return this.busyIds.includes(productId);
+  rowKey(row: ICartRow) {
+    return row.productId + "|" + (row.variantId || "");
   }
 
-  private setBusy(productId: string, on: boolean) {
+  isBusy(key: string) {
+    return this.busyIds.includes(key);
+  }
+
+  private setBusy(key: string, on: boolean) {
     if (on) {
-      if (!this.busyIds.includes(productId)) {
-        this.busyIds = this.busyIds.concat(productId);
+      if (!this.busyIds.includes(key)) {
+        this.busyIds = this.busyIds.concat(key);
       }
       return;
     }
-    this.busyIds = this.busyIds.filter((id) => id != productId);
+    this.busyIds = this.busyIds.filter((id) => id != key);
   }
 
   private failLoad(message: string) {
@@ -120,10 +124,10 @@ export class Cart implements OnInit {
 
   private restoreQuantity(
     input: HTMLInputElement,
-    productId: string,
+    key: string,
     fallback: number,
   ) {
-    const fresh = this.rowsList.find((r) => r.productId == productId);
+    const fresh = this.rowsList.find((r) => this.rowKey(r) == key);
     input.value = String(fresh ? fresh.quantity : fallback);
     this._cdr.detectChanges();
   }
@@ -199,6 +203,12 @@ export class Cart implements OnInit {
             if (!myProduct) {
               rows.push({
                 productId: item.productId,
+                variantId: item.variantId || "",
+                size: item.size || "",
+                color: item.color || "",
+                variantLabel: [item.size, item.color]
+                  .filter(Boolean)
+                  .join(" / "),
                 name: "Product not available anymore",
                 slug: "",
                 imgURL: "",
@@ -215,8 +225,23 @@ export class Cart implements OnInit {
             if (isPriceChanged) {
               this.hasPriceChanges = true;
             }
+            const variant = (myProduct.variants || []).find(
+              (row) => row._id == (item.variantId || ""),
+            );
+            const lostVariant = !!myProduct.hasVariants && !variant;
+            const left = myProduct.hasVariants
+              ? variant
+                ? Number(variant.stock || 0)
+                : 0
+              : Number.POSITIVE_INFINITY;
             rows.push({
               productId: item.productId,
+              variantId: item.variantId || "",
+              size: variant ? variant.size : item.size || "",
+              color: variant ? variant.color : item.color || "",
+              variantLabel: variant
+                ? [variant.size, variant.color].filter(Boolean).join(" / ")
+                : [item.size, item.color].filter(Boolean).join(" / "),
               name: myProduct.name,
               slug: myProduct.slug,
               imgURL: myProduct.imgURL,
@@ -229,18 +254,19 @@ export class Cart implements OnInit {
                   ? "up"
                   : "down"
                 : null,
-              isUnavailable: !myProduct.isAvailable,
-              reason: myProduct.isAvailable
-                ? null
-                : myProduct.outOfStock
+              isUnavailable: !myProduct.isAvailable || lostVariant || left <= 0,
+              reason: !myProduct.isAvailable
+                ? myProduct.outOfStock
                   ? "stock"
-                  : "hidden",
-              stockLeft: myProduct.stockLeft,
+                  : "hidden"
+                : lostVariant
+                  ? "variant"
+                  : left <= 0
+                    ? "stock"
+                    : null,
+              stockLeft: left > 0 && left <= 3 ? left : null,
               overStock:
-                myProduct.isAvailable &&
-                myProduct.stockLeft !== null &&
-                myProduct.stockLeft !== undefined &&
-                item.quantity > myProduct.stockLeft,
+                myProduct.isAvailable && !lostVariant && item.quantity > left,
             });
           }
           this.rowsList = rows;
@@ -266,51 +292,49 @@ export class Cart implements OnInit {
   changeQuantity(row: ICartRow, event: Event) {
     const input = event.target as HTMLInputElement;
     const quantity = Number(input.value);
-    if (this.isBusy(row.productId)) {
+    const key = this.rowKey(row);
+    if (this.isBusy(key)) {
       return;
     }
     if (this.auth.isLoggedIn) {
-      this.setBusy(row.productId, true);
-      this._shop.setQuantity(row.productId, quantity).subscribe({
+      this.setBusy(key, true);
+      this._shop.setQuantity(row.productId, quantity, row.variantId).subscribe({
         next: () => {
-          this.setBusy(row.productId, false);
+          this.setBusy(key, false);
           this.loadCart();
         },
         error: (err) => {
-          this.setBusy(row.productId, false);
+          this.setBusy(key, false);
           this.error = err.error?.error || "could not change the quantity";
-          this.loadCart(() =>
-            this.restoreQuantity(input, row.productId, row.quantity),
-          );
+          this.loadCart(() => this.restoreQuantity(input, key, row.quantity));
         },
       });
     } else {
-      this._guestCart.setQuantity(row.productId, quantity);
-      this.loadCart(() =>
-        this.restoreQuantity(input, row.productId, row.quantity),
-      );
+      this._guestCart.setQuantity(row.productId, quantity, row.variantId);
+      this.loadCart(() => this.restoreQuantity(input, key, row.quantity));
     }
   }
 
   acceptPrice(row: ICartRow) {
-    if (this.isBusy(row.productId)) {
+    const key = this.rowKey(row);
+    if (this.isBusy(key)) {
       return;
     }
     if (this.auth.isLoggedIn) {
-      this.setBusy(row.productId, true);
-      this._shop.acceptPrices(row.productId).subscribe({
+      this.setBusy(key, true);
+      this._shop.acceptPrices(row.productId, row.variantId).subscribe({
         next: () => {
-          this.setBusy(row.productId, false);
+          this.setBusy(key, false);
           this.loadCart();
         },
         error: (err) => {
-          this.setBusy(row.productId, false);
+          this.setBusy(key, false);
           this.error = err.error?.error || "could not take the new price";
           this._cdr.detectChanges();
         },
       });
     } else {
-      this._guestCart.setPrice(row.productId, row.currentPrice);
+      this._guestCart.setPrice(row.productId, row.currentPrice, row.variantId);
       this.loadCart();
     }
   }
@@ -321,17 +345,18 @@ export class Cart implements OnInit {
         "Keep for later works when you are logged in, so the pieces stay in your cart on every device.";
       return;
     }
-    if (this.isBusy(row.productId)) {
+    const key = this.rowKey(row);
+    if (this.isBusy(key)) {
       return;
     }
-    this.setBusy(row.productId, true);
-    this._shop.saveForLater(row.productId, true).subscribe({
+    this.setBusy(key, true);
+    this._shop.saveForLater(row.productId, true, row.variantId).subscribe({
       next: () => {
-        this.setBusy(row.productId, false);
+        this.setBusy(key, false);
         this.loadCart();
       },
       error: (err) => {
-        this.setBusy(row.productId, false);
+        this.setBusy(key, false);
         this.error = err.error?.error || "could not keep this piece for later";
         this._cdr.detectChanges();
       },
@@ -339,17 +364,18 @@ export class Cart implements OnInit {
   }
 
   moveBack(row: ICartRow) {
-    if (this.isBusy(row.productId)) {
+    const key = this.rowKey(row);
+    if (this.isBusy(key)) {
       return;
     }
-    this.setBusy(row.productId, true);
-    this._shop.saveForLater(row.productId, false).subscribe({
+    this.setBusy(key, true);
+    this._shop.saveForLater(row.productId, false, row.variantId).subscribe({
       next: () => {
-        this.setBusy(row.productId, false);
+        this.setBusy(key, false);
         this.loadCart();
       },
       error: (err) => {
-        this.setBusy(row.productId, false);
+        this.setBusy(key, false);
         this.error = err.error?.error || "could not move it back to the cart";
         this._cdr.detectChanges();
       },
@@ -357,25 +383,26 @@ export class Cart implements OnInit {
   }
 
   deleteItem(row: ICartRow) {
-    if (this.isBusy(row.productId)) {
+    const key = this.rowKey(row);
+    if (this.isBusy(key)) {
       return;
     }
     if (this.auth.isLoggedIn) {
-      this.setBusy(row.productId, true);
-      this._shop.deleteItem(row.productId).subscribe({
+      this.setBusy(key, true);
+      this._shop.deleteItem(row.productId, row.variantId).subscribe({
         next: () => {
-          this.setBusy(row.productId, false);
+          this.setBusy(key, false);
           this.loadCart();
         },
         error: (err) => {
-          this.setBusy(row.productId, false);
+          this.setBusy(key, false);
           this.error =
             err.error?.error || "could not remove this piece from the cart";
           this.loadCart();
         },
       });
     } else {
-      this._guestCart.deleteItem(row.productId);
+      this._guestCart.deleteItem(row.productId, row.variantId);
       this.loadCart();
     }
   }
@@ -584,6 +611,9 @@ export class Cart implements OnInit {
     }
     if (row.reason == "stock") {
       return "out of stock";
+    }
+    if (row.reason == "variant") {
+      return "the size or the colour you picked is not available anymore";
     }
     return "not available";
   }

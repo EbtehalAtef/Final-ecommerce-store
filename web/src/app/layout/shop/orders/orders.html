@@ -1,18 +1,16 @@
 <div class="container py-4">
   <div class="account-nav">
-    <a routerLink="/profile" routerLinkActive="active">{{
-      'My profile' | t
-    }}</a>
+    <a routerLink="/profile" routerLinkActive="active"
+      >{{ 'My profile' | t }}</a
+    >
     <a routerLink="/orders" routerLinkActive="active">{{ 'My orders' | t }}</a>
-    <a routerLink="/wishlist" routerLinkActive="active">{{
-      'Wishlist' | t
-    }}</a>
-    <a routerLink="/addresses" routerLinkActive="active">{{
-      'Addresses' | t
-    }}</a>
-    <a routerLink="/notifications" routerLinkActive="active">{{
-      'Notifications' | t
-    }}</a>
+    <a routerLink="/wishlist" routerLinkActive="active">{{ 'Wishlist' | t }}</a>
+    <a routerLink="/addresses" routerLinkActive="active"
+      >{{ 'Addresses' | t }}</a
+    >
+    <a routerLink="/notifications" routerLinkActive="active"
+      >{{ 'Notifications' | t }}</a
+    >
   </div>
   <div class="page-head"><h1>{{ 'My Orders' | t }}</h1></div>
   @if(!auth.isLoggedIn){
@@ -36,8 +34,8 @@
     <h5>{{ 'Money back' | t }}</h5>
     @for(f of refundsList; track f._id){
     <div class="small">
-      {{ 'Money back: {amount} EGP' | t: { amount: f.amount } }} |
-      {{f.method}} | {{f.status}}
+      {{ 'Money back: {amount} EGP' | t: { amount: f.amount } }} | {{f.method}}
+      | {{f.status}}
     </div>
     }
     <app-pager
@@ -52,7 +50,8 @@
     @for(r of returnsList; track r._id){
     <div class="small">
       {{r.status}} | {{r.amount}} EGP | order {{r.order.slice(-6)}} | @for(i of
-      r.items; track i.productId){ {{i.name}} x {{i.quantity}} }
+      r.items; track i.productId + '-' + (i.size || '') + '-' + (i.color ||
+      '')){ {{i.name}} x {{i.quantity}} }
     </div>
     }
     <app-pager
@@ -72,16 +71,14 @@
   } @for(o of ordersList; track o._id){
   <div class="panel">
     <div>
-      <strong>{{ 'Status: {status}' | t: { status: o.status } }}</strong> |
-      {{ 'Total: {total} EGP' | t: { total: o.total } }} |
+      <strong>{{ 'Status: {status}' | t: { status: o.status } }}</strong> | {{
+      'Total: {total} EGP' | t: { total: o.total } }} |
       {{cairoDate(o.createdAt)}}
     </div>
     @if(o.tax){
     <div class="small text-muted">
-      {{
-        'Products {subtotal} EGP + tax {tax} EGP ({rate}%)'
-          | t: { subtotal: o.subtotal, tax: o.tax, rate: o.taxRate }
-      }}
+      {{ 'Products {subtotal} EGP + tax {tax} EGP ({rate}%)' | t: { subtotal:
+      o.subtotal, tax: o.tax, rate: o.taxRate } }}
     </div>
     }
     <div class="mb-1">
@@ -90,9 +87,15 @@
       >
     </div>
     <ul class="mb-1">
-      @for(i of o.items; track i.productId){
+      @for(i of o.items; track i.productId + '-' + (i.size || '') + '-' +
+      (i.color || '')){
       <li>
-        <span dir="auto">{{ i.name }}</span> x {{ i.quantity }} -
+        <span dir="auto">{{ i.name }}</span>
+        @if(i.size || i.color){
+        <span class="text-muted"
+          >({{ i.size }}{{ i.size && i.color ? ' / ' : '' }}{{ i.color }})</span
+        >
+        } x {{ i.quantity }} -
         <span dir="ltr">{{ i.price }} {{ 'EGP' | t }}</span>
       </li>
       }
@@ -146,7 +149,8 @@
     } @if(o.status == 'Delivered'){
     <details class="mt-2">
       <summary class="small">{{ 'Send items back' | t }}</summary>
-      @for(i of o.items; track i.productId){
+      @for(i of o.items; track i.productId + '-' + (i.size || '') + '-' +
+      (i.color || '')){
       <div class="mt-1">
         <label class="small me-2"
           ><input
@@ -154,10 +158,8 @@
             [checked]="form(o._id).quantities[i.productId] > 0"
             (change)="tickReturn(o,i,$event)"
           />
-          {{
-            'you bought {bought}, still returnable {left}'
-              | t: { bought: i.quantity, left: left(o, i) }
-          }}</label
+          {{ 'you bought {bought}, still returnable {left}' | t: { bought:
+          i.quantity, left: left(o, i) } }}</label
         >
         @if(form(o._id).quantities[i.productId] > 0 ||
         form(o._id).invalid[i.productId]){
@@ -193,8 +195,7 @@
         {{ (form(o._id).submitting ? 'Sending...' : 'Send the request') | t }}
       </button>
       <div class="small text-muted mt-1">
-        {{
-          'The store answers the request first, then the money comes back.' | t
+        {{ 'The store answers the request first, then the money comes back.' | t
         }}
       </div>
     </details>

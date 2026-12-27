@@ -20,6 +20,9 @@ const orderSchema = new mongoose.Schema(
     items: [
       {
         productId: { type: String, required: true },
+        variantId: { type: String, default: "" },
+        size: { type: String, default: "" },
+        color: { type: String, default: "" },
         name: String,
         quantity: {
           type: Number,

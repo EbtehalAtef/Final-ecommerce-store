@@ -18,6 +18,13 @@ export class ProductAPIService {
     }>(this.apiURL + "?" + filters);
   }
 
+  getVariantOptions() {
+    return this._http.get<{
+      message: string;
+      data: { sizes: string[]; colors: string[] };
+    }>(this.apiURL + "/options");
+  }
+
   getProductBySlug(slug: string) {
     return this._http.get<{ message: string; data: IProduct }>(
       this.apiURL + "/" + slug,

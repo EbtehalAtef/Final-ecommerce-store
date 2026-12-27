@@ -18,42 +18,50 @@ export class ShopService {
       data: { items: ICartRow[]; hasPriceChanges: boolean; taxRate: number };
     }>(this.apiURL + "/cart", { context: customerOnly() });
   }
-  addItem(productId: string) {
+  addItem(productId: string, variantId?: string, quantity?: number) {
     return this._http.post(
       this.apiURL + "/cart/items",
-      { productId, quantity: 1 },
+      { productId, quantity: quantity || 1, variantId: variantId || "" },
       { context: customerOnly() },
     );
   }
-  mergeCart(items: { productId: string; quantity: number }[]) {
+  mergeCart(
+    items: {
+      productId: string;
+      variantId?: string;
+      quantity: number;
+      price?: number;
+    }[],
+  ) {
     return this._http.post<{
       message: string;
       notes?: string[];
       data: { merged?: string[]; failed?: string[] };
     }>(this.apiURL + "/cart/merge", { items }, { context: customerOnly() });
   }
-  setQuantity(productId: string, quantity: number) {
+  setQuantity(productId: string, quantity: number, variantId?: string) {
     return this._http.put(
       this.apiURL + "/cart/items/" + productId,
-      { quantity },
+      { quantity, variantId: variantId || "" },
       { context: customerOnly() },
     );
   }
-  saveForLater(productId: string, saved: boolean) {
+  saveForLater(productId: string, saved: boolean, variantId?: string) {
     return this._http.put<IItemResponse<unknown>>(
       this.apiURL + "/cart/items/" + productId + "/save-for-later",
-      { saved },
+      { saved, variantId: variantId || "" },
     );
   }
-  deleteItem(productId: string) {
+  deleteItem(productId: string, variantId?: string) {
     return this._http.delete(this.apiURL + "/cart/items/" + productId, {
       context: customerOnly(),
+      params: variantId ? { variantId } : {},
     });
   }
-  acceptPrices(productId: string) {
+  acceptPrices(productId: string, variantId?: string) {
     return this._http.post(
       this.apiURL + "/cart/accept-prices",
-      { productId },
+      { productId, variantId: variantId || "" },
       { context: customerOnly() },
     );
   }

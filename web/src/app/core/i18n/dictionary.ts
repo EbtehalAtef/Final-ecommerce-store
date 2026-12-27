@@ -962,4 +962,37 @@ export const DICTIONARY: Record<string, Entry> = {
   all: { ar: "كل المواسم" },
   summer: { ar: "الصيف" },
   winter: { ar: "الشتاء" },
+
+  // ---- variants ----
+  "Add a size or a colour row": { ar: "أضف صف مقاس أو لون" },
+  "Any colour": { ar: "أي لون" },
+  "Any size": { ar: "أي مقاس" },
+  "Choose a size and a colour": { ar: "اختار المقاس واللون" },
+  "Choose a size and a colour first.": { ar: "اختار المقاس واللون الأول." },
+  Colour: { ar: "اللون" },
+  "Colour (Black, Beige)": { ar: "اللون (أسود، بيج)" },
+  Colours: { ar: "الألوان" },
+  "Remove this row": { ar: "شيل الصف ده" },
+  Rows: { ar: "الصفوف" },
+  Size: { ar: "المقاس" },
+  "Size (M, L, 42)": { ar: "المقاس (M، L، 42)" },
+  "Size and colour": { ar: "المقاس واللون" },
+  Sizes: { ar: "المقاسات" },
+  "Sizes and colours": { ar: "المقاسات والألوان" },
+  "Stock of this row": { ar: "مخزون الصف ده" },
+  "The same size and colour is written twice": {
+    ar: "نفس المقاس واللون مكتوبين مرتين",
+  },
+  "This choice is out of stock": { ar: "الاختيار ده خلص من المخزن" },
+  "This choice is out of stock.": { ar: "الاختيار ده خلص من المخزن." },
+  Variant: { ar: "الاختيار" },
+  "When a product has sizes or colours, its stock is the stock of every row. Leave the rows empty for a product without sizes.":
+    {
+      ar: "لما المنتج يكون ليه مقاسات أو ألوان، مخزونه هو مجموع مخزون كل صف. سيب الصفوف فاضية لمنتج من غير مقاسات.",
+    },
+  "variant sku": { ar: "SKU الاختيار" },
+  "{n} in stock for this choice": { ar: "المتاح {n} من الاختيار ده" },
+
+  // ---- variants (card) ----
+  "Choose a size": { ar: "اختار المقاس" },
 };

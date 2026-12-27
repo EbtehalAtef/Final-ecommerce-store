@@ -34,7 +34,8 @@
     {{r.order.slice(-6)}} | {{cairoDate(r.createdAt)}}
   </div>
   <ul class="mb-1 small">
-    @for(i of r.items; track i.productId){
+    @for(i of r.items; track i.productId + '-' + (i.size || '') + '-' + (i.color
+    || '')){
     <li>
       {{ '{a}x{b}at{c}EGP' | t: { a: i.name, b: i.quantity, c: i.price } }}
     </li>
@@ -83,7 +84,8 @@
   </button>
   } @if(r.status == 'Approved'){
   <div class="mt-2">
-    @for(i of r.items; track i.productId){
+    @for(i of r.items; track i.productId + '-' + (i.size || '') + '-' + (i.color
+    || '')){
     <label class="small me-2"
       >{{ '{a}({b}back, how many broken?)' | t: { a: i.name, b: i.quantity }
       }}<input

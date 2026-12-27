@@ -33,37 +33,57 @@ export class GuestCartService {
     localStorage.setItem(this.key, JSON.stringify(items));
   }
 
-  addItem(productId: string, price: number) {
+  private sameRow(item: IGuestCartItem, productId: string, variantId?: string) {
+    return (
+      item.productId == productId && (item.variantId || "") == (variantId || "")
+    );
+  }
+
+  addItem(
+    productId: string,
+    price: number,
+    variant?: { variantId?: string; size?: string; color?: string },
+  ) {
     const items = this.getItems();
-    const found = items.find((i) => i.productId == productId);
+    const variantId = variant?.variantId || "";
+    const found = items.find((i) => this.sameRow(i, productId, variantId));
     if (found) {
       found.quantity = found.quantity + 1;
     } else {
-      items.push({ productId, quantity: 1, price });
+      items.push({
+        productId,
+        variantId,
+        size: variant?.size || "",
+        color: variant?.color || "",
+        quantity: 1,
+        price,
+      });
     }
     this.saveItems(items);
   }
 
-  setQuantity(productId: string, quantity: number) {
+  setQuantity(productId: string, quantity: number, variantId?: string) {
     const items = this.getItems();
-    const found = items.find((i) => i.productId == productId);
+    const found = items.find((i) => this.sameRow(i, productId, variantId));
     if (found && quantity >= 1) {
       found.quantity = quantity;
       this.saveItems(items);
     }
   }
 
-  setPrice(productId: string, price: number) {
+  setPrice(productId: string, price: number, variantId?: string) {
     const items = this.getItems();
-    const found = items.find((i) => i.productId == productId);
+    const found = items.find((i) => this.sameRow(i, productId, variantId));
     if (found) {
       found.price = price;
       this.saveItems(items);
     }
   }
 
-  deleteItem(productId: string) {
-    this.saveItems(this.getItems().filter((i) => i.productId != productId));
+  deleteItem(productId: string, variantId?: string) {
+    this.saveItems(
+      this.getItems().filter((i) => !this.sameRow(i, productId, variantId)),
+    );
   }
 
   clear() {

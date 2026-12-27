@@ -32,6 +32,7 @@ exports.deleteItem = asyncError(async (req, res) => {
   const data = await service.deleteItem({
     userId: req.user._id,
     productId: req.params.productId,
+    variantId: (req.body && req.body.variantId) || req.query.variantId || "",
   });
   res.status(200).json({ message: "item removed", data });
 });
@@ -42,12 +43,10 @@ exports.setSaved = asyncError(async (req, res) => {
     productId: req.params.productId,
     body: req.body,
   });
-  res
-    .status(200)
-    .json({
-      message: req.body.saved ? "kept for later" : "moved back to the cart",
-      data,
-    });
+  res.status(200).json({
+    message: req.body.saved ? "kept for later" : "moved back to the cart",
+    data,
+  });
 });
 
 exports.acceptPrices = asyncError(async (req, res) => {

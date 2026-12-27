@@ -1,11 +1,18 @@
 export interface IGuestCartItem {
   productId: string;
+  variantId?: string;
+  size?: string;
+  color?: string;
   quantity: number;
   price: number;
 }
 
 export interface ICartRow {
   productId: string;
+  variantId?: string;
+  size?: string;
+  color?: string;
+  variantLabel?: string;
   name: string;
   slug: string;
   imgURL: string;

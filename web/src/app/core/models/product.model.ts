@@ -1,3 +1,11 @@
+export interface IVariant {
+  _id: string;
+  size: string;
+  color: string;
+  sku?: string;
+  stock: number;
+}
+
 export interface IProduct {
   _id: string;
   name: string;
@@ -16,6 +24,8 @@ export interface IProduct {
   isAvailable: boolean;
   outOfStock: boolean;
   stockLeft: number | null;
+  hasVariants?: boolean;
+  variants?: IVariant[];
 }
 
 export interface IAdminProduct {
@@ -32,6 +42,7 @@ export interface IAdminProduct {
   images?: string[];
   attributes?: { name: string; value: string }[];
   stock: number;
+  variants?: IVariant[];
   season?: string;
   category?: string;
   isAvailable: boolean;

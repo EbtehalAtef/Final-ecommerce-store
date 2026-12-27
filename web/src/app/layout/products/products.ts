@@ -42,12 +42,17 @@ export class Products implements OnInit, OnDestroy {
   pages = 1;
   total = 0;
 
+  sizesList: string[] = [];
+  colorsList: string[] = [];
+
   filterForm = new FormGroup({
     search: new FormControl(""),
     category: new FormControl(""),
     minPrice: new FormControl(""),
     maxPrice: new FormControl(""),
     available: new FormControl(""),
+    size: new FormControl(""),
+    color: new FormControl(""),
   });
 
   sortControl = new FormControl("");
@@ -72,11 +77,26 @@ export class Products implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadCategories();
+    this.loadVariantOptions();
     this.restoreFilters();
     this.loadCompare();
     this.paramSub = this._route.queryParams.subscribe((params) => {
       this.useQueryParams(params);
       this.loadProducts();
+    });
+  }
+
+  loadVariantOptions() {
+    this._productService.getVariantOptions().subscribe({
+      next: (res) => {
+        this.sizesList = res.data.sizes || [];
+        this.colorsList = res.data.colors || [];
+        this._cdr.detectChanges();
+      },
+      error: () => {
+        this.sizesList = [];
+        this.colorsList = [];
+      },
     });
   }
 
@@ -115,6 +135,8 @@ export class Products implements OnInit, OnDestroy {
       minPrice: text(params["minPrice"]),
       maxPrice: text(params["maxPrice"]),
       available: text(params["available"]),
+      size: text(params["size"]),
+      color: text(params["color"]),
     };
     const sort = allowedSorts.includes(text(params["sort"]))
       ? text(params["sort"])
@@ -143,6 +165,8 @@ export class Products implements OnInit, OnDestroy {
         minPrice: "",
         maxPrice: "",
         available: "",
+        size: "",
+        color: "",
       });
       this.sortControl.setValue("");
       this.page = 1;
@@ -177,6 +201,8 @@ export class Products implements OnInit, OnDestroy {
         minPrice: text(saved.minPrice),
         maxPrice: text(saved.maxPrice),
         available: text(saved.available),
+        size: text(saved.size),
+        color: text(saved.color),
       });
       const allowedSorts = [
         "createdAt-asc",
@@ -224,6 +250,12 @@ export class Products implements OnInit, OnDestroy {
     }
     if (v.available) {
       filters = filters + "&available=" + v.available;
+    }
+    if (v.size) {
+      filters = filters + "&size=" + encodeURIComponent(v.size);
+    }
+    if (v.color) {
+      filters = filters + "&color=" + encodeURIComponent(v.color);
     }
     if (this.sectionSlug) {
       filters = filters + "&section=" + encodeURIComponent(this.sectionSlug);
@@ -295,6 +327,11 @@ export class Products implements OnInit, OnDestroy {
     });
   }
 
+  clearVariants() {
+    this.filterForm.patchValue({ size: "", color: "" });
+    this.search();
+  }
+
   clearFilters() {
     this.filterForm.reset({
       search: "",
@@ -302,6 +339,8 @@ export class Products implements OnInit, OnDestroy {
       minPrice: "",
       maxPrice: "",
       available: "",
+      size: "",
+      color: "",
     });
     this.sortControl.setValue("");
     if (this.sectionSlug) {

@@ -24,7 +24,7 @@ import { ProductAPIService } from "../../core/services/product-apiservice";
 import { ContentService } from "../../core/services/content-service";
 import { CartService } from "../../core/services/cart-service";
 import { HttpClient } from "@angular/common/http";
-import { IProduct } from "../../core/models/product.model";
+import { IProduct, IVariant } from "../../core/models/product.model";
 import { SeoService } from "../../core/seo-service";
 import { ProductCard } from "../products/product-card/product-card";
 import { TPipe } from "../../core/i18n/t.pipe";
@@ -186,6 +186,9 @@ export class ProductDetails implements OnInit, OnDestroy {
         }
         this.loadError = "";
         this.myProduct = res.data;
+        this.pickedSize = "";
+        this.pickedColor = "";
+        this.pickFirstVariant();
         this.loadExtras();
         this.loadReviews();
         this.saved = this._wishlist.isSaved(this.myProduct._id);
@@ -609,11 +612,133 @@ export class ProductDetails implements OnInit, OnDestroy {
     return !!this.shownImage && this.shownImage === this.staticURL + picture;
   }
 
+  pickedSize = "";
+  pickedColor = "";
+
+  get variantSizes(): string[] {
+    const list = (this.myProduct?.variants || [])
+      .map((row) => row.size)
+      .filter((one) => !!one);
+    return [...new Set(list)];
+  }
+
+  get variantColors(): string[] {
+    const list = (this.myProduct?.variants || [])
+      .map((row) => row.color)
+      .filter((one) => !!one);
+    return [...new Set(list)];
+  }
+
+  get pickedVariant(): IVariant | null {
+    if (!this.myProduct || !this.myProduct.hasVariants) {
+      return null;
+    }
+    return (
+      (this.myProduct.variants || []).find(
+        (row) =>
+          (row.size || "") == this.pickedSize &&
+          (row.color || "") == this.pickedColor,
+      ) || null
+    );
+  }
+
+  get needsChoice(): boolean {
+    return !!this.myProduct?.hasVariants && !this.pickedVariant;
+  }
+
+  private leftFor(rows: IVariant[]): number {
+    return rows.reduce((sum, row) => sum + Number(row.stock || 0), 0);
+  }
+
+  sizeInStock(size: string): boolean {
+    return (
+      this.leftFor(
+        (this.myProduct?.variants || []).filter(
+          (row) => (row.size || "") == size,
+        ),
+      ) > 0
+    );
+  }
+
+  colorInStock(color: string): boolean {
+    return (
+      this.leftFor(
+        (this.myProduct?.variants || []).filter(
+          (row) => (row.color || "") == color,
+        ),
+      ) > 0
+    );
+  }
+
+  pickSize(size: string) {
+    this.pickedSize = this.pickedSize == size ? "" : size;
+    this.fitColour();
+  }
+
+  pickColor(color: string) {
+    this.pickedColor = this.pickedColor == color ? "" : color;
+  }
+
+  private fitColour() {
+    const rows = this.myProduct?.variants || [];
+    const fits = rows.filter(
+      (row) => (row.size || "") == this.pickedSize && (row.color || ""),
+    );
+    if (
+      this.pickedColor &&
+      fits.some((row) => (row.color || "") == this.pickedColor)
+    ) {
+      return;
+    }
+    const withStock = fits.find((row) => Number(row.stock || 0) > 0) || fits[0];
+    this.pickedColor = withStock ? withStock.color || "" : "";
+  }
+
+  private pickFirstVariant() {
+    const rows = this.myProduct?.variants || [];
+    if (!this.myProduct?.hasVariants || rows.length == 0) {
+      return;
+    }
+    const sizes = [...new Set(rows.map((row) => row.size).filter(Boolean))];
+    const colors = [...new Set(rows.map((row) => row.color).filter(Boolean))];
+    if (sizes.length == 1) {
+      this.pickedSize = sizes[0];
+    }
+    if (colors.length == 1) {
+      this.pickedColor = colors[0];
+    }
+  }
+
   addToCart() {
-    this._cart.add(this.myProduct._id, this.myProduct.price, (error) => {
-      this.message = error ? error : this.myProduct.name + " added to cart";
-      this.messageKind = error ? "bad" : "ok";
+    if (this.needsChoice) {
+      this.message = "Choose a size and a colour first.";
+      this.messageKind = "bad";
       this._cdr.detectChanges();
-    });
+      return;
+    }
+    const variant = this.pickedVariant;
+    if (variant && Number(variant.stock || 0) <= 0) {
+      this.message = "This choice is out of stock.";
+      this.messageKind = "bad";
+      this._cdr.detectChanges();
+      return;
+    }
+    const choice = variant
+      ? {
+          variantId: variant._id,
+          size: variant.size,
+          color: variant.color,
+        }
+      : undefined;
+    this._cart.add(
+      this.myProduct._id,
+      this.myProduct.price,
+      (error) => {
+        this.message = error ? error : this.myProduct.name + " added to cart";
+        this.messageKind = error ? "bad" : "ok";
+        this._cdr.detectChanges();
+      },
+      choice,
+    );
   }
 }

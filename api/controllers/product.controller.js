@@ -16,6 +16,7 @@ const path = require("path");
 const AppError = require("../utils/appError.util");
 const asyncError = require("../utils/catchAsync.util");
 const v = require("../utils/validate.util");
+const variantsUtil = require("../utils/variants.util");
 const {
   descendantIds,
   hiddenCategoryIds,
@@ -75,15 +76,13 @@ exports.unsubscribeStockAlert = asyncError(async (req, res) => {
     throw new AppError("this unsubscribe link is not valid", 400);
   }
   const gone = await StockAlert.deleteOne({ _id: id });
-  res
-    .status(200)
-    .json({
-      message:
-        gone.deletedCount === 1
-          ? "you will not hear from us about this product again"
-          : "this product alert is already off",
-      data: { removed: gone.deletedCount === 1 },
-    });
+  res.status(200).json({
+    message:
+      gone.deletedCount === 1
+        ? "you will not hear from us about this product again"
+        : "this product alert is already off",
+    data: { removed: gone.deletedCount === 1 },
+  });
 });
 
 const cacheKey = "productsCache";
@@ -251,12 +250,23 @@ const publicProduct = (p, currentSeason) => ({
     p.isAvailable && p.stock > 0 && isInSeason(p, currentSeason || null),
   outOfStock: p.stock <= 0,
   stockLeft: p.stock > 0 && p.stock <= 3 ? p.stock : null,
+  hasVariants: variantsUtil.hasVariants(p),
+  variants: variantsUtil.publicVariants(p),
 });
 exports.publicProduct = publicProduct;
 
 exports.getAllProducts = asyncError(async (req, res) => {
-  const { search, category, minPrice, maxPrice, available, ids, section } =
-    req.query;
+  const {
+    search,
+    category,
+    minPrice,
+    maxPrice,
+    available,
+    ids,
+    section,
+    size,
+    color,
+  } = req.query;
   const filter = { isDeleted: false };
   const conditions = [];
   const isAdmin = req.user?.role === "admin";
@@ -269,6 +279,8 @@ exports.getAllProducts = asyncError(async (req, res) => {
     available,
     ids,
     section,
+    size,
+    color,
     req.query.page,
     req.query.limit,
   ]) {
@@ -295,6 +307,8 @@ exports.getAllProducts = asyncError(async (req, res) => {
     available === undefined &&
     !ids &&
     !section &&
+    !size &&
+    !color &&
     !req.query.page &&
     !req.query.limit &&
     !req.query.sort;
@@ -321,15 +335,13 @@ exports.getAllProducts = asyncError(async (req, res) => {
       ...(hiddenIds.length ? { category: { $nin: hiddenIds } } : {}),
       ...(isAdmin ? {} : seasonFilter(seasonNow)),
     });
-    return res
-      .status(200)
-      .json({
-        message: "list products",
-        data: found.map((p) => publicProduct(p, seasonNow)),
-        page: 1,
-        pages: 1,
-        total: found.length,
-      });
+    return res.status(200).json({
+      message: "list products",
+      data: found.map((p) => publicProduct(p, seasonNow)),
+      page: 1,
+      pages: 1,
+      total: found.length,
+    });
   }
   if (search) {
     const word = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -351,15 +363,13 @@ exports.getAllProducts = asyncError(async (req, res) => {
         : { isVisible: true, _id: { $nin: await hiddenCategoryIds() } }),
     });
     if (!myCategory) {
-      return res
-        .status(200)
-        .json({
-          message: "list all products",
-          data: [],
-          page: 1,
-          pages: 1,
-          total: 0,
-        });
+      return res.status(200).json({
+        message: "list all products",
+        data: [],
+        page: 1,
+        pages: 1,
+        total: 0,
+      });
     }
     const catIds = [
       String(myCategory._id),
@@ -374,15 +384,13 @@ exports.getAllProducts = asyncError(async (req, res) => {
       ...(isAdmin ? {} : { isVisible: true }),
     });
     if (!mySection || mySection.products.length === 0) {
-      return res
-        .status(200)
-        .json({
-          message: "list products",
-          data: [],
-          page: 1,
-          pages: 1,
-          total: 0,
-        });
+      return res.status(200).json({
+        message: "list products",
+        data: [],
+        page: 1,
+        pages: 1,
+        total: 0,
+      });
     }
     conditions.push({ _id: { $in: mySection.products } });
   }
@@ -394,6 +402,12 @@ exports.getAllProducts = asyncError(async (req, res) => {
     if (maxPrice !== undefined && maxPrice !== "") {
       filter.price.$lte = Number(maxPrice);
     }
+  }
+  if (size) {
+    conditions.push({ "variants.size": String(size) });
+  }
+  if (color) {
+    conditions.push({ "variants.color": String(color) });
   }
   if (available === "true") {
     filter.isAvailable = true;
@@ -463,6 +477,44 @@ exports.getAllProducts = asyncError(async (req, res) => {
   res.status(200).json(body);
 });
 
+exports.variantOptions = asyncError(async (req, res) => {
+  const isAdmin = req.user?.role === "admin";
+  const filter = { isDeleted: false, "variants.0": { $exists: true } };
+  if (!isAdmin) {
+    filter.isAvailable = true;
+    const hiddenIds = await hiddenCategoryIds();
+    if (hiddenIds.length > 0) {
+      filter.category = { $nin: hiddenIds };
+    }
+    const sf = seasonFilter(await getCurrentSeason());
+    if (sf.$or) {
+      filter.$and = [{ $or: sf.$or }];
+    }
+  }
+  const rows = await Product.find(filter).select(
+    "variants.size variants.color",
+  );
+  const sizes = new Set();
+  const colors = new Set();
+  for (const product of rows) {
+    for (const row of product.variants || []) {
+      if (row.size) {
+        sizes.add(row.size);
+      }
+      if (row.color) {
+        colors.add(row.color);
+      }
+    }
+  }
+  res.status(200).json({
+    message: "sizes and colours",
+    data: {
+      sizes: [...sizes].sort((a, b) => a.localeCompare(b)),
+      colors: [...colors].sort((a, b) => a.localeCompare(b)),
+    },
+  });
+});
+
 exports.getProductBySlug = asyncError(async (req, res) => {
   const myProduct = await Product.findOne({
     slug: req.params.slug,
@@ -521,6 +573,33 @@ exports.relatedProducts = asyncError(async (req, res) => {
   res.status(200).json({ message: "related products", data });
 });
 
+const checkVariantSkus = async (variants, exceptId) => {
+  if (!variants || variants.length === 0) {
+    return;
+  }
+  const skus = variants.map((row) => row.sku).filter(Boolean);
+  if (skus.length === 0) {
+    return;
+  }
+  const taken = await Product.findOne({
+    "variants.sku": { $in: skus },
+    ...(exceptId ? { _id: { $ne: exceptId } } : {}),
+  }).select("name variants.sku");
+  if (!taken) {
+    return;
+  }
+  const used = new Set(
+    (taken.variants || []).map((row) => String(row.sku || "").toLowerCase()),
+  );
+  const clash = skus.find((sku) => used.has(sku.toLowerCase()));
+  if (clash) {
+    throw new AppError(
+      "the sku " + clash + " is already used by " + taken.name,
+      400,
+    );
+  }
+};
+
 exports.addProduct = asyncError(async (req, res) => {
   try {
     const { name, slug, desc, price, stock, isAvailable, season, category } =
@@ -535,6 +614,8 @@ exports.addProduct = asyncError(async (req, res) => {
         delete extras[k];
       }
     }
+    const variants = variantsUtil.readVariants(req.body);
+    await checkVariantSkus(variants);
     checkCompare(price, extras.compareAtPrice);
     const catProblem = await categoryProblem(category);
     if (catProblem) {
@@ -560,7 +641,11 @@ exports.addProduct = asyncError(async (req, res) => {
         slug,
         desc,
         price,
-        stock,
+        stock:
+          variants && variants.length > 0
+            ? variants.reduce((sum, row) => sum + Number(row.stock || 0), 0)
+            : stock,
+        ...(variants && variants.length > 0 ? { variants } : {}),
         isAvailable,
         season,
         category,
@@ -713,6 +798,25 @@ exports.updateProduct = asyncError(async (req, res) => {
       myProduct.desc = desc;
     }
     const extras = readExtras(req.body);
+    const variants = variantsUtil.readVariants(req.body);
+    await checkVariantSkus(variants, myProduct._id);
+    const hasStockEdit = stock !== undefined && stock !== "";
+    if (
+      hasStockEdit &&
+      (variants ? variants.length > 0 : variantsUtil.hasVariants(myProduct))
+    ) {
+      throw new AppError(
+        "this product has sizes and colours, so its stock is the stock of every size and colour. Change the stock inside the size and colour rows instead.",
+        400,
+      );
+    }
+    if (variants !== undefined) {
+      myProduct.variants = variants;
+      myProduct.stock =
+        variants.length > 0
+          ? variants.reduce((sum, row) => sum + Number(row.stock || 0), 0)
+          : myProduct.stock;
+    }
     const imagesBefore = Array.isArray(myProduct.images)
       ? myProduct.images.filter(Boolean)
       : [];
@@ -975,16 +1079,14 @@ exports.subscribeStockAlert = asyncError(async (req, res) => {
     { $set: { notifiedAt: null } },
     { upsert: true, new: true, setDefaultsOnInsert: true },
   );
-  res
-    .status(200)
-    .json({
-      message: "we will tell you when it is back",
-      data: {
-        product: myProduct.name,
-        email: email || undefined,
-        id: answer._id,
-      },
-    });
+  res.status(200).json({
+    message: "we will tell you when it is back",
+    data: {
+      product: myProduct.name,
+      email: email || undefined,
+      id: answer._id,
+    },
+  });
 });
 
 exports.tellWaitingCustomers = async (productId, productName, stock) => {

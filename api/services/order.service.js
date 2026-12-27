@@ -29,6 +29,7 @@ const { getTaxRate, calcPrice, splitMoney } = require("../config/tax");
 const couponService = require("./coupon.service");
 const { canMove, allowedNext } = require("../utils/orderTransitions.util");
 const v = require("../utils/validate.util");
+const variantsUtil = require("../utils/variants.util");
 
 const round2 = (n) => Math.round(n * 100) / 100;
 const shortId = (id) => String(id).slice(-6);
@@ -43,6 +44,7 @@ const fingerprintOf = (rows, address, phoneNumber, total) => {
   const pieces = rows
     .map((r) => ({
       p: String(r.productId),
+      v: String(r.variantId || ""),
       q: Number(r.quantity),
       pr: Math.round(Number(r.price) * 100),
     }))
@@ -99,6 +101,7 @@ const currentRows = async (cart, { session } = {}) => {
   const byId = new Map(found.map((p) => [String(p._id), p]));
   return cart.items.map((row) => ({
     productId: row.productId,
+    variantId: String(row.variantId || ""),
     quantity: row.quantity,
     price: byId.has(String(row.productId))
       ? byId.get(String(row.productId)).price
@@ -252,27 +255,61 @@ const checkout = async ({ user, body, key }) => {
             { productId: item.productId },
           );
         }
-        if (myProduct.stock < item.quantity) {
+        const variant = variantsUtil.findVariant(myProduct, item.variantId);
+        if (variantsUtil.hasVariants(myProduct) && !variant) {
           throw stopCheckout(
             409,
-            `${myProduct.name}: only ${myProduct.stock} in stock now, you have ${item.quantity} in the cart. Change the quantity and try again`,
-            { productId: item.productId, stock: myProduct.stock },
+            `${myProduct.name}: the size or the colour you picked is not available anymore. Remove it from the cart and pick again`,
+            { productId: item.productId, variantId: item.variantId },
           );
         }
-        const taken = await Product.findOneAndUpdate(
-          {
-            _id: myProduct._id,
-            isDeleted: false,
-            stock: { $gte: item.quantity },
-          },
-          { $inc: { stock: -item.quantity } },
-          { session, new: true },
-        );
+        const left = variant
+          ? Number(variant.stock || 0)
+          : Number(myProduct.stock || 0);
+        const shownName = variant
+          ? `${myProduct.name} (${variantsUtil.labelOf(variant)})`
+          : myProduct.name;
+        if (left < item.quantity) {
+          throw stopCheckout(
+            409,
+            `${shownName}: only ${left} in stock now, you have ${item.quantity} in the cart. Change the quantity and try again`,
+            { productId: item.productId, stock: left },
+          );
+        }
+        const taken = variant
+          ? await Product.findOneAndUpdate(
+              {
+                _id: myProduct._id,
+                isDeleted: false,
+                variants: {
+                  $elemMatch: {
+                    _id: variant._id,
+                    stock: { $gte: item.quantity },
+                  },
+                },
+              },
+              {
+                $inc: {
+                  "variants.$.stock": -item.quantity,
+                  stock: -item.quantity,
+                },
+              },
+              { session, new: true },
+            )
+          : await Product.findOneAndUpdate(
+              {
+                _id: myProduct._id,
+                isDeleted: false,
+                stock: { $gte: item.quantity },
+              },
+              { $inc: { stock: -item.quantity } },
+              { session, new: true },
+            );
         if (!taken) {
           throw stopCheckout(
             409,
-            `${myProduct.name}: only ${myProduct.stock} in stock now, you have ${item.quantity} in the cart. Change the quantity and try again`,
-            { productId: item.productId, stock: myProduct.stock },
+            `${shownName}: only ${left} in stock now, you have ${item.quantity} in the cart. Change the quantity and try again`,
+            { productId: item.productId, stock: left },
           );
         }
         sales.push({
@@ -287,6 +324,9 @@ const checkout = async ({ user, body, key }) => {
         });
         items.push({
           productId: item.productId,
+          variantId: variant ? String(variant._id) : "",
+          size: variant ? variant.size || "" : "",
+          color: variant ? variant.color || "" : "",
           name: myProduct.name,
           quantity: item.quantity,
           price: myProduct.price,

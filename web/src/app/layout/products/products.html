@@ -82,7 +82,8 @@
         [attr.aria-label]="'Category' | t"
       >
         <option value="">
-          {{ (categoriesFailed ? 'Categories not loaded' : 'All categories') | t }}
+          {{ (categoriesFailed ? 'Categories not loaded' : 'All categories') | t
+          }}
         </option>
         @for(category of categoriesList; track category._id){
         <option [value]="category.slug">
@@ -128,6 +129,48 @@
         <option value="false">{{ 'Not available' | t }}</option>
       </select>
     </div>
+    @if(sizesList.length){
+    <div>
+      <label class="filter-label" for="filter-size">{{ 'Size' | t }}</label>
+      <select
+        class="form-select"
+        id="filter-size"
+        formControlName="size"
+        [attr.aria-label]="'Size' | t"
+      >
+        <option value="">{{ 'Any size' | t }}</option>
+        @for(s of sizesList; track s){
+        <option [value]="s">{{s}}</option>
+        }
+      </select>
+    </div>
+    } @if(colorsList.length){
+    <div>
+      <label class="filter-label" for="filter-colour">{{ 'Colour' | t }}</label>
+      <select
+        class="form-select"
+        id="filter-colour"
+        formControlName="color"
+        [attr.aria-label]="'Colour' | t"
+      >
+        <option value="">{{ 'Any colour' | t }}</option>
+        @for(c of colorsList; track c){
+        <option [value]="c">{{c}}</option>
+        }
+      </select>
+    </div>
+    } @if(sizesList.length || colorsList.length){
+    <div>
+      <label class="filter-label" for="filter-size-2">&nbsp;</label>
+      <button
+        type="button"
+        class="btn btn-outline-secondary w-100"
+        (click)="clearVariants()"
+      >
+        {{ 'Clear' | t }}
+      </button>
+    </div>
+    }
     <div class="filter-actions">
       <button type="submit" class="btn btn-primary">{{ 'Go' | t }}</button>
       <button
@@ -167,9 +210,10 @@
 
   @if(compareList.length){
   <div class="compare-bar">
-    <span>{{
-        '{n} product(s) picked for the comparison' | t: { n: compareList.length }
-      }}</span>
+    <span
+      >{{ '{n} product(s) picked for the comparison' | t: { n:
+      compareList.length } }}</span
+    >
     <a class="btn btn-sm btn-primary" routerLink="/compare"
       >{{ 'Compare them side by side' | t }}</a
     >

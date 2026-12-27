@@ -74,8 +74,9 @@ export class Login {
                   res.data && Array.isArray(res.data.merged)
                     ? res.data.merged
                     : [];
-                for (const productId of merged) {
-                  this._guestCart.deleteItem(productId);
+                for (const key of merged) {
+                  const parts = String(key).split("|");
+                  this._guestCart.deleteItem(parts[0], parts[1] || "");
                 }
                 this.notes = res.notes || [];
                 this._cdr.detectChanges();

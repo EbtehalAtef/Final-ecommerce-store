@@ -41,6 +41,9 @@ export interface IAddressInput {
 
 export interface IOrderLine {
   productId: string;
+  variantId?: string;
+  size?: string;
+  color?: string;
   name: string;
   quantity: number;
   price: number;

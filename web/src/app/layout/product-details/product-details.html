@@ -109,6 +109,47 @@
       <p class="pd-stock">
         {{ 'Only {n} left' | t: { n: myProduct.stockLeft } }}
       </p>
+      } @if(myProduct.hasVariants){
+      <div class="pd-variants">
+        @if(variantSizes.length){
+        <p class="form-label mb-1">{{ 'Size' | t }}</p>
+        <div class="choice-row">
+          @for(s of variantSizes; track s){
+          <button
+            type="button"
+            class="choice-chip"
+            [class.on]="pickedSize == s"
+            [disabled]="!sizeInStock(s)"
+            (click)="pickSize(s)"
+          >
+            {{s}}
+          </button>
+          }
+        </div>
+        } @if(variantColors.length){
+        <p class="form-label mb-1 mt-2">{{ 'Colour' | t }}</p>
+        <div class="choice-row">
+          @for(c of variantColors; track c){
+          <button
+            type="button"
+            class="choice-chip"
+            [class.on]="pickedColor == c"
+            [disabled]="!colorInStock(c)"
+            (click)="pickColor(c)"
+          >
+            {{c}}
+          </button>
+          }
+        </div>
+        } @if(pickedVariant){
+        <p class="pd-stock" [class.out]="pickedVariant.stock <= 0">
+          {{ (pickedVariant.stock > 0 ? '{n} in stock for this choice' : 'This
+          choice is out of stock') | t: { n: pickedVariant.stock } }}
+        </p>
+        } @else{
+        <p class="pd-stock">{{ 'Choose a size and a colour' | t }}</p>
+        }
+      </div>
       } @if(message){
       <div
         class="alert"
@@ -120,10 +161,9 @@
       </div>
       } @if(auth.isAdmin){
       <div class="alert alert-info">
-        {{
-          'You are logged in as an admin. The cart, the wishlist and the reviews are for customers only; you can still browse the store and manage it from the admin panel.'
-            | t
-        }}
+        {{ 'You are logged in as an admin. The cart, the wishlist and the
+        reviews are for customers only; you can still browse the store and
+        manage it from the admin panel.' | t }}
       </div>
       } @else{
       <div class="pd-actions">
@@ -132,7 +172,11 @@
           {{ 'Not available' | t }}
         </button>
         } @else{
-        <button class="btn btn-primary btn-lg" (click)="addToCart()">
+        <button
+          class="btn btn-primary btn-lg"
+          [disabled]="needsChoice || (pickedVariant?.stock || 0) <= 0"
+          (click)="addToCart()"
+        >
           {{ 'Add to cart' | t }}
         </button>
         } @if(auth.isLoggedIn && !auth.isAdmin){
@@ -141,9 +185,7 @@
         </button>
         }
       </div>
-      }
-
-      @if(myProduct.outOfStock){
+      } @if(myProduct.outOfStock){
       <div class="panel">
         <label class="form-label" for="alert-email"
           >{{ 'Tell me when it is back' | t }}</label
@@ -174,13 +216,13 @@
             <strong dir="auto">{{b.name}}</strong> -
             <span dir="ltr">{{ b.price }} {{ 'EGP' | t }}</span>
             @if(b.saving > 0){
-            <span class="badge bg-success ms-1">{{
-              'saves {n} EGP' | t: { n: b.saving }
-            }}</span>
+            <span class="badge bg-success ms-1"
+              >{{ 'saves {n} EGP' | t: { n: b.saving } }}</span
+            >
             } @if(!b.inStock){
-            <span class="badge bg-warning ms-1">{{
-              'a piece is out of stock' | t
-            }}</span>
+            <span class="badge bg-warning ms-1"
+              >{{ 'a piece is out of stock' | t }}</span
+            >
             }
           </span>
           <button
@@ -253,12 +295,8 @@
       [disabled]="reviewsMore"
       (click)="loadMoreReviews()"
     >
-      {{
-        reviewsMore
-          ? ('Loading more...' | t)
-          : ('Load more reviews ({a} of {b})'
-            | t: { a: reviews.length, b: reviewsTotal })
-      }}
+      {{ reviewsMore ? ('Loading more...' | t) : ('Load more reviews ({a} of
+      {b})' | t: { a: reviews.length, b: reviewsTotal }) }}
     </button>
     } @if(auth.isLoggedIn && !auth.isAdmin){
     <div class="panel" style="max-width: 520px; margin-top: 1.4rem">
@@ -297,7 +335,11 @@
           {{ 'The stars and the review are both needed.' | t }}
         </p>
         }
-        <button class="btn btn-primary" type="submit" [disabled]="sendingReview">
+        <button
+          class="btn btn-primary"
+          type="submit"
+          [disabled]="sendingReview"
+        >
           {{ (sendingReview ? 'Sending...' : 'Send review') | t }}
         </button>
       </form>
@@ -321,8 +363,7 @@
           (addEvent)="addSuggestion($event)"
         ></app-product-card>
         <p class="review-meta mt-2 mb-0">
-          {{
-            '{n} customer(s) bought them together' | t: { n: p.boughtTogether }
+          {{ '{n} customer(s) bought them together' | t: { n: p.boughtTogether }
           }}
         </p>
       </div>

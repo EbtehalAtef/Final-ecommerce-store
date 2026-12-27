@@ -6,6 +6,7 @@ const { getCurrentSeason, isInSeason } = require("../config/season");
 const AppError = require("../utils/appError.util");
 const { hiddenCategoryIds } = require("../utils/categoryTree.util");
 const { maxQuantity } = require("../config/limits");
+const variantsUtil = require("../utils/variants.util");
 
 const retryOnConflict =
   (work) =>
@@ -70,20 +71,35 @@ const buildCart = async (cart) => {
       continue;
     }
     const inSeason = isInSeason(myProduct, currentSeason);
+    const variant = variantsUtil.findVariant(myProduct, item.variantId);
+    const lostVariant = variantsUtil.hasVariants(myProduct) && !variant;
+    const left = variantsUtil.hasVariants(myProduct)
+      ? variant
+        ? Number(variant.stock || 0)
+        : 0
+      : Number(myProduct.stock || 0);
     const reason = !inSeason
       ? "season"
       : !myProduct.isAvailable ||
           (myProduct.category && hiddenIds.includes(String(myProduct.category)))
         ? "hidden"
-        : myProduct.stock <= 0
-          ? "stock"
-          : null;
+        : lostVariant
+          ? "variant"
+          : left <= 0
+            ? "stock"
+            : null;
     const isPriceChanged = myProduct.price !== item.price;
     if (isPriceChanged) {
       hasPriceChanges = true;
     }
     (item.savedForLater ? savedItems : items).push({
       productId: item.productId,
+      variantId: String(item.variantId || ""),
+      size: variant ? variant.size || "" : item.size || "",
+      color: variant ? variant.color || "" : item.color || "",
+      variantLabel: variant
+        ? variantsUtil.labelOf(variant)
+        : [item.size, item.color].filter(Boolean).join(" / "),
       name: myProduct.name,
       slug: myProduct.slug,
       imgURL: myProduct.imgURL,
@@ -100,12 +116,8 @@ const buildCart = async (cart) => {
         : null,
       isUnavailable: reason !== null,
       reason,
-      overStock: reason === null && item.quantity > myProduct.stock,
-      stockLeft:
-        myProduct.stock > 0 &&
-        (myProduct.stock <= 3 || item.quantity > myProduct.stock)
-          ? myProduct.stock
-          : null,
+      overStock: reason === null && item.quantity > left,
+      stockLeft: left > 0 && (left <= 3 || item.quantity > left) ? left : null,
     });
   }
   return { items, savedItems, hasPriceChanges, taxRate: await getTaxRate() };
@@ -166,6 +178,7 @@ const addToCart = async (
   savedPrice,
   clamp,
   notes,
+  variantId,
 ) => {
   if (!mongoose.isValidObjectId(productId)) {
     return "product not found";
@@ -176,19 +189,39 @@ const addToCart = async (
   }
   if (
     !myProduct.isAvailable ||
-    myProduct.stock <= 0 ||
     !isInSeason(myProduct, await getCurrentSeason()) ||
     (myProduct.category &&
       (await hiddenCategoryIds()).includes(String(myProduct.category)))
   ) {
     return myProduct.name + ": not available";
   }
-  const found = myCart.items.find((i) => i.productId === String(productId));
+  const wantedVariant = typeof variantId === "string" ? variantId : "";
+  let variant = null;
+  if (variantsUtil.hasVariants(myProduct)) {
+    variant = variantsUtil.findVariant(myProduct, wantedVariant);
+    if (!variant) {
+      return myProduct.name + ": choose a size and a colour first";
+    }
+  }
+  const left = variant
+    ? Number(variant.stock || 0)
+    : Number(myProduct.stock || 0);
+  const label = variant
+    ? myProduct.name + " (" + variantsUtil.labelOf(variant) + ")"
+    : myProduct.name;
+  if (left <= 0) {
+    return label + ": not available";
+  }
+  const key = variant ? String(variant._id) : "";
+  const found = myCart.items.find(
+    (i) =>
+      i.productId === String(productId) && String(i.variantId || "") === key,
+  );
   let newQuantity = (found ? found.quantity : 0) + quantity;
   if (newQuantity > maxQuantity) {
     if (!clamp) {
       return (
-        myProduct.name +
+        label +
         ": you can not have more than " +
         maxQuantity +
         " pieces in the cart"
@@ -197,23 +230,23 @@ const addToCart = async (
     newQuantity = maxQuantity;
     if (notes) {
       notes.push(
-        myProduct.name +
+        label +
           ": the quantity was reduced to " +
           maxQuantity +
           " (the most allowed)",
       );
     }
   }
-  if (newQuantity > myProduct.stock) {
+  if (newQuantity > left) {
     if (!clamp) {
-      return myProduct.name + ": only " + myProduct.stock + " in stock";
+      return label + ": only " + left + " in stock";
     }
-    newQuantity = myProduct.stock;
+    newQuantity = left;
     if (notes) {
       notes.push(
-        myProduct.name +
+        label +
           ": the quantity was reduced to " +
-          myProduct.stock +
+          left +
           " (all that is in stock)",
       );
     }
@@ -223,6 +256,9 @@ const addToCart = async (
   } else {
     myCart.items.push({
       productId: String(productId),
+      variantId: key,
+      size: variant ? variant.size || "" : "",
+      color: variant ? variant.color || "" : "",
       quantity: newQuantity,
       price:
         typeof savedPrice === "number" && savedPrice >= 0
@@ -256,9 +292,18 @@ const getMyCart = retryOnConflict(async ({ userId }) => {
 
 const addItem = retryOnConflict(async ({ userId, body }) => {
   const { productId } = body;
+  const variantId = typeof body.variantId === "string" ? body.variantId : "";
   const quantity = readQuantity(body.quantity);
   const myCart = await getOrCreateCart(String(userId));
-  const problem = await addToCart(myCart, productId, quantity);
+  const problem = await addToCart(
+    myCart,
+    productId,
+    quantity,
+    undefined,
+    false,
+    null,
+    variantId,
+  );
   if (problem) {
     throw new AppError(problem, problem === "product not found" ? 404 : 400);
   }
@@ -321,6 +366,7 @@ const mergeCart = retryOnConflict(async ({ userId, items }) => {
         g.price,
         true,
         notes,
+        typeof g.variantId === "string" ? g.variantId : "",
       );
       if (problem) {
         failed.push(String(g.productId));
@@ -331,7 +377,11 @@ const mergeCart = retryOnConflict(async ({ userId, items }) => {
         );
         continue;
       }
-      merged.push(String(g.productId));
+      merged.push(
+        String(g.productId) +
+          "|" +
+          (typeof g.variantId === "string" ? g.variantId : ""),
+      );
     } catch (err) {
       failed.push(String(g.productId));
       notes.push(
@@ -346,8 +396,13 @@ const mergeCart = retryOnConflict(async ({ userId, items }) => {
 
 const updateItem = retryOnConflict(async ({ userId, productId, body }) => {
   const quantity = readQuantity(body.quantity);
+  const variantId = typeof body.variantId === "string" ? body.variantId : "";
   const myCart = await getOrCreateCart(String(userId));
-  const found = myCart.items.find((i) => i.productId === productId);
+  const found = myCart.items.find(
+    (i) =>
+      i.productId === productId &&
+      (!variantId || String(i.variantId || "") === variantId),
+  );
   if (!found) {
     throw new AppError("item not in cart", 404);
   }
@@ -355,10 +410,13 @@ const updateItem = retryOnConflict(async ({ userId, productId, body }) => {
     _id: found.productId,
     isDeleted: false,
   });
+  const variant = variantsUtil.findVariant(myProduct, found.variantId);
+  const left = variantsUtil.stockOf(myProduct, found.variantId);
   if (
     !myProduct ||
     !myProduct.isAvailable ||
-    myProduct.stock <= 0 ||
+    left <= 0 ||
+    (variantsUtil.hasVariants(myProduct) && !variant) ||
     !isInSeason(myProduct, await getCurrentSeason()) ||
     (myProduct.category &&
       (await hiddenCategoryIds()).includes(String(myProduct.category)))
@@ -368,9 +426,13 @@ const updateItem = retryOnConflict(async ({ userId, productId, body }) => {
       400,
     );
   }
-  if (quantity > myProduct.stock) {
+  if (quantity > left) {
     throw new AppError(
-      myProduct.name + ": only " + myProduct.stock + " in stock",
+      myProduct.name +
+        (variant ? " (" + variantsUtil.labelOf(variant) + ")" : "") +
+        ": only " +
+        left +
+        " in stock",
       400,
     );
   }
@@ -380,9 +442,15 @@ const updateItem = retryOnConflict(async ({ userId, productId, body }) => {
   return buildCart(myCart);
 });
 
-const deleteItem = retryOnConflict(async ({ userId, productId }) => {
+const deleteItem = retryOnConflict(async ({ userId, productId, variantId }) => {
   const myCart = await getOrCreateCart(String(userId));
-  myCart.items = myCart.items.filter((i) => i.productId !== productId);
+  myCart.items = myCart.items.filter(
+    (i) =>
+      !(
+        i.productId === productId &&
+        (!variantId || String(i.variantId || "") === variantId)
+      ),
+  );
   recomputeBundleSaving(myCart);
   await myCart.save();
   return buildCart(myCart);
@@ -392,8 +460,13 @@ const setSaved = retryOnConflict(async ({ userId, productId, body }) => {
   if (typeof body.saved !== "boolean") {
     throw new AppError("saved must be true or false", 400);
   }
+  const variantId = typeof body.variantId === "string" ? body.variantId : "";
   const myCart = await getOrCreateCart(String(userId));
-  const found = myCart.items.find((i) => i.productId === productId);
+  const found = myCart.items.find(
+    (i) =>
+      i.productId === productId &&
+      (!variantId || String(i.variantId || "") === variantId),
+  );
   if (!found) {
     throw new AppError("item not in cart", 404);
   }
@@ -409,8 +482,12 @@ const acceptPrices = retryOnConflict(async ({ userId, body }) => {
   if (!productId) {
     throw new AppError("productId is required", 400);
   }
+  const variantId = typeof body.variantId === "string" ? body.variantId : "";
   for (const item of myCart.items) {
     if (item.productId !== String(productId)) {
+      continue;
+    }
+    if (variantId && String(item.variantId || "") !== variantId) {
       continue;
     }
     const myProduct = await Product.findOne({

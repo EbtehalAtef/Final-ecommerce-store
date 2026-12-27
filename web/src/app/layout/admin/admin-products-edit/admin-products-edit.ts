@@ -15,9 +15,20 @@ import { AdminForm } from "../../../shared/admin-form/admin-form";
 import { IAdminProduct } from "../../../core/models/product.model";
 import { ICategory } from "../../../core/models/category.model";
 import { TPipe } from "../../../core/i18n/t.pipe";
+import {
+  IVariantRow,
+  VariantEditor,
+} from "../../../shared/variant-editor/variant-editor";
 
 @Component({
-  imports: [TPipe, AdminForm, ReactiveFormsModule, RouterLink, DatePipe],
+  imports: [
+    TPipe,
+    AdminForm,
+    ReactiveFormsModule,
+    RouterLink,
+    DatePipe,
+    VariantEditor,
+  ],
   selector: "app-admin-products-edit",
   templateUrl: "./admin-products-edit.html",
 })
@@ -27,6 +38,7 @@ export class AdminProductsEdit implements OnInit, OnDestroy {
   stockSeen = "";
   versionSeen = "";
   file: File | null = null;
+  variantRows: IVariantRow[] = [];
   extraFile: File | null = null;
   extraMessage = "";
   message = "";
@@ -128,6 +140,12 @@ export class AdminProductsEdit implements OnInit, OnDestroy {
   }
 
   fill(p: IAdminProduct) {
+    this.variantRows = (p.variants || []).map((row) => ({
+      size: row.size || "",
+      color: row.color || "",
+      sku: row.sku || "",
+      stock: String(row.stock ?? 0),
+    }));
     this.stockSeen = String(p.stock);
     this.versionSeen = String(p.__v ?? "");
     this.productForm.patchValue({
@@ -265,7 +283,21 @@ export class AdminProductsEdit implements OnInit, OnDestroy {
     ) {
       form.append("season", String(v["season"]));
     }
-    form.append("expectedStock", this.stockSeen);
+    const rows = this.variantRows
+      .filter((row) => row.size.trim() || row.color.trim())
+      .map((row) => ({
+        size: row.size.trim(),
+        color: row.color.trim(),
+        sku: row.sku.trim(),
+        stock: row.stock === "" ? 0 : Number(row.stock),
+      }));
+    if (rows.length > 0) {
+      form.set("variants", JSON.stringify(rows));
+      form.delete("stock");
+      form.delete("expectedStock");
+    } else {
+      form.append("expectedStock", this.stockSeen);
+    }
     form.append("expectedVersion", this.versionSeen);
     if (this.file) {
       form.append("img", this.file);

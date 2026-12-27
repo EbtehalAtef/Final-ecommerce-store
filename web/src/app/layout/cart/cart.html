@@ -6,10 +6,8 @@
 
   @if(newOrder){
   <div class="alert alert-success" role="status">
-    {{
-      'Order placed. Total {total} EGP, status {status}. See'
-        | t: { total: newOrder.total, status: newOrder.status }
-    }}
+    {{ 'Order placed. Total {total} EGP, status {status}. See' | t: { total:
+    newOrder.total, status: newOrder.status } }}
     <a routerLink="/orders">{{ 'My Orders' | t }}</a>.
   </div>
   } @if(error){
@@ -44,23 +42,18 @@
     <div>
       @if(hasUnavailable){
       <div class="alert alert-danger" role="alert">
-        {{
-          'Some products are not available. Remove them to place the order.' | t
-        }}
+        {{ 'Some products are not available. Remove them to place the order.' |
+        t }}
       </div>
       } @if(hasOverStock){
       <div class="alert alert-danger" role="alert">
-        {{
-          'The quantity of some products is more than what is in stock. Lower it to place the order.'
-            | t
-        }}
+        {{ 'The quantity of some products is more than what is in stock. Lower
+        it to place the order.' | t }}
       </div>
       } @if(hasPriceChanges){
       <div class="alert alert-warning" role="alert">
-        {{
-          'The price of some products changed since you added them. The current price is the one you pay.'
-            | t
-        }}
+        {{ 'The price of some products changed since you added them. The current
+        price is the one you pay.' | t }}
       </div>
       }
 
@@ -80,11 +73,16 @@
           <div class="cart-line-main">
             <div class="cart-line-top">
               <h3 class="cart-line-name" dir="auto">{{row.name}}</h3>
+              @if(row.variantLabel){
+              <p class="cart-line-meta mb-0">
+                {{ 'Size and colour' | t }}:
+                <span dir="auto">{{row.variantLabel}}</span>
+              </p>
+              }
               <div class="cart-line-price-block">
                 <span class="cart-line-total" dir="ltr"
-                  >{{
-                    row.isUnavailable ? "-" : rowTotal(row) + " " + ('EGP' | t)
-                  }}</span
+                  >{{ row.isUnavailable ? "-" : rowTotal(row) + " " + ('EGP' |
+                  t) }}</span
                 >
                 @if(row.isPriceChanged){
                 <div class="price-change">
@@ -105,9 +103,10 @@
                   </button>
                 </div>
                 } @else if(row.quantity > 1){
-                <span class="cart-line-meta">{{
-                    '{price} EGP each' | t: { price: row.currentPrice }
-                  }}</span>
+                <span class="cart-line-meta"
+                  >{{ '{price} EGP each' | t: { price: row.currentPrice }
+                  }}</span
+                >
                 }
               </div>
             </div>
@@ -115,7 +114,8 @@
             <p class="cart-line-meta text-danger mb-0">{{reasonText(row)}}</p>
             } @if(row.overStock){
             <p class="cart-line-meta text-danger mb-0">
-              {{ 'only {n} in stock, lower the quantity' | t: { n: row.stockLeft } }}
+              {{ 'only {n} in stock, lower the quantity' | t: { n: row.stockLeft
+              } }}
             </p>
             }
             <div class="cart-line-controls">
@@ -158,8 +158,8 @@
         <div class="saved-row">
           <span
             ><span dir="auto">{{ row.name }}</span> -
-            <span dir="ltr">{{ row.currentPrice }} {{ 'EGP' | t }}</span> x
-            {{ row.quantity }}</span
+            <span dir="ltr">{{ row.currentPrice }} {{ 'EGP' | t }}</span> x {{
+            row.quantity }}</span
           >
           <button
             class="btn btn-sm btn-outline-primary"
@@ -239,8 +239,7 @@
 
       <div class="checkout-block">
         <h3>{{ 'Checkout' | t }}</h3>
-        @if(auth.isLoggedIn){
-        @if(addressState == 'loading'){
+        @if(auth.isLoggedIn){ @if(addressState == 'loading'){
         <p class="mb-0 text-muted">{{ 'Loading your addresses...' | t }}</p>
         } @else if(addressState == 'failed'){
         <div class="alert alert-danger" role="alert">{{addressError}}</div>
@@ -258,7 +257,9 @@
         </p>
         } @else{
         <form [formGroup]="checkoutForm" (ngSubmit)="checkout()">
-          <label class="form-label" for="addressId">{{ 'Deliver to' | t }}</label>
+          <label class="form-label" for="addressId"
+            >{{ 'Deliver to' | t }}</label
+          >
           <select
             id="addressId"
             class="form-select mb-2"
@@ -282,7 +283,7 @@
             {{ 'Egyptian' | t }}
             <span dir="ltr">(01012345678)</span>
             {{ 'or international' | t }}
-            <span dir="ltr">(+201012345678)</span>. 
+            <span dir="ltr">(+201012345678)</span>.
           </p>
           <button
             class="btn btn-primary"
