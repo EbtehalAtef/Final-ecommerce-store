@@ -82,6 +82,18 @@ export class AdminSettings implements OnInit {
   walletSaving = false;
   walletSaved = "";
   walletProblem = "";
+  sizeRows: {
+    size: string;
+    chest: string;
+    waist: string;
+    hip: string;
+    length: string;
+  }[] = [];
+  sizeUnit = "cm";
+  sizeNote = "";
+  sizeSaving = false;
+  sizeSaved = "";
+  sizeProblem = "";
   private _auth = inject(AuthService);
   private _cdr = inject(ChangeDetectorRef);
 
@@ -91,6 +103,83 @@ export class AdminSettings implements OnInit {
     this.loadWindow();
     this.loadShipping();
     this.loadWallet();
+    this.loadSizeGuide();
+  }
+
+  loadSizeGuide() {
+    this._admin
+      .getOne<{
+        unit: string;
+        note: string;
+        rows: {
+          size: string;
+          chest: string;
+          waist: string;
+          hip: string;
+          length: string;
+        }[];
+      }>("/setting/size-guide")
+      .subscribe({
+        next: (res) => {
+          this.sizeRows = res.data.rows;
+          this.sizeUnit = res.data.unit;
+          this.sizeNote = res.data.note || "";
+          this._cdr.detectChanges();
+        },
+        error: () => {
+          this.sizeProblem = "could not load the size guide";
+          this._cdr.detectChanges();
+        },
+      });
+  }
+
+  addSizeRow() {
+    this.sizeRows = [
+      ...this.sizeRows,
+      { size: "", chest: "", waist: "", hip: "", length: "" },
+    ];
+  }
+
+  removeSizeRow(index: number) {
+    this.sizeRows = this.sizeRows.filter((_, i) => i !== index);
+  }
+
+  saveSizeGuide() {
+    if (this.sizeSaving) {
+      return;
+    }
+    this.sizeSaved = "";
+    this.sizeProblem = "";
+    this.sizeSaving = true;
+    this._admin
+      .update("/setting/size-guide", {
+        unit: this.sizeUnit,
+        note: this.sizeNote,
+        rows: this.sizeRows.filter((r) => String(r.size || "").trim()),
+      })
+      .subscribe({
+        next: (res) => {
+          this.sizeSaving = false;
+          const data = res.data as {
+            rows: {
+              size: string;
+              chest: string;
+              waist: string;
+              hip: string;
+              length: string;
+            }[];
+          };
+          this.sizeRows = data.rows;
+          this.sizeSaved = "Size guide saved.";
+          this._cdr.detectChanges();
+        },
+        error: (err) => {
+          this.sizeSaving = false;
+          this.sizeProblem =
+            err.error?.error || "could not save the size guide";
+          this._cdr.detectChanges();
+        },
+      });
   }
 
   loadWallet() {

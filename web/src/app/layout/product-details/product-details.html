@@ -196,6 +196,46 @@
         </button>
         }
       </div>
+      } @if(sizeGuide && sizeGuide.rows.length && myProduct.hasVariants){
+      <div class="pd-size-guide">
+        <button
+          class="btn btn-link p-0"
+          type="button"
+          (click)="sizeGuideOpen = !sizeGuideOpen"
+        >
+          {{ (sizeGuideOpen ? 'Hide the size guide' : 'Size guide') | t }}
+        </button>
+        @if(sizeGuideOpen){
+        <div class="table-responsive mt-2">
+          <table class="table table-sm">
+            <thead>
+              <tr>
+                <th>{{ 'Size' | t }}</th>
+                <th>{{ 'Chest' | t }}</th>
+                <th>{{ 'Waist' | t }}</th>
+                <th>{{ 'Hip' | t }}</th>
+                <th>{{ 'Length' | t }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for(row of sizeGuide.rows; track row.size){
+              <tr>
+                <td>{{ row.size }}</td>
+                <td dir="ltr">{{ row.chest }}</td>
+                <td dir="ltr">{{ row.waist }}</td>
+                <td dir="ltr">{{ row.hip }}</td>
+                <td dir="ltr">{{ row.length }}</td>
+              </tr>
+              }
+            </tbody>
+          </table>
+          <p class="small text-muted mb-0">
+            {{ 'All measurements are in {unit}.' | t: { unit: sizeGuide.unit }
+            }} @if(sizeGuide.note){ {{ sizeGuide.note }} }
+          </p>
+        </div>
+        }
+      </div>
       } @if(myProduct.outOfStock){
       <div class="panel">
         <label class="form-label" for="alert-email"

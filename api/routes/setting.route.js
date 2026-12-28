@@ -16,6 +16,8 @@ const {
   shippingQuote,
   getWallet,
   setWallet,
+  getSizeGuide,
+  setSizeGuide,
 } = require("../controllers/setting.controller");
 const { upload, checkImage } = require("../middlewares/upload.middleware");
 const express = require("express");
@@ -33,6 +35,8 @@ router.get("/shipping/quote", shippingQuote);
 router.put("/shipping", authenticate, authorize("admin"), setShipping);
 router.get("/wallet", getWallet);
 router.put("/wallet", authenticate, authorize("admin"), setWallet);
+router.get("/size-guide", getSizeGuide);
+router.put("/size-guide", authenticate, authorize("admin"), setSizeGuide);
 router.get("/return-window", getReturnWindow);
 router.put("/return-window", authenticate, authorize("admin"), setReturnWindow);
 router.get("/store", getStore);

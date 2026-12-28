@@ -1192,4 +1192,19 @@ export const DICTIONARY: Record<string, Entry> = {
   "We will email you when the price of this piece goes down.": {
     ar: "هنبعتلك إيميل أول ما سعر القطعة دي ينزل.",
   },
+  "Size guide": { ar: "دليل المقاسات" },
+  "Hide the size guide": { ar: "اقفلي دليل المقاسات" },
+  Chest: { ar: "الصدر" },
+  Waist: { ar: "الوسط" },
+  Hip: { ar: "الأرداف" },
+  Length: { ar: "الطول" },
+  "All measurements are in {unit}.": { ar: "كل المقاسات بـ{unit}." },
+  "The table the customer sees on the product page when the piece has sizes.": {
+    ar: "الجدول اللي العميل بيشوفه في صفحة المنتج لما القطعة ليها مقاسات.",
+  },
+  Unit: { ar: "الوحدة" },
+  "A note under the table": { ar: "ملحوظة تحت الجدول" },
+  "Add a size": { ar: "ضيفي مقاس" },
+  "Save the size guide": { ar: "احفظي دليل المقاسات" },
+  "Size guide saved.": { ar: "دليل المقاسات اتحفظ." },
 };

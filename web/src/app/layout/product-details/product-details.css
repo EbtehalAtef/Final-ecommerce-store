@@ -50,3 +50,10 @@
 .pd-price-watch {
   margin-top: 1rem;
 }
+.pd-size-guide {
+  margin: 0.5rem 0 1rem;
+}
+.pd-size-guide .btn-link {
+  text-decoration: underline;
+  color: inherit;
+}

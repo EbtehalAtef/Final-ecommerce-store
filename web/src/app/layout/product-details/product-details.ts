@@ -192,6 +192,7 @@ export class ProductDetails implements OnInit, OnDestroy {
         this.loadExtras();
         this.loadReviews();
         this.loadPriceWatch();
+        this.loadSizeGuide();
         this.saved = this._wishlist.isSaved(this.myProduct._id);
         this.setProductJsonLd();
         this.setPageSeo();
@@ -539,6 +540,46 @@ export class ProductDetails implements OnInit, OnDestroy {
         error: (err) => {
           this.alertDone = err.error?.error || "could not save your request";
           this._cdr.detectChanges();
+        },
+      });
+  }
+
+  sizeGuide: {
+    unit: string;
+    note: string;
+    rows: {
+      size: string;
+      chest: string;
+      waist: string;
+      hip: string;
+      length: string;
+    }[];
+  } | null = null;
+  sizeGuideOpen = false;
+
+  loadSizeGuide() {
+    this._http
+      .get<{
+        message: string;
+        data: {
+          unit: string;
+          note: string;
+          rows: {
+            size: string;
+            chest: string;
+            waist: string;
+            hip: string;
+            length: string;
+          }[];
+        };
+      }>(environment.apiURL + "/setting/size-guide")
+      .subscribe({
+        next: (res) => {
+          this.sizeGuide = res.data;
+          this._cdr.detectChanges();
+        },
+        error: () => {
+          this.sizeGuide = null;
         },
       });
   }

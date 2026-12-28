@@ -157,6 +157,122 @@
 </div>
 
 <div class="border rounded p-3 mb-4">
+  <h5>{{ 'Size guide' | t }}</h5>
+  <p class="text-muted small">
+    {{ 'The table the customer sees on the product page when the piece has
+    sizes.' | t }}
+  </p>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle">
+      <thead>
+        <tr>
+          <th>{{ 'Size' | t }}</th>
+          <th>{{ 'Chest' | t }}</th>
+          <th>{{ 'Waist' | t }}</th>
+          <th>{{ 'Hip' | t }}</th>
+          <th>{{ 'Length' | t }}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for(row of sizeRows; track $index; let i = $index){
+        <tr>
+          <td>
+            <input
+              class="form-control form-control-sm"
+              [(ngModel)]="sizeRows[i].size"
+              maxlength="20"
+              [attr.aria-label]="'Size' | t"
+            />
+          </td>
+          <td>
+            <input
+              class="form-control form-control-sm"
+              [(ngModel)]="sizeRows[i].chest"
+              maxlength="20"
+              [attr.aria-label]="'Chest' | t"
+            />
+          </td>
+          <td>
+            <input
+              class="form-control form-control-sm"
+              [(ngModel)]="sizeRows[i].waist"
+              maxlength="20"
+              [attr.aria-label]="'Waist' | t"
+            />
+          </td>
+          <td>
+            <input
+              class="form-control form-control-sm"
+              [(ngModel)]="sizeRows[i].hip"
+              maxlength="20"
+              [attr.aria-label]="'Hip' | t"
+            />
+          </td>
+          <td>
+            <input
+              class="form-control form-control-sm"
+              [(ngModel)]="sizeRows[i].length"
+              maxlength="20"
+              [attr.aria-label]="'Length' | t"
+            />
+          </td>
+          <td>
+            <button
+              class="btn btn-sm btn-outline-danger"
+              type="button"
+              (click)="removeSizeRow(i)"
+            >
+              {{ 'Remove' | t }}
+            </button>
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <div class="row g-2 align-items-end mb-2">
+    <div class="col-md-3">
+      <label class="form-label small">{{ 'Unit' | t }}</label>
+      <select class="form-select" [(ngModel)]="sizeUnit">
+        <option value="cm">cm</option>
+        <option value="inch">inch</option>
+      </select>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label small">{{ 'A note under the table' | t }}</label>
+      <input class="form-control" [(ngModel)]="sizeNote" maxlength="300" />
+    </div>
+    <div class="col-md-3">
+      <button
+        class="btn btn-outline-secondary w-100"
+        type="button"
+        (click)="addSizeRow()"
+      >
+        {{ 'Add a size' | t }}
+      </button>
+    </div>
+  </div>
+  <button
+    class="btn btn-primary"
+    type="button"
+    [disabled]="sizeSaving"
+    (click)="saveSizeGuide()"
+  >
+    {{ (sizeSaving ? 'Saving...' : 'Save the size guide') | t }}
+  </button>
+  @if(sizeSaved){
+  <div class="alert alert-success mt-2 mb-0" role="status">
+    {{ sizeSaved | t }}
+  </div>
+  } @if(sizeProblem){
+  <div class="alert alert-danger mt-2 mb-0" role="status">
+    {{ sizeProblem }}
+  </div>
+  }
+</div>
+
+<div class="border rounded p-3 mb-4">
   <h5>{{ 'Wallet numbers' | t }}</h5>
   <p class="text-muted small">
     {{ 'The numbers the customer sends the money to when they choose a wallet

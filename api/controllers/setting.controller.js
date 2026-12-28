@@ -12,6 +12,7 @@ const {
 const cache = require("../utils/memoryCache");
 const shippingConfig = require("../config/shipping");
 const walletConfig = require("../config/wallet");
+const sizeGuideConfig = require("../config/sizeguide");
 const { record } = require("../utils/audit.util");
 const fs = require("fs");
 const path = require("path");
@@ -353,4 +354,24 @@ exports.setWallet = asyncError(async (req, res) => {
     to: after.vodafone || after.instapay ? "numbers saved" : "no numbers",
   });
   res.status(200).json({ message: "wallet numbers saved", data: after });
+});
+
+exports.getSizeGuide = asyncError(async (req, res) => {
+  res
+    .status(200)
+    .json({
+      message: "size guide",
+      data: await sizeGuideConfig.getSizeGuide(),
+    });
+});
+
+exports.setSizeGuide = asyncError(async (req, res) => {
+  const after = await sizeGuideConfig.saveSizeGuide(req.body);
+  await record(req.user, {
+    action: "SIZE_GUIDE_CHANGED",
+    entity: "Setting",
+    entityName: "sizeGuide",
+    to: after.rows.length + " sizes",
+  });
+  res.status(200).json({ message: "size guide saved", data: after });
 });
