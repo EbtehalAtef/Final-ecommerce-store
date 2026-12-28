@@ -63,6 +63,19 @@ const orderSchema = new mongoose.Schema(
     returnRequests: { type: Number, default: 0 },
     refundMoves: { type: Number, default: 0 },
     status: { type: String, enum: statuses, default: "Pending" },
+    payment: {
+      method: { type: String, enum: ["cod", "card"], default: "cod" },
+      status: {
+        type: String,
+        enum: ["", "cod", "pending", "paid", "failed", "cancelled"],
+        default: "cod",
+      },
+      provider: { type: String, default: "" },
+      reference: { type: String, default: "" },
+      mode: { type: String, default: "" },
+      paidAt: Date,
+      lastError: { type: String, default: "" },
+    },
     shipping: {
       company: { type: String, default: "", trim: true, maxlength: 60 },
       trackingNumber: { type: String, default: "", trim: true, maxlength: 60 },

@@ -1080,4 +1080,25 @@ export const DICTIONARY: Record<string, Entry> = {
   },
   "the main piece, from the category you picked or the cheapest one that fits":
     { ar: "القطعة الأساسية، من القسم اللي اخترته أو الأرخص اللي يناسب" },
+
+  // ---- payments ----
+  Card: { ar: "كارت" },
+  "Card payment is not enabled on this store yet, so the order is paid on delivery.":
+    { ar: "الدفع بالكارت لسه مش مفعّل في المتجر، فالطلب بيتدفع عند الاستلام." },
+  "Cash on delivery": { ar: "الدفع عند الاستلام" },
+  "How do you want to pay?": { ar: "هتدفع إزاي؟" },
+  "Opening...": { ar: "بنفتح..." },
+  "Pay by card": { ar: "الدفع بالكارت" },
+  "Pay now": { ar: "ادفع دلوقتي" },
+  Payment: { ar: "الدفع" },
+  "The card payment is in test mode: no real money is taken.": {
+    ar: "الدفع بالكارت في وضع التجربة: مفيش فلوس حقيقية بتتخصم.",
+  },
+  paid: { ar: "مدفوع" },
+  "the order is saved but the payment page could not be opened. You can pay it from My orders.":
+    { ar: "الطلب اتحفظ بس صفحة الدفع مفتحتش. تقدر تدفعه من «طلباتي»." },
+  "the payment did not go through": { ar: "الدفع مامشيش" },
+  "the payment was cancelled": { ar: "الدفع اتلغى" },
+  "waiting for the payment": { ar: "مستنيين الدفع" },
+  "you pay when it arrives": { ar: "بتدفع لما يوصلك" },
 };

@@ -2,7 +2,7 @@ import { ChangeDetectorRef, Component, inject, OnInit } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { AuthService } from "../../../core/services/auth-service";
 import { ShopService } from "../../../core/services/shop-service";
-import { IOrder, IOrderLine } from "../../../core/models/user.model";
+import { IOrder, IOrderLine, IPayment } from "../../../core/models/user.model";
 import { IReturn, IRefund } from "../../../core/models/return.model";
 import { cairoDate } from "../../../core/date";
 import { Pager } from "../../../shared/pager/pager";
@@ -45,6 +45,40 @@ export class Orders implements OnInit {
   page = 1;
   pages = 1;
   cairoDate = cairoDate;
+  payingId = "";
+
+  paymentText(payment: IPayment) {
+    if (payment.status == "paid") {
+      return "paid";
+    }
+    if (payment.status == "failed") {
+      return "the payment did not go through";
+    }
+    if (payment.status == "cancelled") {
+      return "the payment was cancelled";
+    }
+    if (payment.status == "cod") {
+      return "you pay when it arrives";
+    }
+    return "waiting for the payment";
+  }
+
+  payNow(o: IOrder) {
+    if (this.payingId) {
+      return;
+    }
+    this.payingId = o._id;
+    this._shop.startPayment(o._id).subscribe({
+      next: (res) => {
+        window.location.href = res.data.paymentUrl;
+      },
+      error: (err) => {
+        this.payingId = "";
+        this.error = err.error?.error || "could not open the payment page";
+        this._cdr.detectChanges();
+      },
+    });
+  }
   auth = inject(AuthService);
   private _shop = inject(ShopService);
   private _cdr = inject(ChangeDetectorRef);

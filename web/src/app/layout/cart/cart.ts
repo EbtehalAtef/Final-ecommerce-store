@@ -44,6 +44,10 @@ export class Cart implements OnInit {
     code: new FormControl(""),
   });
 
+  cardPayment = false;
+  cardMode = "";
+  paymentChoice = "cod";
+
   checkoutForm = new FormGroup({
     addressId: new FormControl(""),
     phone: new FormControl(""),
@@ -65,10 +69,35 @@ export class Cart implements OnInit {
   }
 
   ngOnInit(): void {
+    this.loadPaymentConfig();
     this.loadCart();
     if (this.auth.isLoggedIn) {
       this.loadAddresses();
     }
+  }
+
+  loadPaymentConfig() {
+    this._shop.getPaymentConfig().subscribe({
+      next: (res) => {
+        this.cardPayment = !!res.data.card;
+        this.cardMode = res.data.mode || "";
+        if (!this.cardPayment) {
+          this.paymentChoice = "cod";
+        }
+        this._cdr.detectChanges();
+      },
+      error: () => {
+        this.cardPayment = false;
+        this.paymentChoice = "cod";
+      },
+    });
+  }
+
+  choosePayment(method: string) {
+    if (method === "card" && !this.cardPayment) {
+      return;
+    }
+    this.paymentChoice = method;
   }
 
   loadAddresses() {
@@ -434,12 +463,17 @@ export class Cart implements OnInit {
         this.shownFinal,
         checkoutKey,
         this.appliedCode,
+        this.paymentChoice,
       )
       .subscribe({
         next: (res) => {
           this.placing = false;
           sessionStorage.removeItem(this.keyName);
           this.newOrder = res.data;
+          if (res.data.payment?.method == "card") {
+            this.goToPayment(res.data._id);
+            return;
+          }
           this.rowsList = [];
           this.quote = null;
           this.appliedCode = "";
@@ -462,6 +496,21 @@ export class Cart implements OnInit {
           this.loadCart();
         },
       });
+  }
+
+  private goToPayment(orderId: string) {
+    this._shop.startPayment(orderId).subscribe({
+      next: (res) => {
+        window.location.href = res.data.paymentUrl;
+      },
+      error: (err) => {
+        this.placing = false;
+        this.error =
+          err.error?.error ||
+          "the order is saved but the payment page could not be opened. You can pay it from My orders.";
+        this._cdr.detectChanges();
+      },
+    });
   }
 
   private keyForCheckout(fingerprint: string) {

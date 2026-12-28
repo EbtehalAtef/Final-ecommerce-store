@@ -285,6 +285,41 @@
             {{ 'or international' | t }}
             <span dir="ltr">(+201012345678)</span>.
           </p>
+          <div class="payment-choice mb-3">
+            <p class="form-label mb-1">{{ 'How do you want to pay?' | t }}</p>
+            <label class="d-block">
+              <input
+                type="radio"
+                name="payment"
+                value="cod"
+                [checked]="paymentChoice == 'cod'"
+                (change)="choosePayment('cod')"
+              />
+              {{ 'Cash on delivery' | t }}
+            </label>
+            @if(cardPayment){
+            <label class="d-block">
+              <input
+                type="radio"
+                name="payment"
+                value="card"
+                [checked]="paymentChoice == 'card'"
+                (change)="choosePayment('card')"
+              />
+              {{ 'Pay by card' | t }}
+            </label>
+            @if(cardMode == 'test'){
+            <p class="form-text mb-1">
+              {{ 'The card payment is in test mode: no real money is taken.' | t
+              }}
+            </p>
+            } } @else{
+            <p class="form-text mb-1">
+              {{ 'Card payment is not enabled on this store yet, so the order is
+              paid on delivery.' | t }}
+            </p>
+            }
+          </div>
           <button
             class="btn btn-primary"
             type="submit"

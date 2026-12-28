@@ -30,6 +30,8 @@ const couponService = require("./coupon.service");
 const { canMove, allowedNext } = require("../utils/orderTransitions.util");
 const v = require("../utils/validate.util");
 const variantsUtil = require("../utils/variants.util");
+const paymob = require("./paymob.service");
+const { paymob: paymobSettings, cardEnabled } = require("../config/payment");
 
 const round2 = (n) => Math.round(n * 100) / 100;
 const shortId = (id) => String(id).slice(-6);
@@ -64,6 +66,19 @@ const fingerprintOf = (rows, address, phoneNumber, total) => {
 
 const readCheckout = (body, rawKey) => {
   const { addressId, phone, expectedTotal } = body;
+  const paymentMethod =
+    body.paymentMethod === undefined || body.paymentMethod === ""
+      ? "cod"
+      : String(body.paymentMethod).toLowerCase();
+  if (!["cod", "card"].includes(paymentMethod)) {
+    throw stopCheckout(400, "paymentMethod must be cod or card");
+  }
+  if (paymentMethod === "card" && !cardEnabled()) {
+    throw stopCheckout(
+      400,
+      "card payment is not enabled on this store, choose cash on delivery",
+    );
+  }
   if (phone !== undefined && phone !== null && typeof phone !== "string") {
     throw stopCheckout(400, "phone must be text (string), not a number");
   }
@@ -86,6 +101,7 @@ const readCheckout = (body, rawKey) => {
     addressId: String(addressId),
     phone,
     expectedTotal,
+    paymentMethod,
     key: v.idempotencyKey(rawKey),
   };
 };
@@ -136,7 +152,10 @@ const sendOrderCreatedMail = async (myOrder, customer) => {
 
 const checkout = async ({ user, body, key }) => {
   const userId = String(user._id);
-  const { addressId, phone, expectedTotal } = readCheckout(body, key);
+  const { addressId, phone, expectedTotal, paymentMethod } = readCheckout(
+    body,
+    key,
+  );
   const couponCode =
     typeof body.couponCode === "string" ? body.couponCode.trim() : "";
   let myOrder;
@@ -421,6 +440,12 @@ const checkout = async ({ user, body, key }) => {
             idempotencyFingerprint: key
               ? fingerprintOf(snapshot, addressId, usedPhone, finalTotal)
               : undefined,
+            payment: {
+              method: paymentMethod,
+              status: paymentMethod === "card" ? "pending" : "cod",
+              provider: paymentMethod === "card" ? "paymob" : "",
+              mode: paymentMethod === "card" ? paymobSettings().mode : "",
+            },
             statusHistory: [
               { from: null, to: "Pending", by: userId, byRole: "customer" },
             ],

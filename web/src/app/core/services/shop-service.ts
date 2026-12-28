@@ -99,16 +99,39 @@ export class ShopService {
     );
   }
 
+  getPaymentConfig() {
+    return this._http.get<{
+      message: string;
+      data: { card: boolean; mode: string; cashOnDelivery: boolean };
+    }>(this.apiURL + "/payment/config");
+  }
+  startPayment(orderId: string) {
+    return this._http.post<{
+      message: string;
+      data: { paymentUrl: string; mode: string };
+    }>(
+      this.apiURL + "/payment/start",
+      { orderId },
+      { context: customerOnly() },
+    );
+  }
   placeOrder(
     addressId: string,
     phone: string,
     expectedTotal: number,
     key: string,
     couponCode: string,
+    paymentMethod: string,
   ) {
     return this._http.post<{ message: string; data: IOrder }>(
       this.apiURL + "/order",
-      { addressId, phone, expectedTotal, couponCode: couponCode || "" },
+      {
+        addressId,
+        phone,
+        expectedTotal,
+        couponCode: couponCode || "",
+        paymentMethod: paymentMethod || "cod",
+      },
       {
         headers: new HttpHeaders({ "Idempotency-Key": key }),
         context: customerOnly(),

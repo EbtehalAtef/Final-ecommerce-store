@@ -63,6 +63,16 @@ export interface IShippingStep {
   by?: string;
 }
 
+export interface IPayment {
+  method: string;
+  status: string;
+  provider?: string;
+  reference?: string;
+  mode?: string;
+  paidAt?: string;
+  lastError?: string;
+}
+
 export interface IShipping {
   company: string;
   trackingNumber: string;
@@ -84,5 +94,6 @@ export interface IOrder {
   allowedNext?: string[];
   statusHistory?: IOrderStatusStep[];
   shipping?: IShipping;
+  payment?: IPayment;
   createdAt: string;
 }

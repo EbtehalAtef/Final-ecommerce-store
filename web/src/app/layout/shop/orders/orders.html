@@ -100,7 +100,26 @@
       </li>
       }
     </ul>
-    @if(o.shipping && (o.shipping.status || o.shipping.history?.length)){
+    @if(o.payment){
+    <div class="small mb-2">
+      <strong>{{ 'Payment' | t }}:</strong>
+      {{ (o.payment.method == 'card' ? 'Card' : 'Cash on delivery') | t }} ·
+      <span [class.text-danger]="o.payment.status == 'failed'">
+        {{ paymentText(o.payment) | t }}
+      </span>
+      @if(o.payment.method == 'card' && o.payment.status != 'paid' && (o.status
+      == 'Pending' || o.status == 'Preparing')){
+      <button
+        class="btn btn-sm btn-outline-primary ms-2"
+        type="button"
+        [disabled]="payingId == o._id"
+        (click)="payNow(o)"
+      >
+        {{ (payingId == o._id ? 'Opening...' : 'Pay now') | t }}
+      </button>
+      }
+    </div>
+    } @if(o.shipping && (o.shipping.status || o.shipping.history?.length)){
     <div class="order-shipping border rounded p-2 mb-2">
       <div class="small">
         <strong>{{ 'Shipping' | t }}</strong>

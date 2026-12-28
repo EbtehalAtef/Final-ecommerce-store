@@ -137,6 +137,12 @@ const domains = [
     controller: "../controllers/refund.controller",
   },
   {
+    name: "payment",
+    path: "/api/v1/payment",
+    route: "../routes/payment.route",
+    controller: "../controllers/payment.controller",
+  },
+  {
     name: "admin",
     path: "/api/v1/admin",
     route: "../routes/admin.route",
