@@ -54,6 +54,8 @@ export class Profile implements OnInit, OnDestroy {
 
   pointsValue = 0;
   verifyMsg = "";
+  newsletterOn = true;
+  newsletterMsg = "";
 
   resendVerification() {
     this.verifyMsg = "";
@@ -92,6 +94,7 @@ export class Profile implements OnInit, OnDestroy {
       this.auth.getUser().subscribe((u) => {
         if (u) {
           this.profileForm.patchValue({ name: u.name, phone: u.phone || "" });
+          this.newsletterOn = u.newsletter !== false;
           this.loadSessions();
           this.loadPreferences();
         } else {
@@ -200,10 +203,31 @@ export class Profile implements OnInit, OnDestroy {
     this.loadPreferences();
   }
 
+  saveNewsletter() {
+    this.newsletterMsg = "";
+    this._http
+      .put<{ message: string }>(environment.apiURL + "/newsletter/me", {
+        newsletter: this.newsletterOn,
+      })
+      .subscribe({
+        next: () => {
+          this.newsletterMsg = this.newsletterOn
+            ? "You are on the offers list."
+            : "You are off the offers list.";
+          this._cdr.detectChanges();
+        },
+        error: (err) => {
+          this.newsletterMsg = err.error?.error || "could not save that";
+          this._cdr.detectChanges();
+        },
+      });
+  }
+
   savePreferences() {
     if (!this.preferencesLoaded) {
       return;
     }
+    this.saveNewsletter();
     this.preferencesSaved = false;
     this._http
       .put<{

@@ -8,6 +8,7 @@ export interface IUser {
   points?: number;
   referralCode?: string;
   emailVerified?: boolean;
+  newsletter?: boolean;
 }
 
 export interface IAddress {

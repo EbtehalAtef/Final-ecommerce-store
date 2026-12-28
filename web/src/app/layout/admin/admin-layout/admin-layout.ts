@@ -66,6 +66,7 @@ export class AdminLayout {
           { label: "Brands", link: "/admin/brands" },
           { label: "Bundles", link: "/admin/bundles" },
           { label: "Offers", link: "/admin/offers" },
+          { label: "Offers email", link: "/admin/newsletter" },
           { label: "Social", link: "/admin/social" },
         ],
       },

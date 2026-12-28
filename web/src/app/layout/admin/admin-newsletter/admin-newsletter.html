@@ -1,0 +1,109 @@
+<h4 class="mb-3">{{ 'Offers email' | t }}</h4>
+
+<p class="text-muted">
+  {{ 'This goes to the customers who left the offers email switched on.' | t }}
+  <strong>{{ audience }}</strong>
+</p>
+
+<div class="border rounded p-3 mb-4">
+  <h5 class="h6">{{ 'Write a new one' | t }}</h5>
+  <div class="mb-2">
+    <label class="form-label small" for="news-subject"
+      >{{ 'Subject' | t }}</label
+    >
+    <input
+      id="news-subject"
+      class="form-control"
+      [(ngModel)]="subject"
+      maxlength="120"
+    />
+  </div>
+  <div class="mb-2">
+    <label class="form-label small" for="news-body"
+      >{{ 'The message' | t }}</label
+    >
+    <textarea
+      id="news-body"
+      class="form-control"
+      rows="6"
+      [(ngModel)]="body"
+      maxlength="4000"
+    ></textarea>
+    <small class="text-muted"
+      >{{ 'Plain text. The store name and the unsubscribe link are added for
+      you.' | t }}</small
+    >
+  </div>
+  <button
+    class="btn btn-primary"
+    type="button"
+    [disabled]="busy"
+    (click)="save()"
+  >
+    {{ (busy ? 'Saving...' : 'Save as a draft') | t }}
+  </button>
+</div>
+
+@if(message){
+<div class="alert alert-danger" role="alert">{{ message }}</div>
+} @if(okMessage){
+<div class="alert alert-success" role="status">{{ okMessage }}</div>
+} @if(loading){
+<p class="text-muted">{{ 'Loading...' | t }}</p>
+} @else if(campaigns.length == 0){
+<p class="text-muted">{{ 'No campaigns yet.' | t }}</p>
+} @else{
+<div class="table-responsive">
+  <table class="table table-sm align-middle">
+    <thead>
+      <tr>
+        <th>{{ 'Subject' | t }}</th>
+        <th>{{ 'State' | t }}</th>
+        <th>{{ 'People' | t }}</th>
+        <th>{{ 'Sent' | t }}</th>
+        <th>{{ 'Failed' | t }}</th>
+        <th>{{ 'Date' | t }}</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for(campaign of campaigns; track campaign._id){
+      <tr>
+        <td>{{ campaign.subject }}</td>
+        <td>
+          {{ (campaign.status == 'sent' ? 'Sent' : (campaign.status == 'sending'
+          ? 'Sending...' : 'Draft')) | t }}
+        </td>
+        <td dir="ltr">{{ campaign.audience }}</td>
+        <td dir="ltr">{{ campaign.sentCount }}</td>
+        <td dir="ltr">{{ campaign.failedCount }}</td>
+        <td>{{ date(campaign.sentAt || campaign.createdAt) }}</td>
+        <td class="text-nowrap">
+          @if(campaign.status == 'draft'){
+          <button
+            class="btn btn-sm btn-outline-primary me-1"
+            type="button"
+            (click)="send(campaign)"
+          >
+            {{ 'Send' | t }}
+          </button>
+          <button
+            class="btn btn-sm btn-outline-danger"
+            type="button"
+            (click)="remove(campaign)"
+          >
+            {{ 'Delete' | t }}
+          </button>
+          }
+        </td>
+      </tr>
+      }
+    </tbody>
+  </table>
+</div>
+<app-pager
+  [page]="page"
+  [pages]="pages"
+  (pageChange)="changePage($event)"
+></app-pager>
+}

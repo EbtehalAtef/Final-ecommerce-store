@@ -155,6 +155,13 @@ const domains = [
     controller: "../controllers/giftcard.controller",
   },
   {
+    name: "newsletter",
+    path: "/api/v1/newsletter",
+    route: "../routes/newsletter.route",
+    controller: "../controllers/newsletter.controller",
+    service: "../services/newsletter.service",
+  },
+  {
     name: "admin",
     path: "/api/v1/admin",
     route: "../routes/admin.route",

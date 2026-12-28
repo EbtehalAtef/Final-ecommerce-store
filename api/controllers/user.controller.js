@@ -13,6 +13,7 @@ const safeUser = (u) => ({
   points: Number(u.points) || 0,
   referralCode: u.referralCode || "",
   emailVerified: !!u.emailVerifiedAt,
+  newsletter: u.newsletter !== false,
 });
 const userRow = (u) => ({
   id: u._id,

@@ -1,0 +1,19 @@
+<div class="container py-5" style="max-width: 520px">
+  <h3 class="mb-3">{{ 'Offers email' | t }}</h3>
+  @if(state == 'working'){
+  <p class="text-muted">{{ 'One moment...' | t }}</p>
+  } @else if(state == 'done'){
+  <div class="alert alert-success" role="status">
+    {{ 'You are off the offers list. You will still get your order emails.' | t
+    }}
+  </div>
+  <a class="btn btn-outline-primary" routerLink="/"
+    >{{ 'Back to the store' | t }}</a
+  >
+  } @else{
+  <div class="alert alert-danger" role="alert">{{ error | t }}</div>
+  <a class="btn btn-outline-primary" routerLink="/profile"
+    >{{ 'My account' | t }}</a
+  >
+  }
+</div>

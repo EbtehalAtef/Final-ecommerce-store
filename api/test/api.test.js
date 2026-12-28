@@ -381,3 +381,58 @@ test("an unknown route answers 404 with a clear message", async () => {
   assert.equal(res.status, 404);
   assert.equal(res.body.error, "route not found");
 });
+
+test("a campaign is saved as a draft, sent to the subscribers, and the link takes them off the list", async () => {
+  const adminToken = await login("admin@test.local");
+  const draft = await api(
+    "POST",
+    "/newsletter",
+    { subject: "Eid offers", body: "Everything is 20% off this week." },
+    adminToken,
+  );
+  assert.equal(draft.status, 201);
+  assert.equal(draft.body.data.status, "draft");
+
+  const sent = await api(
+    "POST",
+    "/newsletter/" + draft.body.data._id + "/send",
+    {},
+    adminToken,
+  );
+  assert.equal(sent.status, 200);
+
+  let campaign = null;
+  for (let i = 0; i < 30; i += 1) {
+    const list = await api("GET", "/newsletter", undefined, adminToken);
+    campaign = list.body.data.find(
+      (c) => String(c._id) === String(draft.body.data._id),
+    );
+    if (campaign && campaign.status === "sent") {
+      break;
+    }
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  assert.equal(campaign.status, "sent");
+  assert.ok(campaign.sentCount >= 1, "at least one subscriber should get it");
+  assert.equal(campaign.audience, campaign.sentCount + campaign.failedCount);
+
+  const User = require("../models/user.model");
+  const customer = await User.findOne({
+    email: "customer@test.local",
+  }).select("+newsletterToken");
+  assert.ok(customer.newsletterToken, "the customer should have a token now");
+
+  const off = await api(
+    "POST",
+    "/newsletter/unsubscribe/" + customer.newsletterToken,
+  );
+  assert.equal(off.status, 200);
+  const after = await User.findOne({ email: "customer@test.local" });
+  assert.equal(after.newsletter, false);
+
+  const staffToken = await login("staff@test.local");
+  assert.equal(
+    (await api("GET", "/newsletter", undefined, staffToken)).status,
+    403,
+  );
+});

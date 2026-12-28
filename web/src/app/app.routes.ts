@@ -71,6 +71,14 @@ export const routes: Routes = [
         title: "Stock alerts - Store",
       },
       {
+        path: "offers-off/:token",
+        loadComponent: () =>
+          import("./layout/shop/offers-off/offers-off").then(
+            (m) => m.OffersOff,
+          ),
+        title: "Offers email - Store",
+      },
+      {
         path: "verify-email",
         loadComponent: () =>
           import("./layout/auth/verify-email/verify-email").then(
@@ -426,6 +434,15 @@ export const routes: Routes = [
                 (m) => m.AdminBundles,
               ),
             title: "Bundles - Admin",
+          },
+          {
+            path: "newsletter",
+            loadComponent: () =>
+              import("./layout/admin/admin-newsletter/admin-newsletter").then(
+                (m) => m.AdminNewsletter,
+              ),
+            canActivate: [permissionGuard("marketing")],
+            title: "Offers email - Admin",
           },
           {
             path: "offers",

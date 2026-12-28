@@ -1350,4 +1350,35 @@ export const DICTIONARY: Record<string, Entry> = {
     ar: "الحساب جاهز، يقدروا يدخلوا بيه.",
   },
   Customers: { ar: "العملاء" },
+  "Offers email": { ar: "إيميل العروض" },
+  "This goes to the customers who left the offers email switched on.": {
+    ar: "ده بيتبعت للعملاء اللي سايبين إيميل العروض شغال.",
+  },
+  "Write a new one": { ar: "اكتب واحد جديد" },
+  "The message": { ar: "الرسالة" },
+  Subject: { ar: "الموضوع" },
+  "Plain text. The store name and the unsubscribe link are added for you.": {
+    ar: "نص عادي. اسم المتجر ولينك إلغاء الاشتراك بيتضافوا لوحدهم.",
+  },
+  "Save as a draft": { ar: "احفظه كمسودة" },
+  "No campaigns yet.": { ar: "لسه مفيش حملات." },
+  People: { ar: "العدد" },
+  Sent: { ar: "اتبعت" },
+  Failed: { ar: "فشل" },
+  Draft: { ar: "مسودة" },
+  "Saved as a draft. Send it when you are ready.": {
+    ar: "اتحفظت كمسودة. ابعتها لما تكون جاهزة.",
+  },
+  "Sending now. The counters below catch up.": {
+    ar: "بيتبعت دلوقتي. الأرقام تحت هتتحدث.",
+  },
+  "You are off the offers list. You will still get your order emails.": {
+    ar: "انت بره قائمة العروض. هتفضل توصلك إيميلات طلباتك.",
+  },
+  "Back to the store": { ar: "رجوع للمتجر" },
+  "Send me the offers email (you can stop any time)": {
+    ar: "ابعتلي إيميل العروض (تقدر توقفه في أي وقت)",
+  },
+  "You are on the offers list.": { ar: "انت في قائمة العروض." },
+  "You are off the offers list.": { ar: "انت بره قائمة العروض." },
 };
