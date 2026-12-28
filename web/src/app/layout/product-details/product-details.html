@@ -436,7 +436,53 @@
       }
     </div>
   </section>
-  } @if(recentlyViewed.length){
+  }
+  <section class="pd-section" id="questions">
+    <h2 class="h5">{{ 'Questions and answers' | t }}</h2>
+    @if(questions.length == 0){
+    <p class="text-muted small">
+      {{ 'No questions about this piece yet.' | t }}
+    </p>
+    } @else{
+    <ul class="qa-list">
+      @for(q of questions; track q._id){
+      <li class="qa-item">
+        <p class="qa-q"><strong>{{ q.name }}</strong>: {{ q.question }}</p>
+        @if(q.answer){
+        <p class="qa-a">
+          <strong>{{ 'The store answers' | t }}:</strong> {{ q.answer }}
+        </p>
+        }
+      </li>
+      }
+    </ul>
+    } @if(auth.isLoggedIn && !auth.isAdmin){
+    <div class="qa-form">
+      <label class="form-label small" for="new-question"
+        >{{ 'Ask a question about this piece' | t }}</label
+      >
+      <textarea
+        id="new-question"
+        class="form-control mb-2"
+        rows="2"
+        maxlength="500"
+        [(ngModel)]="newQuestion"
+      ></textarea>
+      <button
+        class="btn btn-outline-primary"
+        type="button"
+        [disabled]="questionBusy"
+        (click)="askQuestion()"
+      >
+        {{ (questionBusy ? 'Sending...' : 'Send the question') | t }}
+      </button>
+      @if(questionMsg){
+      <p class="mt-2 mb-0 small">{{ questionMsg | t }}</p>
+      }
+    </div>
+    }
+  </section>
+  @if(recentlyViewed.length){
   <section class="pd-section">
     <div class="strip-head">
       <div>

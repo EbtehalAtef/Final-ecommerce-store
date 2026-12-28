@@ -193,6 +193,7 @@ export class ProductDetails implements OnInit, OnDestroy {
         this.loadReviews();
         this.loadPriceWatch();
         this.loadSizeGuide();
+        this.loadQuestions();
         this.saved = this._wishlist.isSaved(this.myProduct._id);
         this.setProductJsonLd();
         this.setPageSeo();
@@ -539,6 +540,78 @@ export class ProductDetails implements OnInit, OnDestroy {
         },
         error: (err) => {
           this.alertDone = err.error?.error || "could not save your request";
+          this._cdr.detectChanges();
+        },
+      });
+  }
+
+  questions: {
+    _id: string;
+    name: string;
+    question: string;
+    answer: string;
+    answeredAt?: string | null;
+    createdAt: string;
+  }[] = [];
+  newQuestion = "";
+  questionBusy = false;
+  questionMsg = "";
+
+  loadQuestions() {
+    if (!this.myProduct) {
+      return;
+    }
+    this._http
+      .get<{
+        message: string;
+        data: {
+          _id: string;
+          name: string;
+          question: string;
+          answer: string;
+          answeredAt?: string | null;
+          createdAt: string;
+        }[];
+      }>(environment.apiURL + "/question?product=" + this.myProduct._id)
+      .subscribe({
+        next: (res) => {
+          this.questions = res.data;
+          this._cdr.detectChanges();
+        },
+        error: () => {
+          this.questions = [];
+        },
+      });
+  }
+
+  askQuestion() {
+    if (!this.myProduct || this.questionBusy) {
+      return;
+    }
+    const text = String(this.newQuestion || "").trim();
+    if (text.length < 5) {
+      this.questionMsg = "Write your question first.";
+      this._cdr.detectChanges();
+      return;
+    }
+    this.questionBusy = true;
+    this.questionMsg = "";
+    this._http
+      .post<{ message: string }>(environment.apiURL + "/question", {
+        productId: this.myProduct._id,
+        question: text,
+      })
+      .subscribe({
+        next: () => {
+          this.questionBusy = false;
+          this.newQuestion = "";
+          this.questionMsg =
+            "Your question is with us, we will answer it here and tell you.";
+          this._cdr.detectChanges();
+        },
+        error: (err) => {
+          this.questionBusy = false;
+          this.questionMsg = err.error?.error || "could not send the question";
           this._cdr.detectChanges();
         },
       });

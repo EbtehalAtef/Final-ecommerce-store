@@ -323,6 +323,14 @@ export const routes: Routes = [
             title: "Delete message - Admin",
           },
           {
+            path: "questions",
+            loadComponent: () =>
+              import("./layout/admin/admin-questions/admin-questions").then(
+                (m) => m.AdminQuestions,
+              ),
+            title: "Questions",
+          },
+          {
             path: "faq",
             loadComponent: () =>
               import("./layout/admin/admin-faq-list/admin-faq-list").then(

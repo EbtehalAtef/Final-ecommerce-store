@@ -57,3 +57,22 @@
   text-decoration: underline;
   color: inherit;
 }
+.qa-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+}
+.qa-item {
+  border-bottom: 1px solid var(--line, #eee);
+  padding: 0.6rem 0;
+}
+.qa-q {
+  margin: 0 0 0.25rem;
+}
+.qa-a {
+  margin: 0;
+  color: #444;
+}
+.qa-form {
+  max-width: 640px;
+}

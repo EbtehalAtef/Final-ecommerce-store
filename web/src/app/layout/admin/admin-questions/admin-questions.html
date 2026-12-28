@@ -1,0 +1,85 @@
+<h4 class="mb-3">{{ 'Questions from customers' | t }}</h4>
+
+<div class="d-flex gap-2 align-items-center mb-3">
+  <button
+    class="btn btn-sm"
+    [class.btn-primary]="onlyUnanswered"
+    [class.btn-outline-secondary]="!onlyUnanswered"
+    type="button"
+    (click)="toggleOnly()"
+  >
+    {{ 'Only the ones without an answer' | t }}
+  </button>
+</div>
+
+@if(message){
+<div class="alert alert-danger" role="alert">{{ message }}</div>
+} @if(okMessage){
+<div class="alert alert-success" role="status">{{ okMessage }}</div>
+} @if(loading){
+<p class="text-muted">{{ 'Loading...' | t }}</p>
+} @else if(questions.length == 0){
+<p class="text-muted">{{ 'No questions yet.' | t }}</p>
+} @else{
+<div class="d-flex flex-column gap-3">
+  @for(row of questions; track row._id){
+  <div class="border rounded p-3">
+    <div class="d-flex justify-content-between align-items-start gap-2">
+      <div>
+        <p class="mb-1 small text-muted">
+          {{ row.productName }} · {{ row.name }} · {{ date(row.createdAt) }}
+        </p>
+        <p class="mb-2">{{ row.question }}</p>
+      </div>
+      <div class="d-flex gap-1">
+        <button
+          class="btn btn-sm btn-outline-secondary"
+          type="button"
+          (click)="hide(row)"
+        >
+          {{ 'Hide' | t }}
+        </button>
+        <button
+          class="btn btn-sm btn-outline-danger"
+          type="button"
+          (click)="remove(row)"
+        >
+          {{ 'Delete' | t }}
+        </button>
+      </div>
+    </div>
+    <label class="form-label small" [attr.for]="'answer-' + row._id">
+      {{ 'The answer' | t }}
+    </label>
+    <textarea
+      class="form-control mb-2"
+      rows="2"
+      [id]="'answer-' + row._id"
+      [value]="draftOf(row)"
+      (input)="setDraft(row, $event)"
+      maxlength="1000"
+    ></textarea>
+    <div class="d-flex align-items-center gap-2">
+      <button
+        class="btn btn-primary btn-sm"
+        type="button"
+        [disabled]="busyId == row._id"
+        (click)="send(row)"
+      >
+        {{ (busyId == row._id ? 'Saving...' : 'Send the answer') | t }}
+      </button>
+      @if(row.answeredAt){
+      <span class="small text-muted">
+        {{ 'Answered on' | t }} {{ date(row.answeredAt) }}
+      </span>
+      }
+    </div>
+  </div>
+  }
+</div>
+<app-pager
+  [page]="page"
+  [pages]="pages"
+  (pageChange)="changePage($event)"
+></app-pager>
+}
