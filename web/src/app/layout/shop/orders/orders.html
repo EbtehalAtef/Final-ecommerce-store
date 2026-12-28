@@ -51,7 +51,13 @@
     <div class="small">
       {{r.status}} | {{r.amount}} EGP | order {{r.order.slice(-6)}} | @for(i of
       r.items; track i.productId + '-' + (i.size || '') + '-' + (i.color ||
-      '')){ {{i.name}} x {{i.quantity}} }
+      '')){ {{i.name}} x {{i.quantity}} } @if(r.pickup &&
+      r.pickup.scheduledFor){
+      <div class="small text-muted mt-1">
+        {{ 'We will collect it on' | t }} {{ cairoDate(r.pickup.scheduledFor) }}
+        @if(r.pickup.window){ · {{ r.pickup.window }} }
+      </div>
+      }
     </div>
     }
     <app-pager

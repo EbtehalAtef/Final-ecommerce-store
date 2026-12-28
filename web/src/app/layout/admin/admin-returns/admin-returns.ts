@@ -108,6 +108,49 @@ export class AdminReturns implements OnInit {
     this.load();
   }
 
+  pickupDate: Record<string, string> = {};
+  pickupWindow: Record<string, string> = {};
+  pickupBusy = "";
+
+  setPickupDate(r: IAdminReturn, event: Event) {
+    this.pickupDate[r._id] = (event.target as HTMLInputElement).value;
+  }
+
+  setPickupWindow(r: IAdminReturn, event: Event) {
+    this.pickupWindow[r._id] = (event.target as HTMLInputElement).value;
+  }
+
+  savePickup(r: IAdminReturn) {
+    if (this.pickupBusy) {
+      return;
+    }
+    const date = String(this.pickupDate[r._id] || "").trim();
+    if (!date) {
+      this.message = "Choose the day of the pickup first.";
+      this._cdr.detectChanges();
+      return;
+    }
+    this.pickupBusy = r._id;
+    this.message = "";
+    this._admin
+      .update("/return/" + r._id + "/pickup", {
+        date,
+        window: String(this.pickupWindow[r._id] || ""),
+        note: "",
+      })
+      .subscribe({
+        next: () => {
+          this.pickupBusy = "";
+          this.load();
+        },
+        error: (err) => {
+          this.pickupBusy = "";
+          this.message = err.error?.error || "could not save the pickup day";
+          this._cdr.detectChanges();
+        },
+      });
+  }
+
   decide(r: IAdminReturn, status: string) {
     if (this.busyReturn) {
       return;

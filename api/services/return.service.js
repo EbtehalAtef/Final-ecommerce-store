@@ -13,6 +13,7 @@ const {
   totalOf,
 } = require("../config/paging");
 const AppError = require("../utils/appError.util");
+const logger = require("../utils/logger.util");
 const cache = require("../utils/memoryCache");
 const { record } = require("../utils/audit.util");
 const { notifyAdmins } = require("../utils/notify.util");
@@ -518,4 +519,78 @@ const updateStatus = async ({ admin, returnId, body }) => {
   return answer;
 };
 
-module.exports = { addReturn, myReturns, allReturns, updateStatus };
+const setPickup = async ({ admin, returnId, body }) => {
+  const myReturn = await Return.findById(returnId);
+  if (!myReturn) {
+    throw new AppError("return not found", 404);
+  }
+  if (!["Approved", "Requested"].includes(myReturn.status)) {
+    throw new AppError(
+      "the pickup is set after the return is approved, before it is received",
+      400,
+    );
+  }
+  const raw = String((body && body.date) || "").trim();
+  if (!raw) {
+    throw new AppError("write the day of the pickup", 400);
+  }
+  const when = new Date(raw);
+  if (isNaN(when.getTime())) {
+    throw new AppError("the pickup day is not a valid date", 400);
+  }
+  if (when.getTime() < Date.now() - 24 * 60 * 60 * 1000) {
+    throw new AppError("the pickup day is in the past", 400);
+  }
+  const window = String((body && body.window) || "").trim();
+  const note = String((body && body.note) || "").trim();
+  myReturn.pickup = {
+    scheduledFor: when,
+    window: window.slice(0, 60),
+    note: note.slice(0, 300),
+    setAt: new Date(),
+    setBy: String((admin && (admin.name || admin.id)) || ""),
+  };
+  myReturn.history.push({
+    status: myReturn.status,
+    by: String((admin && (admin.name || admin.id)) || ""),
+    byRole: "admin",
+    note: "pickup on " + when.toISOString().slice(0, 10),
+  });
+  await myReturn.save();
+  await record(admin, {
+    action: "RETURN_PICKUP_SET",
+    entity: "Return",
+    entityId: myReturn._id,
+    entityName: String(myReturn._id).slice(-6),
+    to: when.toISOString().slice(0, 10) + (window ? " " + window : ""),
+  });
+  await notifyUser(myReturn.user, {
+    type: "NEW_RETURN",
+    title:
+      "We will collect the return on " +
+      when.toLocaleDateString("en-GB") +
+      (window ? " (" + window + ")" : ""),
+    link: "/orders",
+  });
+  try {
+    const customer = await User.findById(myReturn.user).select("name email");
+    if (customer && customer.email) {
+      mail
+        .sendMailWithRetry({
+          to: customer.email,
+          subject: "The day we collect your return",
+          text:
+            `Hello ${customer.name || ""},\n\n` +
+            `We will come to collect the return on ${when.toLocaleDateString("en-GB")}` +
+            (window ? ` between ${window}` : "") +
+            `.\n${note ? note + "\n" : ""}\nKeep the pieces packed and ready.\n`,
+        })
+        .catch(() => {});
+    }
+  } catch (err) {
+    logger.error(`pickup email failed: ${err.message}`);
+  }
+  return myReturn;
+};
+
+module.exports = { addReturn, myReturns, allReturns, updateStatus, setPickup };

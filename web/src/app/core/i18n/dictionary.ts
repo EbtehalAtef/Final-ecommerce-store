@@ -1239,4 +1239,9 @@ export const DICTIONARY: Record<string, Entry> = {
       ar: "لما العميل يحط قطع في السلة وميكملش الطلب، بنبعت إيميل واحد بعد عدد الساعات ده.",
     },
   Hours: { ar: "ساعات" },
+  "The day we collect it": { ar: "اليوم اللي هنستلم فيه" },
+  "A time window, for example 2pm to 6pm": { ar: "فترة زمنية، مثلاً من 2 لـ 6" },
+  "Save the pickup day": { ar: "احفظ يوم الاستلام" },
+  "Pickup set for": { ar: "الاستلام محدد في" },
+  "We will collect it on": { ar: "هنستلمها في" },
 };

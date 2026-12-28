@@ -25,6 +25,13 @@ export interface IReturn {
   amount: number;
   status: string;
   adminNote: string;
+  pickup?: {
+    scheduledFor?: string | null;
+    window?: string;
+    note?: string;
+    setAt?: string | null;
+    setBy?: string;
+  };
   history: IReturnHistory[];
   createdAt: string;
 }

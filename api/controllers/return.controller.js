@@ -8,19 +8,15 @@ exports.addReturn = asyncError(async (req, res) => {
     key: req.get("Idempotency-Key"),
   });
   if (repeated) {
-    return res
-      .status(200)
-      .json({
-        message: "this return request was already sent",
-        data: returnRequest,
-      });
-  }
-  res
-    .status(201)
-    .json({
-      message: "return request sent, waiting for the store",
+    return res.status(200).json({
+      message: "this return request was already sent",
       data: returnRequest,
     });
+  }
+  res.status(201).json({
+    message: "return request sent, waiting for the store",
+    data: returnRequest,
+  });
 });
 
 exports.getMyReturns = asyncError(async (req, res) => {
@@ -43,4 +39,13 @@ exports.updateReturnStatus = asyncError(async (req, res) => {
     body: req.body,
   });
   res.status(200).json({ message: "return updated", data });
+});
+
+exports.setPickup = asyncError(async (req, res) => {
+  const data = await service.setPickup({
+    admin: req.user,
+    returnId: req.params.id,
+    body: req.body,
+  });
+  res.status(200).json({ message: "pickup saved", data });
 });

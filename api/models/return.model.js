@@ -31,6 +31,13 @@ const returnSchema = new mongoose.Schema(
     idempotencyKey: { type: String },
     fingerprint: { type: String },
     adminNote: { type: String, default: "", maxlength: 500 },
+    pickup: {
+      scheduledFor: { type: Date, default: null },
+      window: { type: String, default: "", maxlength: 60 },
+      note: { type: String, default: "", maxlength: 300 },
+      setAt: { type: Date, default: null },
+      setBy: { type: String, default: "" },
+    },
     history: [
       {
         _id: false,

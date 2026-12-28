@@ -67,7 +67,45 @@
     (input)="setNote(r,$event)"
     [attr.aria-label]="'A note for the history (optional)' | t"
   />
-  } @if(r.status == 'Requested'){
+  } @if(r.status == 'Approved'){
+  <div class="row g-2 align-items-end mt-1">
+    <div class="col-md-4">
+      <label class="form-label small" [attr.for]="'pickup-' + r._id"
+        >{{ 'The day we collect it' | t }}</label
+      >
+      <input
+        class="form-control form-control-sm"
+        type="date"
+        [id]="'pickup-' + r._id"
+        [value]="pickupDate[r._id] || ''"
+        (input)="setPickupDate(r,$event)"
+      />
+    </div>
+    <div class="col-md-3">
+      <input
+        class="form-control form-control-sm"
+        [attr.placeholder]="'A time window, for example 2pm to 6pm' | t"
+        [value]="pickupWindow[r._id] || ''"
+        (input)="setPickupWindow(r,$event)"
+      />
+    </div>
+    <div class="col-md-3">
+      <button
+        class="btn btn-sm btn-primary"
+        type="button"
+        [disabled]="pickupBusy == r._id"
+        (click)="savePickup(r)"
+      >
+        {{ (pickupBusy == r._id ? 'Saving...' : 'Save the pickup day') | t }}
+      </button>
+    </div>
+  </div>
+  @if(r.pickup && r.pickup.scheduledFor){
+  <p class="small text-muted mt-1 mb-0">
+    {{ 'Pickup set for' | t }} {{ cairoDate(r.pickup.scheduledFor) }}
+    @if(r.pickup.window){ · {{ r.pickup.window }} }
+  </p>
+  } } @if(r.status == 'Requested'){
   <button
     class="btn btn-sm btn-success me-1 mt-2"
     [disabled]="!!busyReturn"
