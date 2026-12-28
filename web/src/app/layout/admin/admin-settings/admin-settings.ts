@@ -76,6 +76,12 @@ export class AdminSettings implements OnInit {
   shippingSaving = false;
   shippingProblem = "";
   shippingSaved = "";
+  walletVodafone = "";
+  walletInstapay = "";
+  walletNote = "";
+  walletSaving = false;
+  walletSaved = "";
+  walletProblem = "";
   private _auth = inject(AuthService);
   private _cdr = inject(ChangeDetectorRef);
 
@@ -84,6 +90,54 @@ export class AdminSettings implements OnInit {
     this.load();
     this.loadWindow();
     this.loadShipping();
+    this.loadWallet();
+  }
+
+  loadWallet() {
+    this._admin
+      .getOne<{ vodafone: string; instapay: string; note: string }>(
+        "/setting/wallet",
+      )
+      .subscribe({
+        next: (res) => {
+          this.walletVodafone = res.data.vodafone || "";
+          this.walletInstapay = res.data.instapay || "";
+          this.walletNote = res.data.note || "";
+          this._cdr.detectChanges();
+        },
+        error: () => {
+          this.walletProblem = "could not load the wallet numbers";
+          this._cdr.detectChanges();
+        },
+      });
+  }
+
+  saveWallet() {
+    if (this.walletSaving) {
+      return;
+    }
+    this.walletSaved = "";
+    this.walletProblem = "";
+    this.walletSaving = true;
+    this._admin
+      .update("/setting/wallet", {
+        vodafone: this.walletVodafone,
+        instapay: this.walletInstapay,
+        note: this.walletNote,
+      })
+      .subscribe({
+        next: () => {
+          this.walletSaving = false;
+          this.walletSaved = "Wallet numbers saved.";
+          this._cdr.detectChanges();
+        },
+        error: (err) => {
+          this.walletSaving = false;
+          this.walletProblem =
+            err.error?.error || "could not save the wallet numbers";
+          this._cdr.detectChanges();
+        },
+      });
   }
 
   loadShipping() {

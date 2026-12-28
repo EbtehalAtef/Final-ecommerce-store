@@ -103,7 +103,7 @@
     @if(o.payment){
     <div class="small mb-2">
       <strong>{{ 'Payment' | t }}:</strong>
-      {{ (o.payment.method == 'card' ? 'Card' : 'Cash on delivery') | t }} ·
+      {{ paymentMethodText(o.payment) | t }} ·
       <span [class.text-danger]="o.payment.status == 'failed'">
         {{ paymentText(o.payment) | t }}
       </span>

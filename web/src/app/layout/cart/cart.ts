@@ -46,6 +46,9 @@ export class Cart implements OnInit {
 
   cardPayment = false;
   cardMode = "";
+  walletPayment = false;
+  walletNumbers = { vodafone: "", instapay: "", note: "" };
+
   shipping: {
     fee: number;
     etaFrom: number;
@@ -59,6 +62,8 @@ export class Cart implements OnInit {
   checkoutForm = new FormGroup({
     addressId: new FormControl(""),
     phone: new FormControl(""),
+    walletType: new FormControl("vodafone"),
+    walletReference: new FormControl(""),
   });
 
   private _productService = inject(ProductAPIService);
@@ -121,7 +126,23 @@ export class Cart implements OnInit {
       next: (res) => {
         this.cardPayment = !!res.data.card;
         this.cardMode = res.data.mode || "";
-        if (!this.cardPayment) {
+        this.walletPayment = !!(res.data.wallet && res.data.wallet.enabled);
+        this.walletNumbers = res.data.wallet
+          ? {
+              vodafone: res.data.wallet.vodafone,
+              instapay: res.data.wallet.instapay,
+              note: res.data.wallet.note,
+            }
+          : { vodafone: "", instapay: "", note: "" };
+        if (this.walletNumbers.vodafone) {
+          this.checkoutForm.patchValue({ walletType: "vodafone" });
+        } else if (this.walletNumbers.instapay) {
+          this.checkoutForm.patchValue({ walletType: "instapay" });
+        }
+        if (!this.cardPayment && this.paymentChoice == "card") {
+          this.paymentChoice = "cod";
+        }
+        if (!this.walletPayment && this.paymentChoice == "wallet") {
           this.paymentChoice = "cod";
         }
         this._cdr.detectChanges();
@@ -135,6 +156,9 @@ export class Cart implements OnInit {
 
   choosePayment(method: string) {
     if (method === "card" && !this.cardPayment) {
+      return;
+    }
+    if (method === "wallet" && !this.walletPayment) {
       return;
     }
     this.paymentChoice = method;
@@ -491,6 +515,19 @@ export class Cart implements OnInit {
         phoneIssue.charAt(0).toUpperCase() + phoneIssue.slice(1) + ".";
       return;
     }
+    if (this.paymentChoice == "wallet") {
+      const w = this.checkoutForm.value;
+      const ref = String(w.walletReference || "").trim();
+      if (ref.length < 4) {
+        this.error =
+          "Write the transfer reference or the number you sent the money from.";
+        return;
+      }
+      if (!w.walletType) {
+        this.error = "Choose the wallet you sent the money to.";
+        return;
+      }
+    }
     if (this.placing) {
       return;
     }
@@ -506,6 +543,12 @@ export class Cart implements OnInit {
         checkoutKey,
         this.appliedCode,
         this.paymentChoice,
+        {
+          walletType: String(this.checkoutForm.value.walletType || ""),
+          walletReference: String(
+            this.checkoutForm.value.walletReference || "",
+          ),
+        },
       )
       .subscribe({
         next: (res) => {

@@ -47,9 +47,22 @@ export class Orders implements OnInit {
   cairoDate = cairoDate;
   payingId = "";
 
+  paymentMethodText(payment: IPayment) {
+    if (payment.method == "card") {
+      return "Card";
+    }
+    if (payment.method == "wallet") {
+      return "Wallet transfer";
+    }
+    return "Cash on delivery";
+  }
+
   paymentText(payment: IPayment) {
     if (payment.status == "paid") {
       return "paid";
+    }
+    if (payment.status == "awaiting") {
+      return "we are checking your transfer";
     }
     if (payment.status == "failed") {
       return "the payment did not go through";

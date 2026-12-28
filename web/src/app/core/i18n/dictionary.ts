@@ -1134,4 +1134,36 @@ export const DICTIONARY: Record<string, Entry> = {
   "Save the shipping prices": { ar: "احفظي أسعار الشحن" },
   "Shipping prices saved.": { ar: "أسعار الشحن اتحفظت." },
   "Loading...": { ar: "بيحمّل..." },
+  "Transfer to a wallet": { ar: "تحويل على محفظة" },
+  "Send the total to one of these numbers, then write the reference here.": {
+    ar: "حوّلي الإجمالي على واحد من الأرقام دي، وبعدها اكتبي رقم العملية هنا.",
+  },
+  "Vodafone Cash": { ar: "فودافون كاش" },
+  InstaPay: { ar: "إنستاباي" },
+  "Which wallet did you use?": { ar: "استخدمتي أنهي محفظة؟" },
+  "The transfer reference or the number you sent from": {
+    ar: "رقم العملية أو الرقم اللي حوّلتي منه",
+  },
+  "The order stays waiting until we check the transfer, and we will email you when it is confirmed.":
+    {
+      ar: "الطلب هيفضل مستني لحد ما نتأكد من التحويل، وهنبعتلك إيميل أول ما يتأكد.",
+    },
+  "Wallet transfer": { ar: "تحويل على محفظة" },
+  "we are checking your transfer": { ar: "بنتأكد من التحويل" },
+  "waiting for us to check the transfer": { ar: "مستني نتأكد من التحويل" },
+  "Reason, if you reject the transfer": { ar: "السبب، لو هترفضي التحويل" },
+  "Confirm the transfer": { ar: "أكد التحويل" },
+  "Reject the transfer": { ar: "ارفض التحويل" },
+  "Wallet numbers": { ar: "أرقام المحافظ" },
+  "The numbers the customer sends the money to when they choose a wallet transfer. Leave them empty to hide that option.":
+    {
+      ar: "الأرقام اللي العميل بيحوّل عليها لما يختار تحويل محفظة. لو سبتيها فاضية الاختيار ده هيختفي.",
+    },
+  "Vodafone Cash number": { ar: "رقم فودافون كاش" },
+  "InstaPay address": { ar: "عنوان إنستاباي" },
+  "A note the customer sees, for example: send it and write the reference": {
+    ar: "ملحوظة يشوفها العميل، مثلاً: حوّلي واكتبي رقم العملية",
+  },
+  "Save the wallet numbers": { ar: "احفظي أرقام المحافظ" },
+  "Wallet numbers saved.": { ar: "أرقام المحافظ اتحفظت." },
 };

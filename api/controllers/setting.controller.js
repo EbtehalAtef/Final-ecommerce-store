@@ -11,6 +11,7 @@ const {
 } = require("../config/returnPolicy");
 const cache = require("../utils/memoryCache");
 const shippingConfig = require("../config/shipping");
+const walletConfig = require("../config/wallet");
 const { record } = require("../utils/audit.util");
 const fs = require("fs");
 const path = require("path");
@@ -333,4 +334,23 @@ exports.setShipping = asyncError(async (req, res) => {
     to: after.zones.length + " governorates",
   });
   res.status(200).json({ message: "shipping updated", data: after });
+});
+
+exports.getWallet = asyncError(async (req, res) => {
+  res
+    .status(200)
+    .json({ message: "wallet transfer", data: await walletConfig.getWallet() });
+});
+
+exports.setWallet = asyncError(async (req, res) => {
+  const before = await walletConfig.getWallet();
+  const after = await walletConfig.saveWallet(req.body);
+  await record(req.user, {
+    action: "WALLET_NUMBERS_CHANGED",
+    entity: "Setting",
+    entityName: "walletTransfer",
+    from: before.vodafone || before.instapay ? "numbers saved" : "no numbers",
+    to: after.vodafone || after.instapay ? "numbers saved" : "no numbers",
+  });
+  res.status(200).json({ message: "wallet numbers saved", data: after });
 });

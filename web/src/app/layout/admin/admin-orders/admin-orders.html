@@ -106,6 +106,54 @@
   <div class="text-muted small mt-1">
     {{ 'This status is final. No more changes.' | t }}
   </div>
+  } @if(o.payment){
+  <div class="small mt-2">
+    <strong>{{ 'Payment' | t }}:</strong>
+    {{ (o.payment.method == 'wallet' ? 'Wallet transfer' : (o.payment.method ==
+    'card' ? 'Card' : 'Cash on delivery')) | t }} ·
+    <span [class.text-danger]="o.payment.status == 'failed'">
+      {{ (o.payment.status == 'awaiting' ? 'waiting for us to check the
+      transfer' : o.payment.status) | t }}
+    </span>
+    @if(o.payment.reference){
+    <span class="text-muted" dir="ltr">({{ o.payment.reference }})</span>
+    } @if(o.payment.lastError){
+    <span class="text-danger d-block">{{ o.payment.lastError }}</span>
+    } @if(o.payment.method == 'wallet' && o.payment.status != 'paid'){
+    <div class="row g-2 mt-1">
+      <div class="col-md-5">
+        <input
+          class="form-control form-control-sm"
+          [value]="payNote[o._id] || ''"
+          (input)="setPayNote(o,$event)"
+          maxlength="200"
+          [attr.placeholder]="'Reason, if you reject the transfer' | t"
+          [attr.aria-label]="'Reason, if you reject the transfer' | t"
+        />
+      </div>
+      <div class="col-md-3">
+        <button
+          class="btn btn-sm btn-primary"
+          type="button"
+          [disabled]="payBusy == o._id"
+          (click)="settlePayment(o,'confirm')"
+        >
+          {{ 'Confirm the transfer' | t }}
+        </button>
+      </div>
+      <div class="col-md-3">
+        <button
+          class="btn btn-sm btn-outline-danger"
+          type="button"
+          [disabled]="payBusy == o._id"
+          (click)="settlePayment(o,'reject')"
+        >
+          {{ 'Reject the transfer' | t }}
+        </button>
+      </div>
+    </div>
+    }
+  </div>
   }
   <details class="mt-2">
     <summary class="small text-muted">{{ 'Shipping tracking' | t }}</summary>

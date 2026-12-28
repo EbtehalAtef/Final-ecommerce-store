@@ -14,6 +14,8 @@ const {
   getShipping,
   setShipping,
   shippingQuote,
+  getWallet,
+  setWallet,
 } = require("../controllers/setting.controller");
 const { upload, checkImage } = require("../middlewares/upload.middleware");
 const express = require("express");
@@ -29,6 +31,8 @@ router.put("/tax", authenticate, authorize("admin"), setTax);
 router.get("/shipping", getShipping);
 router.get("/shipping/quote", shippingQuote);
 router.put("/shipping", authenticate, authorize("admin"), setShipping);
+router.get("/wallet", getWallet);
+router.put("/wallet", authenticate, authorize("admin"), setWallet);
 router.get("/return-window", getReturnWindow);
 router.put("/return-window", authenticate, authorize("admin"), setReturnWindow);
 router.get("/store", getStore);

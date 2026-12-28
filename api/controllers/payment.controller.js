@@ -6,15 +6,23 @@ const logger = require("../utils/logger.util");
 const { paymob, cardEnabled } = require("../config/payment");
 const paymobService = require("../services/paymob.service");
 const { record } = require("../utils/audit.util");
+const wallet = require("../config/wallet");
 
 exports.getConfig = asyncError(async (req, res) => {
   const settings = paymob();
+  const walletNumbers = await wallet.getWallet();
   res.status(200).json({
     message: "payment methods",
     data: {
       card: settings.enabled,
       mode: settings.mode,
       cashOnDelivery: true,
+      wallet: {
+        enabled: !!(walletNumbers.vodafone || walletNumbers.instapay),
+        vodafone: walletNumbers.vodafone,
+        instapay: walletNumbers.instapay,
+        note: walletNumbers.note,
+      },
     },
   });
 });

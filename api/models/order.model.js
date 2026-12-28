@@ -68,13 +68,18 @@ const orderSchema = new mongoose.Schema(
     refundMoves: { type: Number, default: 0 },
     status: { type: String, enum: statuses, default: "Pending" },
     payment: {
-      method: { type: String, enum: ["cod", "card"], default: "cod" },
+      method: { type: String, enum: ["cod", "card", "wallet"], default: "cod" },
       status: {
         type: String,
-        enum: ["", "cod", "pending", "paid", "failed", "cancelled"],
+        enum: ["", "cod", "pending", "awaiting", "paid", "failed", "cancelled"],
         default: "cod",
       },
       provider: { type: String, default: "" },
+      walletType: {
+        type: String,
+        enum: ["", "vodafone", "instapay"],
+        default: "",
+      },
       reference: { type: String, default: "" },
       mode: { type: String, default: "" },
       paidAt: Date,

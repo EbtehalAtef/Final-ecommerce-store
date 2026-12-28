@@ -138,7 +138,17 @@ export class ShopService {
   getPaymentConfig() {
     return this._http.get<{
       message: string;
-      data: { card: boolean; mode: string; cashOnDelivery: boolean };
+      data: {
+        card: boolean;
+        mode: string;
+        cashOnDelivery: boolean;
+        wallet: {
+          enabled: boolean;
+          vodafone: string;
+          instapay: string;
+          note: string;
+        };
+      };
     }>(this.apiURL + "/payment/config");
   }
   startPayment(orderId: string) {
@@ -158,6 +168,7 @@ export class ShopService {
     key: string,
     couponCode: string,
     paymentMethod: string,
+    wallet?: { walletType: string; walletReference: string },
   ) {
     return this._http.post<{ message: string; data: IOrder }>(
       this.apiURL + "/order",
@@ -167,6 +178,8 @@ export class ShopService {
         expectedTotal,
         couponCode: couponCode || "",
         paymentMethod: paymentMethod || "cod",
+        walletType: wallet?.walletType || "",
+        walletReference: wallet?.walletReference || "",
       },
       {
         headers: new HttpHeaders({ "Idempotency-Key": key }),

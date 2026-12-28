@@ -157,6 +157,57 @@
 </div>
 
 <div class="border rounded p-3 mb-4">
+  <h5>{{ 'Wallet numbers' | t }}</h5>
+  <p class="text-muted small">
+    {{ 'The numbers the customer sends the money to when they choose a wallet
+    transfer. Leave them empty to hide that option.' | t }}
+  </p>
+  <div class="row g-2">
+    <div class="col-md-6">
+      <input
+        class="form-control mb-1"
+        [(ngModel)]="walletVodafone"
+        maxlength="40"
+        [attr.placeholder]="'Vodafone Cash number' | t"
+        [attr.aria-label]="'Vodafone Cash number' | t"
+      />
+    </div>
+    <div class="col-md-6">
+      <input
+        class="form-control mb-1"
+        [(ngModel)]="walletInstapay"
+        maxlength="80"
+        [attr.placeholder]="'InstaPay address' | t"
+        [attr.aria-label]="'InstaPay address' | t"
+      />
+    </div>
+  </div>
+  <input
+    class="form-control mb-2"
+    [(ngModel)]="walletNote"
+    maxlength="300"
+    [attr.placeholder]="'A note the customer sees, for example: send it and write the reference' | t"
+  />
+  <button
+    class="btn btn-primary"
+    type="button"
+    [disabled]="walletSaving"
+    (click)="saveWallet()"
+  >
+    {{ (walletSaving ? 'Saving...' : 'Save the wallet numbers') | t }}
+  </button>
+  @if(walletSaved){
+  <div class="alert alert-success mt-2 mb-0" role="status">
+    {{ walletSaved | t }}
+  </div>
+  } @if(walletProblem){
+  <div class="alert alert-danger mt-2 mb-0" role="status">
+    {{ walletProblem }}
+  </div>
+  }
+</div>
+
+<div class="border rounded p-3 mb-4">
   <h5>{{ 'Shipping prices' | t }}</h5>
   <p class="text-muted small">
     {{ 'Set the shipping price and the delivery days for each governorate. Any

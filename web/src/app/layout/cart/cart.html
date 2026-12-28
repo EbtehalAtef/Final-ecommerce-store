@@ -314,7 +314,62 @@
               />
               {{ 'Cash on delivery' | t }}
             </label>
-            @if(cardPayment){
+            @if(walletPayment){
+            <label class="d-block">
+              <input
+                type="radio"
+                name="payment"
+                value="wallet"
+                [checked]="paymentChoice == 'wallet'"
+                (change)="choosePayment('wallet')"
+              />
+              {{ 'Transfer to a wallet' | t }}
+            </label>
+            @if(paymentChoice == 'wallet'){
+            <div class="wallet-box mb-2">
+              <p class="form-text mb-1">
+                {{ 'Send the total to one of these numbers, then write the
+                reference here.' | t }}
+              </p>
+              @if(walletNumbers.vodafone){
+              <p class="mb-1">
+                <strong>{{ 'Vodafone Cash' | t }}:</strong>
+                <span dir="ltr">{{ walletNumbers.vodafone }}</span>
+              </p>
+              } @if(walletNumbers.instapay){
+              <p class="mb-1">
+                <strong>{{ 'InstaPay' | t }}:</strong>
+                <span dir="ltr">{{ walletNumbers.instapay }}</span>
+              </p>
+              } @if(walletNumbers.note){
+              <p class="form-text mb-1">{{ walletNumbers.note }}</p>
+              }
+              <label class="form-label small"
+                >{{ 'Which wallet did you use?' | t }}</label
+              >
+              <select
+                class="form-select mb-1"
+                formControlName="walletType"
+                [attr.aria-label]="'Which wallet did you use?' | t"
+              >
+                @if(walletNumbers.vodafone){
+                <option value="vodafone">{{ 'Vodafone Cash' | t }}</option>
+                } @if(walletNumbers.instapay){
+                <option value="instapay">{{ 'InstaPay' | t }}</option>
+                }
+              </select>
+              <input
+                class="form-control"
+                formControlName="walletReference"
+                [attr.placeholder]="'The transfer reference or the number you sent from' | t"
+                [attr.aria-label]="'The transfer reference or the number you sent from' | t"
+              />
+              <p class="form-text mb-0">
+                {{ 'The order stays waiting until we check the transfer, and we
+                will email you when it is confirmed.' | t }}
+              </p>
+            </div>
+            } } @if(cardPayment){
             <label class="d-block">
               <input
                 type="radio"

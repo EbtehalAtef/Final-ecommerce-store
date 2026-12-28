@@ -163,6 +163,41 @@ export class AdminOrders implements OnInit {
     draft[field] = (event.target as HTMLInputElement).value;
   }
 
+  payNote: Record<string, string> = {};
+  payBusy = "";
+
+  setPayNote(o: IAdminOrder, event: Event) {
+    this.payNote[o._id] = (event.target as HTMLInputElement).value;
+  }
+
+  settlePayment(o: IAdminOrder, action: "confirm" | "reject") {
+    if (this.payBusy) {
+      return;
+    }
+    const note = String(this.payNote[o._id] || "").trim();
+    if (action == "reject" && note.length < 3) {
+      this.message = "Write why the transfer is rejected.";
+      this._cdr.detectChanges();
+      return;
+    }
+    this.message = "";
+    this.payBusy = o._id;
+    this._admin
+      .update("/order/" + o._id + "/payment", { action, note })
+      .subscribe({
+        next: () => {
+          this.payBusy = "";
+          delete this.payNote[o._id];
+          this.load();
+        },
+        error: (err) => {
+          this.payBusy = "";
+          this.message = err.error?.error || "could not update the payment";
+          this._cdr.detectChanges();
+        },
+      });
+  }
+
   saveShipping(o: IAdminOrder) {
     if (this.shipBusy) {
       return;

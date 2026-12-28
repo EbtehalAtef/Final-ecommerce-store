@@ -80,8 +80,34 @@ const readCheckout = (body, rawKey) => {
     body.paymentMethod === undefined || body.paymentMethod === ""
       ? "cod"
       : String(body.paymentMethod).toLowerCase();
-  if (!["cod", "card"].includes(paymentMethod)) {
-    throw stopCheckout(400, "paymentMethod must be cod or card");
+  if (!["cod", "card", "wallet"].includes(paymentMethod)) {
+    throw stopCheckout(400, "paymentMethod must be cod, card or wallet");
+  }
+  let walletType = "";
+  let walletReference = "";
+  if (paymentMethod === "wallet") {
+    walletType = String(body.walletType || "")
+      .trim()
+      .toLowerCase();
+    if (!["vodafone", "instapay"].includes(walletType)) {
+      throw stopCheckout(
+        400,
+        "choose how you sent the money: vodafone or instapay",
+      );
+    }
+    walletReference = String(body.walletReference || "").trim();
+    if (walletReference.length < 4 || walletReference.length > 40) {
+      throw stopCheckout(
+        400,
+        "write the transfer reference or the number you sent from (4 to 40 letters or digits)",
+      );
+    }
+    if (!/^[\p{L}\p{N} ._-]+$/u.test(walletReference)) {
+      throw stopCheckout(
+        400,
+        "the transfer reference has letters that are not allowed",
+      );
+    }
   }
   if (paymentMethod === "card" && !cardEnabled()) {
     throw stopCheckout(
@@ -112,6 +138,8 @@ const readCheckout = (body, rawKey) => {
     phone,
     expectedTotal,
     paymentMethod,
+    walletType,
+    walletReference,
     key: v.idempotencyKey(rawKey),
   };
 };
@@ -165,10 +193,14 @@ const sendOrderCreatedMail = async (myOrder, customer) => {
 
 const checkout = async ({ user, body, key }) => {
   const userId = String(user._id);
-  const { addressId, phone, expectedTotal, paymentMethod } = readCheckout(
-    body,
-    key,
-  );
+  const {
+    addressId,
+    phone,
+    expectedTotal,
+    paymentMethod,
+    walletType,
+    walletReference,
+  } = readCheckout(body, key);
   const couponCode =
     typeof body.couponCode === "string" ? body.couponCode.trim() : "";
   let myOrder;
@@ -465,8 +497,20 @@ const checkout = async ({ user, body, key }) => {
               : undefined,
             payment: {
               method: paymentMethod,
-              status: paymentMethod === "card" ? "pending" : "cod",
-              provider: paymentMethod === "card" ? "paymob" : "",
+              status:
+                paymentMethod === "card"
+                  ? "pending"
+                  : paymentMethod === "wallet"
+                    ? "awaiting"
+                    : "cod",
+              provider:
+                paymentMethod === "card"
+                  ? "paymob"
+                  : paymentMethod === "wallet"
+                    ? "transfer"
+                    : "",
+              walletType: walletType || "",
+              reference: walletReference || "",
               mode: paymentMethod === "card" ? paymobSettings().mode : "",
             },
             statusHistory: [
@@ -919,6 +963,7 @@ module.exports = {
   fingerprintOf,
   sendOrderCreatedMail,
   updateShipping: (...args) => updateShipping(...args),
+  updatePayment: (...args) => updatePayment(...args),
 };
 
 const SHIPPING_STATUSES = ["Prepared", "Shipped", "In Transit", "Delivered"];
@@ -1014,5 +1059,81 @@ const updateShipping = async ({ orderId, body, admin }) => {
       ", status: " +
       (myOrder.shipping.status || "-"),
   });
+  return myOrder;
+};
+
+const updatePayment = async (id, body, admin) => {
+  const action = String((body && body.action) || "")
+    .trim()
+    .toLowerCase();
+  if (!["confirm", "reject"].includes(action)) {
+    throw new AppError("action must be confirm or reject", 400);
+  }
+  if (!mongoose.isValidObjectId(id)) {
+    throw new AppError("order not found", 404);
+  }
+  const myOrder = await Order.findById(id);
+  if (!myOrder) {
+    throw new AppError("order not found", 404);
+  }
+  if (!myOrder.payment || myOrder.payment.method !== "wallet") {
+    throw new AppError("this order is not paid by a wallet transfer", 400);
+  }
+  if (myOrder.payment.status === "paid") {
+    throw new AppError("this transfer is already confirmed", 400);
+  }
+  const note = String((body && body.note) || "")
+    .trim()
+    .slice(0, 200);
+  if (action === "confirm") {
+    myOrder.payment.status = "paid";
+    myOrder.payment.paidAt = new Date();
+    myOrder.payment.lastError = "";
+  } else {
+    if (note.length < 3) {
+      throw new AppError("write why the transfer is rejected", 400);
+    }
+    myOrder.payment.status = "failed";
+    myOrder.payment.lastError = note;
+  }
+  await myOrder.save();
+  await record(admin, {
+    action:
+      action === "confirm"
+        ? "ORDER_PAYMENT_CONFIRMED"
+        : "ORDER_PAYMENT_REJECTED",
+    entity: "Order",
+    entityId: myOrder._id,
+    entityName: shortId(myOrder._id),
+    to: action === "confirm" ? "paid" : "failed: " + note,
+  });
+  await notifyUser(myOrder.user, {
+    type: "ORDER_STATUS",
+    title:
+      action === "confirm"
+        ? `We received the transfer for order ${shortId(myOrder._id)}`
+        : `The transfer for order ${shortId(myOrder._id)} was not accepted`,
+    link: "/orders",
+  });
+  try {
+    const customer = await User.findById(myOrder.user).select("name email");
+    if (customer && customer.email) {
+      mail
+        .sendMailWithRetry({
+          to: customer.email,
+          subject:
+            action === "confirm"
+              ? `Payment received for order ${shortId(myOrder._id)}`
+              : `Payment problem with order ${shortId(myOrder._id)}`,
+          text:
+            action === "confirm"
+              ? `Hello ${customer.name || ""},\n\nWe checked your transfer and the payment of order ${shortId(myOrder._id)} is complete. Thank you.\n`
+              : `Hello ${customer.name || ""},\n\nWe could not match the transfer with order ${shortId(myOrder._id)}.\n${note}\n\nWrite to us and we will sort it out.\n`,
+        })
+        .catch(() => {});
+    }
+  } catch (err) {
+    logger.error(`payment email failed: ${err.message}`);
+  }
   return myOrder;
 };

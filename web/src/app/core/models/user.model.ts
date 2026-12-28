@@ -67,6 +67,7 @@ export interface IPayment {
   method: string;
   status: string;
   provider?: string;
+  walletType?: string;
   reference?: string;
   mode?: string;
   paidAt?: string;
