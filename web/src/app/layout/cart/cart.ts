@@ -59,6 +59,28 @@ export class Cart implements OnInit {
   } | null = null;
   paymentChoice = "cod";
 
+  guestForm = new FormGroup({
+    name: new FormControl(""),
+    email: new FormControl(""),
+    phone: new FormControl(""),
+    governorate: new FormControl(""),
+    area: new FormControl(""),
+    street: new FormControl(""),
+    floor: new FormControl(""),
+  });
+  guestGovernorates: string[] = [];
+  guestZones: {
+    governorate: string;
+    fee: number;
+    etaFrom: number;
+    etaTo: number;
+  }[] = [];
+  guestFreeOver = 0;
+  guestPlacing = false;
+  guestError = "";
+  guestDoneId = "";
+  guestRetried = false;
+
   checkoutForm = new FormGroup({
     addressId: new FormControl(""),
     phone: new FormControl(""),
@@ -86,7 +108,12 @@ export class Cart implements OnInit {
     this.loadCart();
     if (this.auth.isLoggedIn) {
       this.loadAddresses();
+    } else {
+      this.loadGuestGovernorates();
     }
+    this.guestForm.controls.governorate.valueChanges.subscribe(() => {
+      this._cdr.detectChanges();
+    });
     this.checkoutForm.controls.addressId.valueChanges.subscribe(() => {
       this.fillPhone();
       this.loadShipping();
@@ -114,7 +141,145 @@ export class Cart implements OnInit {
   }
 
   get shippingFee() {
-    return this.shipping ? this.shipping.fee : 0;
+    if (this.shipping) {
+      return this.shipping.fee;
+    }
+    return this.guestQuote ? this.guestQuote.fee : 0;
+  }
+
+  loadGuestGovernorates() {
+    this._shop.shippingSettings().subscribe({
+      next: (res) => {
+        this.guestZones = res.data.zones.map((z) => ({
+          governorate: z.governorate,
+          fee: z.fee,
+          etaFrom: z.etaFrom,
+          etaTo: z.etaTo,
+        }));
+        this.guestGovernorates = res.data.zones.map((z) => z.governorate);
+        this.guestFreeOver = Number(res.data.freeOver) || 0;
+        this._cdr.detectChanges();
+      },
+      error: () => {
+        this.guestGovernorates = [];
+      },
+    });
+  }
+
+  get guestQuote(): { fee: number; etaFrom: number; etaTo: number } | null {
+    const governorate = String(this.guestForm.value.governorate || "");
+    if (!governorate) {
+      return null;
+    }
+    const zone = this.guestZones.find((z) => z.governorate === governorate);
+    if (!zone) {
+      return null;
+    }
+    const free = this.guestFreeOver > 0 && this.total >= this.guestFreeOver;
+    return {
+      fee: free ? 0 : zone.fee,
+      etaFrom: zone.etaFrom,
+      etaTo: zone.etaTo,
+    };
+  }
+
+  setGuestWalletReference(event: Event) {
+    this.checkoutForm.patchValue({
+      walletReference: (event.target as HTMLInputElement).value,
+    });
+  }
+
+  placeGuestOrder() {
+    if (this.guestPlacing) {
+      return;
+    }
+    this.guestError = "";
+    const v = this.guestForm.value;
+    const missing: string[] = [];
+    if (!String(v.name || "").trim()) {
+      missing.push("your name");
+    }
+    if (!String(v.email || "").trim()) {
+      missing.push("your email");
+    }
+    if (!String(v.phone || "").trim()) {
+      missing.push("your phone");
+    }
+    if (!String(v.governorate || "").trim()) {
+      missing.push("the governorate");
+    }
+    if (!String(v.area || "").trim()) {
+      missing.push("the area");
+    }
+    if (!String(v.street || "").trim()) {
+      missing.push("the street");
+    }
+    if (missing.length > 0) {
+      this.guestError = "Write " + missing.join(", ") + ".";
+      return;
+    }
+    const phoneIssue = phoneProblem(String(v.phone || ""));
+    if (phoneIssue) {
+      this.guestError =
+        phoneIssue.charAt(0).toUpperCase() + phoneIssue.slice(1) + ".";
+      return;
+    }
+    if (this.paymentChoice == "wallet") {
+      if (
+        String(this.checkoutForm.value.walletReference || "").trim().length < 4
+      ) {
+        this.guestError =
+          "Write the transfer reference or the number you sent the money from.";
+        return;
+      }
+    }
+    this.guestPlacing = true;
+    const items = this.rowsList
+      .filter((r) => !r.isUnavailable && !r.overStock)
+      .map((r) => ({
+        productId: r.productId,
+        variantId: r.variantId || "",
+        quantity: r.quantity,
+      }));
+    this._shop
+      .placeGuestOrder({
+        name: String(v.name || ""),
+        email: String(v.email || ""),
+        phone: String(v.phone || ""),
+        governorate: String(v.governorate || ""),
+        area: String(v.area || ""),
+        street: String(v.street || ""),
+        floor: String(v.floor || ""),
+        items,
+        expectedTotal: this.shownFinal,
+        paymentMethod: this.paymentChoice == "wallet" ? "wallet" : "cod",
+        walletType: String(this.checkoutForm.value.walletType || ""),
+        walletReference: String(this.checkoutForm.value.walletReference || ""),
+        couponCode: this.appliedCode || "",
+      })
+      .subscribe({
+        next: (res) => {
+          this.guestPlacing = false;
+          this.guestDoneId = res.data._id;
+          this._guestCart.clear();
+          this.rowsList = [];
+          this.quote = null;
+          this.appliedCode = "";
+          this._cdr.detectChanges();
+        },
+        error: (err) => {
+          this.guestPlacing = false;
+          this.guestError =
+            err.error?.error || "could not place the order, try again";
+          if (err.error?.data?.currentTotal !== undefined) {
+            this.guestError =
+              "The total changed to " +
+              err.error.data.currentTotal +
+              ". Check the cart, then place the order again.";
+          }
+          this.loadCart();
+        },
+      });
   }
 
   get shippingFree() {

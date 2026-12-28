@@ -1222,4 +1222,15 @@ export const DICTIONARY: Record<string, Entry> = {
   "Your question is with us, we will answer it here and tell you.": {
     ar: "سؤالك وصلنا، هنجاوبه هنا وهنبلغك.",
   },
+  "Your order is with us. We sent the details to your email.": {
+    ar: "طلبك وصلنا، وبعتنا التفاصيل على إيميلك.",
+  },
+  "Order number": { ar: "رقم الطلب" },
+  "You can order without an account. We only need your details to deliver the order.":
+    { ar: "تقدري تطلبي من غير حساب. محتاجين بياناتك بس عشان التوصيل." },
+  "Street and building": { ar: "الشارع ورقم العمارة" },
+  "Shipping {fee} EGP, delivery in {from} to {to} days": {
+    ar: "الشحن {fee} ج.م، والتوصيل من {from} لـ {to} يوم",
+  },
+  "Keep shopping": { ar: "كملي تسوق" },
 };

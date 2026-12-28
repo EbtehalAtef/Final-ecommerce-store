@@ -16,7 +16,15 @@ const statuses = [
 
 const orderSchema = new mongoose.Schema(
   {
-    user: { type: String, required: true },
+    user: { type: String, default: "" },
+    guestName: { type: String, default: "", trim: true, maxlength: 60 },
+    guestEmail: {
+      type: String,
+      default: "",
+      trim: true,
+      lowercase: true,
+      maxlength: 120,
+    },
     items: [
       {
         productId: { type: String, required: true },

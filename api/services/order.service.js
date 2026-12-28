@@ -939,8 +939,9 @@ const allOrders = async (query) => {
     const u = users.find((x) => String(x._id) === o.user);
     return {
       ...o.toObject(),
-      userName: u ? u.name : "",
-      userEmail: u ? u.email : "",
+      userName: u ? u.name : o.guestName || "",
+      userEmail: u ? u.email : o.guestEmail || "",
+      isGuest: !o.user,
     };
   });
   return {
@@ -964,6 +965,7 @@ module.exports = {
   sendOrderCreatedMail,
   updateShipping: (...args) => updateShipping(...args),
   updatePayment: (...args) => updatePayment(...args),
+  guestCheckout: (...args) => guestCheckout(...args),
 };
 
 const SHIPPING_STATUSES = ["Prepared", "Shipped", "In Transit", "Delivered"];
@@ -1135,5 +1137,326 @@ const updatePayment = async (id, body, admin) => {
   } catch (err) {
     logger.error(`payment email failed: ${err.message}`);
   }
+  return myOrder;
+};
+
+const guestCheckout = async ({ body, key }) => {
+  const name = String((body && body.name) || "").trim();
+  if (name.length < 2 || name.length > 60) {
+    throw stopCheckout(400, "write your name (2 to 60 letters)");
+  }
+  const email = String((body && body.email) || "")
+    .trim()
+    .toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    throw stopCheckout(
+      400,
+      "write a valid email address so we can send you the order",
+    );
+  }
+  const phone = String((body && body.phone) || "").trim();
+  const phoneIssue = v.phoneProblem(phone);
+  if (phoneIssue) {
+    throw stopCheckout(400, phoneIssue);
+  }
+  const governorate = String((body && body.governorate) || "").trim();
+  const area = String((body && body.area) || "").trim();
+  const street = String((body && body.street) || "").trim();
+  const floor = String((body && body.floor) || "").trim();
+  if (governorate.length < 2 || governorate.length > 100) {
+    throw stopCheckout(400, "choose the governorate");
+  }
+  if (area.length < 2 || area.length > 100) {
+    throw stopCheckout(400, "write the area");
+  }
+  if (street.length < 3 || street.length > 200) {
+    throw stopCheckout(400, "write the street and the building number");
+  }
+  const paymentMethod = String((body && body.paymentMethod) || "cod")
+    .trim()
+    .toLowerCase();
+  if (!["cod", "wallet"].includes(paymentMethod)) {
+    throw stopCheckout(
+      400,
+      "a guest can pay cash on delivery or by a wallet transfer. Log in to pay by card",
+    );
+  }
+  let walletType = "";
+  let walletReference = "";
+  if (paymentMethod === "wallet") {
+    walletType = String((body && body.walletType) || "")
+      .trim()
+      .toLowerCase();
+    if (!["vodafone", "instapay"].includes(walletType)) {
+      throw stopCheckout(
+        400,
+        "choose how you sent the money: vodafone or instapay",
+      );
+    }
+    walletReference = String((body && body.walletReference) || "").trim();
+    if (walletReference.length < 4 || walletReference.length > 40) {
+      throw stopCheckout(
+        400,
+        "write the transfer reference or the number you sent from (4 to 40 letters or digits)",
+      );
+    }
+  }
+  const rows = Array.isArray(body && body.items) ? body.items : [];
+  if (rows.length === 0 || rows.length > 50) {
+    throw stopCheckout(400, "the cart is empty");
+  }
+  const wanted = rows.map((row) => {
+    if (!mongoose.isValidObjectId(row && row.productId)) {
+      throw stopCheckout(400, "one of the pieces is not valid");
+    }
+    const quantity = Number(row && row.quantity);
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 20) {
+      throw stopCheckout(
+        400,
+        "the quantity has to be a whole number from 1 to 20",
+      );
+    }
+    return {
+      productId: String(row.productId),
+      variantId: String((row && row.variantId) || ""),
+      quantity,
+    };
+  });
+  const expectedTotal = Number(body && body.expectedTotal);
+  if (!Number.isFinite(expectedTotal)) {
+    throw stopCheckout(400, "expectedTotal (the total you saw) is required");
+  }
+  const couponCode =
+    typeof body.couponCode === "string" ? body.couponCode.trim() : "";
+  let myOrder;
+  await mongoose.connection.transaction(async (session) => {
+    const ids = [...new Set(wanted.map((r) => r.productId))];
+    const found = await Product.find({ _id: { $in: ids } }).session(session);
+    const byId = new Map(found.map((p) => [String(p._id), p]));
+    const seasonNow = await getCurrentSeason();
+    const items = [];
+    const sales = [];
+    let subtotal = 0;
+    for (const row of wanted) {
+      const myProduct = byId.get(row.productId);
+      if (!myProduct || myProduct.isDeleted) {
+        throw stopCheckout(
+          404,
+          "one of the pieces is not in the store any more",
+        );
+      }
+      if (!myProduct.isAvailable) {
+        throw stopCheckout(400, `${myProduct.name} is not available now`);
+      }
+      if (!isInSeason(myProduct, seasonNow)) {
+        throw stopCheckout(
+          400,
+          `${myProduct.name} is not available in this season`,
+        );
+      }
+      let variant = null;
+      if (row.variantId) {
+        variant = (myProduct.variants || []).find(
+          (row2) => String(row2._id) === row.variantId,
+        );
+        if (!variant) {
+          throw stopCheckout(
+            404,
+            `the choice you picked for ${myProduct.name} is not there any more`,
+          );
+        }
+      } else if (variantsUtil.hasVariants(myProduct)) {
+        throw stopCheckout(
+          400,
+          `choose the size and the colour for ${myProduct.name}`,
+        );
+      }
+      const left = variant
+        ? Number(variant.stock || 0)
+        : Number(myProduct.stock || 0);
+      const shownName = variant
+        ? `${myProduct.name} (${[variant.size, variant.color].filter(Boolean).join(" / ")})`
+        : myProduct.name;
+      const taken = variant
+        ? await Product.findOneAndUpdate(
+            {
+              _id: myProduct._id,
+              isDeleted: false,
+              variants: {
+                $elemMatch: { _id: variant._id, stock: { $gte: row.quantity } },
+              },
+            },
+            {
+              $inc: {
+                "variants.$.stock": -row.quantity,
+                stock: -row.quantity,
+              },
+            },
+            { session, new: true },
+          )
+        : await Product.findOneAndUpdate(
+            {
+              _id: myProduct._id,
+              isDeleted: false,
+              stock: { $gte: row.quantity },
+            },
+            { $inc: { stock: -row.quantity } },
+            { session, new: true },
+          );
+      if (!taken) {
+        throw stopCheckout(
+          409,
+          `${shownName}: only ${left} in stock now, you asked for ${row.quantity}. Change the quantity and try again`,
+          { productId: row.productId, stock: left },
+        );
+      }
+      sales.push({
+        product: String(taken._id),
+        productName: taken.name,
+        type: "SALE",
+        quantity: -row.quantity,
+        stockAfter: taken.stock,
+        referenceType: "ORDER",
+        reason: "order",
+        by: "guest",
+      });
+      items.push({
+        productId: row.productId,
+        variantId: variant ? String(variant._id) : "",
+        size: variant ? variant.size || "" : "",
+        color: variant ? variant.color || "" : "",
+        name: myProduct.name,
+        quantity: row.quantity,
+        price: myProduct.price,
+        unitCost:
+          myProduct.costPrice === null || myProduct.costPrice === undefined
+            ? null
+            : Number(myProduct.costPrice),
+      });
+      subtotal = round2(subtotal + myProduct.price * row.quantity);
+    }
+    const price = calcPrice(subtotal, await getTaxRate(session));
+    const shipQuote = shippingConfig.quote(
+      await shippingConfig.getShipping(session),
+      governorate,
+      price.subtotal,
+    );
+    const itemsForOffers = items.map((i) => ({
+      ...i,
+      category: (byId.get(String(i.productId)) || {}).category,
+    }));
+    const automatic = await couponService.autoDiscount({
+      items: itemsForOffers,
+    });
+    const quoted = await couponService.quoteCoupon({
+      code: couponCode,
+      userId: "",
+      subtotal,
+      items: itemsForOffers,
+    });
+    let discount = round2(automatic.discount + quoted.discount);
+    if (discount > price.grandTotal) {
+      discount = price.grandTotal;
+    }
+    const finalTotal = round2(price.grandTotal - discount + shipQuote.fee);
+    if (round2(expectedTotal) !== finalTotal) {
+      throw stopCheckout(409, "the total changed, please check the new total", {
+        currentTotal: finalTotal,
+      });
+    }
+    const lineSub = items.map((i) => Math.round(i.price * i.quantity * 100));
+    const taxParts = splitMoney(Math.round(price.tax * 100), lineSub);
+    const lineTotals = items.map((i, idx) => lineSub[idx] + taxParts[idx]);
+    const discountWeights = lineTotals.some((x) => x > 0)
+      ? lineTotals
+      : items.map((i) => i.quantity);
+    const discountParts = splitMoney(
+      Math.round(discount * 100),
+      discountWeights,
+    );
+    const snapshot = items.map((i, idx) => {
+      const lineTax = taxParts[idx];
+      const lineTotal = lineTotals[idx];
+      const lineDiscount = discountParts[idx];
+      const units = splitMoney(lineTotal, new Array(i.quantity).fill(1));
+      const unitDiscounts = splitMoney(
+        lineDiscount,
+        new Array(i.quantity).fill(1),
+      );
+      return {
+        ...i,
+        lineSubtotal: lineSub[idx] / 100,
+        allocatedTax: lineTax / 100,
+        lineDiscount: lineDiscount / 100,
+        lineTotal: lineTotal / 100,
+        unitTotals: units.map((u) => u / 100),
+        unitDiscounts: unitDiscounts.map((u) => u / 100),
+      };
+    });
+    const created = await Order.create(
+      [
+        {
+          user: "",
+          guestName: name,
+          guestEmail: email,
+          items: snapshot,
+          addressId: "",
+          addressLabel: "guest",
+          addressText: [
+            street,
+            area,
+            governorate,
+            floor ? "floor " + floor : "",
+          ]
+            .filter(Boolean)
+            .join(", "),
+          phoneSnapshot: phone,
+          subtotal: price.subtotal,
+          taxRate: price.taxRate,
+          tax: price.tax,
+          discount,
+          couponCode: quoted.coupon ? quoted.coupon.code : "",
+          promotionSaving: automatic.discount,
+          bundleSaving: 0,
+          total: finalTotal,
+          shippingFee: shipQuote.fee,
+          shippingZone: shipQuote.zone,
+          estimatedDeliveryFrom: etaDate(shipQuote.etaFrom),
+          estimatedDeliveryTo: etaDate(shipQuote.etaTo),
+          idempotencyKey: key || undefined,
+          payment: {
+            method: paymentMethod,
+            status: paymentMethod === "wallet" ? "awaiting" : "cod",
+            provider: paymentMethod === "wallet" ? "transfer" : "",
+            walletType: walletType || "",
+            reference: walletReference || "",
+            mode: "",
+          },
+          statusHistory: [
+            { from: null, to: "Pending", by: email, byRole: "guest" },
+          ],
+        },
+      ],
+      { session },
+    );
+    myOrder = created[0];
+    await couponService.recordUse({
+      coupon: quoted.coupon,
+      userId: "guest",
+      orderId: String(myOrder._id),
+      discount: quoted.discount,
+      session,
+    });
+    await Movement.insertMany(
+      sales.map((m) => ({ ...m, referenceId: String(myOrder._id) })),
+      { session },
+    );
+  });
+  await notifyAdmins({
+    type: "NEW_ORDER",
+    title: `New guest order ${shortId(myOrder._id)} - ${myOrder.total} EGP`,
+    link: "/admin/orders",
+  });
+  sendOrderCreatedMail(myOrder, { name, email }).catch(() => {});
   return myOrder;
 };

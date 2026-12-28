@@ -78,3 +78,11 @@ exports.updatePayment = asyncError(async (req, res) => {
   });
   res.status(200).json({ message: "payment updated", data: myOrder });
 });
+
+exports.guestCheckout = asyncError(async (req, res) => {
+  const myOrder = await service.guestCheckout({
+    body: req.body,
+    key: req.headers["idempotency-key"] || "",
+  });
+  res.status(201).json({ message: "order created", data: myOrder });
+});

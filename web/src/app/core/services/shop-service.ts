@@ -187,6 +187,27 @@ export class ShopService {
       },
     );
   }
+  placeGuestOrder(body: {
+    name: string;
+    email: string;
+    phone: string;
+    governorate: string;
+    area: string;
+    street: string;
+    floor: string;
+    items: { productId: string; variantId?: string; quantity: number }[];
+    expectedTotal: number;
+    paymentMethod: string;
+    walletType?: string;
+    walletReference?: string;
+    couponCode?: string;
+  }) {
+    return this._http.post<{ message: string; data: IOrder }>(
+      this.apiURL + "/order/guest",
+      body,
+    );
+  }
+
   getMyOrdersForChoice() {
     return this._http.get<{
       message: string;

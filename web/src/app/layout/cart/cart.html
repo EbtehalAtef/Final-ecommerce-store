@@ -4,7 +4,15 @@
     <h1>{{ 'My Cart' | t }}</h1>
   </div>
 
-  @if(newOrder){
+  @if(guestDoneId){
+  <div class="alert alert-success" role="status">
+    {{ 'Your order is with us. We sent the details to your email.' | t }}
+    <strong dir="ltr">#{{ guestDoneId.slice(-6) }}</strong>
+  </div>
+  <p class="mb-3">
+    <a class="link-arrow" routerLink="/products">{{ 'Keep shopping' | t }}</a>
+  </p>
+  } @if(newOrder){
   <div class="alert alert-success" role="status">
     {{ 'Order placed. Total {total} EGP, status {status}. See' | t: { total:
     newOrder.total, status: newOrder.status } }}
@@ -196,6 +204,15 @@
         <span>{{ 'Coupon {code}' | t: { code: appliedCode } }}</span>
         ><span dir="ltr">-{{ shownCouponDiscount }} {{ 'EGP' | t }}</span>
       </div>
+      } @if(!auth.isLoggedIn && guestQuote){
+      <div class="summary-row">
+        <span>{{ 'Shipping' | t }}</span>
+        <span dir="ltr">{{ guestQuote.fee }} {{ 'EGP' | t }}</span>
+      </div>
+      <p class="summary-note">
+        {{ 'Delivery in {from} to {to} days' | t: { from: guestQuote.etaFrom,
+        to: guestQuote.etaTo } }}
+      </p>
       } @if(shipping){
       <div class="summary-row">
         <span>{{ 'Shipping' | t }}</span>
@@ -400,12 +417,151 @@
             {{ (placing ? 'Placing the order...' : 'Place order') | t }}
           </button>
         </form>
-        } } @else{
-        <p class="text-muted mb-0">
-          {{ 'Checkout needs a login.' | t }}
-          <a routerLink="/login">{{ 'Login' | t }}</a>
+        } } @else{ @if(guestDoneId){
+        <div class="alert alert-success" role="status">
+          {{ 'Your order is with us. We sent the details to your email.' | t }}
+        </div>
+        <p class="small mb-0">
+          {{ 'Order number' | t }}:
+          <span dir="ltr">#{{ guestDoneId.slice(-6) }}</span>
         </p>
-        }
+        } @else{
+        <form [formGroup]="guestForm" (ngSubmit)="placeGuestOrder()">
+          <p class="small text-muted">
+            {{ 'You can order without an account. We only need your details to
+            deliver the order.' | t }}
+          </p>
+          <label class="form-label" for="guest-name"
+            >{{ 'Your name' | t }}</label
+          >
+          <input
+            id="guest-name"
+            class="form-control mb-1"
+            formControlName="name"
+            maxlength="60"
+          />
+          <label class="form-label" for="guest-email"
+            >{{ 'Your email' | t }}</label
+          >
+          <input
+            id="guest-email"
+            class="form-control mb-1"
+            type="email"
+            dir="ltr"
+            formControlName="email"
+            maxlength="120"
+          />
+          <label class="form-label" for="guest-phone"
+            >{{ 'Phone number' | t }}</label
+          >
+          <input
+            id="guest-phone"
+            class="form-control mb-1"
+            dir="ltr"
+            formControlName="phone"
+            [attr.placeholder]="'Phone number (example +201001234567)' | t"
+          />
+          <label class="form-label" for="guest-governorate"
+            >{{ 'Governorate' | t }}</label
+          >
+          <select
+            id="guest-governorate"
+            class="form-select mb-1"
+            formControlName="governorate"
+          >
+            <option value="">{{ 'Choose the governorate' | t }}</option>
+            @for(g of guestGovernorates; track g){
+            <option [value]="g">{{ g }}</option>
+            }
+          </select>
+          @if(guestQuote){
+          <p class="form-text mb-1">
+            {{ 'Shipping {fee} EGP, delivery in {from} to {to} days' | t: { fee:
+            guestQuote.fee, from: guestQuote.etaFrom, to: guestQuote.etaTo } }}
+          </p>
+          }
+          <label class="form-label" for="guest-area">{{ 'Area' | t }}</label>
+          <input
+            id="guest-area"
+            class="form-control mb-1"
+            formControlName="area"
+            maxlength="80"
+          />
+          <label class="form-label" for="guest-street"
+            >{{ 'Street and building' | t }}</label
+          >
+          <input
+            id="guest-street"
+            class="form-control mb-1"
+            formControlName="street"
+            maxlength="160"
+          />
+          <label class="form-label" for="guest-floor"
+            >{{ 'Floor (optional)' | t }}</label
+          >
+          <input
+            id="guest-floor"
+            class="form-control mb-2"
+            formControlName="floor"
+            maxlength="20"
+          />
+          <div class="payment-choice mb-3">
+            <p class="form-label mb-1">{{ 'How do you want to pay?' | t }}</p>
+            <label class="d-block">
+              <input
+                type="radio"
+                name="guest-payment"
+                value="cod"
+                [checked]="paymentChoice == 'cod'"
+                (change)="choosePayment('cod')"
+              />
+              {{ 'Cash on delivery' | t }}
+            </label>
+            @if(walletPayment){
+            <label class="d-block">
+              <input
+                type="radio"
+                name="guest-payment"
+                value="wallet"
+                [checked]="paymentChoice == 'wallet'"
+                (change)="choosePayment('wallet')"
+              />
+              {{ 'Transfer to a wallet' | t }}
+            </label>
+            @if(paymentChoice == 'wallet'){
+            <div class="wallet-box mb-2">
+              @if(walletNumbers.vodafone){
+              <p class="mb-1">
+                <strong>{{ 'Vodafone Cash' | t }}:</strong>
+                <span dir="ltr">{{ walletNumbers.vodafone }}</span>
+              </p>
+              } @if(walletNumbers.instapay){
+              <p class="mb-1">
+                <strong>{{ 'InstaPay' | t }}:</strong>
+                <span dir="ltr">{{ walletNumbers.instapay }}</span>
+              </p>
+              }
+              <input
+                class="form-control"
+                [value]="checkoutForm.value.walletReference || ''"
+                (input)="setGuestWalletReference($event)"
+                [attr.placeholder]="'The transfer reference or the number you sent from' | t"
+              />
+            </div>
+            } }
+          </div>
+          @if(guestError){
+          <div class="alert alert-danger" role="alert">{{ guestError }}</div>
+          }
+          <button
+            class="btn btn-primary w-100"
+            type="submit"
+            [disabled]="guestPlacing || hasUnavailable || hasOverStock"
+          >
+            {{ (guestPlacing ? 'Placing the order...' : 'Place order') | t }}
+          </button>
+        </form>
+        } }
       </div>
     </aside>
   </div>

@@ -7,12 +7,14 @@ const {
   updateStatus,
   updateShipping,
   updatePayment,
+  guestCheckout,
 } = require("../controllers/order.controller");
 const express = require("express");
 const router = express.Router();
 const { authenticate } = require("../middlewares/auth.middleware");
 const { authorize } = require("../middlewares/role.middleware");
 
+router.post("/guest", guestCheckout);
 router.post("/", authenticate, authorize("user"), checkout);
 router.get("/mine", authenticate, authorize("user"), getMyOrders);
 router.get("/mine/:id", authenticate, authorize("user"), getMyOrder);
