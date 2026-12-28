@@ -836,6 +836,70 @@ const changeStatus = async (orderId, newStatus, actor) => {
         }
       }
     }
+    // Money that came off a gift card, and points the customer spent, go back
+    // when the order does not happen. Points earned on a delivered order come
+    // back off the account when that order is returned or refunded.
+    const backToCustomer = [
+      "Cancelled by User",
+      "Cancelled by Admin",
+      "Rejected",
+      "Failed Delivery",
+      "Refund",
+      "Returned",
+    ].includes(newStatus);
+    if (
+      backToCustomer &&
+      Number(myOrder.giftCardAmount) > 0 &&
+      !myOrder.giftCardReturned
+    ) {
+      const given = await giftCardService.refundToOrder({
+        orderId: myOrder._id,
+        session,
+      });
+      if (given > 0) {
+        myOrder.giftCardReturned = true;
+      }
+    }
+    const neverArrived = [
+      "Cancelled by User",
+      "Cancelled by Admin",
+      "Rejected",
+      "Failed Delivery",
+    ].includes(newStatus);
+    if (
+      neverArrived &&
+      Number(myOrder.pointsUsed) > 0 &&
+      !myOrder.pointsReturned
+    ) {
+      await User.updateOne(
+        { _id: myOrder.user },
+        { $inc: { points: Number(myOrder.pointsUsed) } },
+        { session },
+      );
+      myOrder.pointsReturned = true;
+    }
+    if (
+      ["Returned", "Refund"].includes(newStatus) &&
+      Number(myOrder.pointsEarned) > 0 &&
+      !myOrder.pointsTakenBack &&
+      myOrder.user
+    ) {
+      const buyer = await User.findById(myOrder.user).session(session);
+      if (buyer) {
+        const take = Math.min(
+          Number(buyer.points) || 0,
+          Number(myOrder.pointsEarned),
+        );
+        if (take > 0) {
+          await User.updateOne(
+            { _id: buyer._id },
+            { $inc: { points: -take } },
+            { session },
+          );
+        }
+        myOrder.pointsTakenBack = true;
+      }
+    }
     const oldStatus = myOrder.status;
     myOrder.statusHistory.push({
       from: myOrder.status,

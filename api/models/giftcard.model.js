@@ -22,6 +22,7 @@ const giftCardSchema = new mongoose.Schema(
         user: { type: String, default: "" },
         amount: { type: Number, required: true, min: 0 },
         at: { type: Date, default: Date.now },
+        refunded: { type: Boolean, default: false },
       },
     ],
   },

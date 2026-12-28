@@ -148,12 +148,47 @@ const applyToOrder = async ({ code, orderTotal, orderId, userId, session }) => {
   return { card: updated, amount };
 };
 
+// When an order is cancelled or refunded, the part that the card paid goes
+// back on the card. Running it twice does nothing, because the use is marked.
+const refundToOrder = async ({ orderId, session }) => {
+  const id = String(orderId || "");
+  if (!id) {
+    return 0;
+  }
+  const cards = await GiftCard.find({ "uses.order": id }).session(
+    session || null,
+  );
+  let given = 0;
+  for (const card of cards) {
+    const uses = (card.uses || []).filter(
+      (use) => String(use.order) === id && !use.refunded,
+    );
+    for (const use of uses) {
+      const back = round2(Number(use.amount) || 0);
+      if (back <= 0) {
+        continue;
+      }
+      await GiftCard.updateOne(
+        { _id: card._id, "uses.order": id, "uses.at": use.at },
+        {
+          $inc: { balance: back },
+          $set: { "uses.$.refunded": true },
+        },
+        { session },
+      );
+      given = round2(given + back);
+    }
+  }
+  return given;
+};
+
 module.exports = {
   create,
   list,
   setActive,
   check,
   applyToOrder,
+  refundToOrder,
   readCode,
   round2,
 };

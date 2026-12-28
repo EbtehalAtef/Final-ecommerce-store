@@ -436,3 +436,86 @@ test("a campaign is saved as a draft, sent to the subscribers, and the link take
     403,
   );
 });
+
+test("cancelling an order gives back the gift card money and the points", async () => {
+  const adminToken = await login("admin@test.local");
+  const card = await api(
+    "POST",
+    "/giftcard",
+    { amount: 200, note: "refund test" },
+    adminToken,
+  );
+  const code = card.body.data.code;
+
+  const User = require("../models/user.model");
+  const Setting = require("../models/setting.model");
+  await Setting.updateOne(
+    { key: "loyalty" },
+    {
+      $set: {
+        value: JSON.stringify({
+          isActive: true,
+          minRedeem: 50,
+          valuePerPoint: 0.25,
+          pointsPer100: 5,
+          referralPoints: 100,
+        }),
+      },
+    },
+    { upsert: true },
+  );
+  await User.updateOne(
+    { email: "customer@test.local" },
+    { $set: { points: 100 } },
+  );
+
+  const token = await login("customer@test.local");
+  await fillCart(token, 1);
+  const address = await api("GET", "/address", undefined, token);
+  const addressId = address.body.data[0]._id;
+  const probe = await api(
+    "POST",
+    "/order",
+    {
+      addressId,
+      expectedTotal: 0,
+      paymentMethod: "cod",
+      giftCardCode: code,
+      pointsToUse: 100,
+    },
+    token,
+  );
+  assert.equal(probe.status, 409, "the probe should report the real total");
+  const made = await api(
+    "POST",
+    "/order",
+    {
+      addressId,
+      expectedTotal: probe.body.data.currentTotal,
+      paymentMethod: "cod",
+      giftCardCode: code,
+      pointsToUse: 100,
+    },
+    token,
+  );
+  assert.equal(made.status, 201, JSON.stringify(made.body));
+  assert.ok(made.body.data.giftCardAmount > 0, "the card should pay a part");
+  assert.equal(made.body.data.pointsUsed, 100);
+
+  const afterCard = await api("POST", "/giftcard/check", { code }, token);
+  assert.equal(afterCard.status, 400, "the card should be empty after paying");
+  assert.match(afterCard.body.error, /no money left/);
+
+  const cancelled = await api(
+    "PUT",
+    "/order/mine/" + made.body.data._id + "/cancel",
+    {},
+    token,
+  );
+  assert.equal(cancelled.status, 200);
+
+  const back = await api("POST", "/giftcard/check", { code }, token);
+  assert.equal(back.body.data.balance, 200, "the card should be whole again");
+  const me = await api("GET", "/user/me", undefined, token);
+  assert.equal(me.body.data.points, 100, "the points should be back");
+});
