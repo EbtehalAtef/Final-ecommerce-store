@@ -63,6 +63,19 @@ export class AdminSettings implements OnInit {
   mailSentTo = "";
   mailSentHost = "";
   mailOk = false;
+  shippingZones: {
+    governorate: string;
+    governorateEn: string;
+    fee: number;
+    etaFrom: number;
+    etaTo: number;
+  }[] = [];
+  shippingFallback = { fee: 0, etaFrom: 0, etaTo: 0 };
+  shippingFreeOver = 0;
+  shippingLoading = false;
+  shippingSaving = false;
+  shippingProblem = "";
+  shippingSaved = "";
   private _auth = inject(AuthService);
   private _cdr = inject(ChangeDetectorRef);
 
@@ -70,6 +83,67 @@ export class AdminSettings implements OnInit {
     this.mailTo = this._auth.user?.email || "";
     this.load();
     this.loadWindow();
+    this.loadShipping();
+  }
+
+  loadShipping() {
+    this.shippingLoading = true;
+    this.shippingProblem = "";
+    this._admin
+      .getOne<{
+        zones: {
+          governorate: string;
+          governorateEn: string;
+          fee: number;
+          etaFrom: number;
+          etaTo: number;
+        }[];
+        fallback: { fee: number; etaFrom: number; etaTo: number };
+        freeOver: number;
+      }>("/setting/shipping")
+      .subscribe({
+        next: (res) => {
+          this.shippingZones = res.data.zones;
+          this.shippingFallback = res.data.fallback;
+          this.shippingFreeOver = res.data.freeOver;
+          this.shippingLoading = false;
+          this._cdr.detectChanges();
+        },
+        error: (err) => {
+          this.shippingLoading = false;
+          this.shippingProblem =
+            err.error?.error || "could not load the shipping prices";
+          this._cdr.detectChanges();
+        },
+      });
+  }
+
+  saveShipping() {
+    if (this.shippingSaving) {
+      return;
+    }
+    this.shippingSaved = "";
+    this.shippingProblem = "";
+    this.shippingSaving = true;
+    this._admin
+      .update<unknown>("/setting/shipping", {
+        zones: this.shippingZones,
+        fallback: this.shippingFallback,
+        freeOver: this.shippingFreeOver,
+      })
+      .subscribe({
+        next: () => {
+          this.shippingSaving = false;
+          this.shippingSaved = "Shipping prices saved.";
+          this._cdr.detectChanges();
+        },
+        error: (err) => {
+          this.shippingSaving = false;
+          this.shippingProblem =
+            err.error?.error || "could not save the shipping prices";
+          this._cdr.detectChanges();
+        },
+      });
   }
 
   loadWindow() {

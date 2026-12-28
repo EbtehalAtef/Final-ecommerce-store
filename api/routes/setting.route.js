@@ -11,6 +11,9 @@ const {
   setHeroImageWinter,
   getReturnWindow,
   setReturnWindow,
+  getShipping,
+  setShipping,
+  shippingQuote,
 } = require("../controllers/setting.controller");
 const { upload, checkImage } = require("../middlewares/upload.middleware");
 const express = require("express");
@@ -23,6 +26,9 @@ router.get("/season", getSeason);
 router.put("/season", authenticate, authorize("admin"), setSeason);
 router.get("/tax", getTax);
 router.put("/tax", authenticate, authorize("admin"), setTax);
+router.get("/shipping", getShipping);
+router.get("/shipping/quote", shippingQuote);
+router.put("/shipping", authenticate, authorize("admin"), setShipping);
 router.get("/return-window", getReturnWindow);
 router.put("/return-window", authenticate, authorize("admin"), setReturnWindow);
 router.get("/store", getStore);

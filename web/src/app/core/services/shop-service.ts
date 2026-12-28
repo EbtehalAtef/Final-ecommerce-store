@@ -99,6 +99,42 @@ export class ShopService {
     );
   }
 
+  shippingSettings() {
+    return this._http.get<{
+      message: string;
+      data: {
+        zones: {
+          governorate: string;
+          governorateEn: string;
+          fee: number;
+          etaFrom: number;
+          etaTo: number;
+        }[];
+        fallback: { fee: number; etaFrom: number; etaTo: number };
+        freeOver: number;
+      };
+    }>(this.apiURL + "/setting/shipping");
+  }
+
+  shippingQuote(governorate: string, subtotal: number) {
+    return this._http.get<{
+      message: string;
+      data: {
+        fee: number;
+        etaFrom: number;
+        etaTo: number;
+        zone: string;
+        known: boolean;
+        free: boolean;
+      };
+    }>(this.apiURL + "/setting/shipping/quote", {
+      params: {
+        governorate: governorate || "",
+        subtotal: String(subtotal || 0),
+      },
+    });
+  }
+
   getPaymentConfig() {
     return this._http.get<{
       message: string;

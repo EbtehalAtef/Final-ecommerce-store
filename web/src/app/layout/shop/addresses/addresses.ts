@@ -11,6 +11,7 @@ import { AuthService } from "../../../core/services/auth-service";
 import { ShopService } from "../../../core/services/shop-service";
 import { IAddress, addressText } from "../../../core/models/user.model";
 import { TPipe } from "../../../core/i18n/t.pipe";
+import { I18nService } from "../../../core/i18n/i18n.service";
 
 @Component({
   imports: [TPipe, ReactiveFormsModule, RouterLink],
@@ -43,11 +44,39 @@ export class Addresses implements OnInit {
     phone: new FormControl("", [phoneValidator]),
   });
   text = addressText;
+  governorates: {
+    governorate: string;
+    governorateEn: string;
+    fee: number;
+    etaFrom: number;
+    etaTo: number;
+  }[] = [];
+  i18n = inject(I18nService);
   private _shop = inject(ShopService);
   private _cdr = inject(ChangeDetectorRef);
 
   ngOnInit(): void {
     this.load();
+    this._shop.shippingSettings().subscribe({
+      next: (res) => {
+        this.governorates = res.data.zones;
+        this._cdr.detectChanges();
+      },
+      error: () => {
+        this.governorates = [];
+        this._cdr.detectChanges();
+      },
+    });
+  }
+
+  knownGovernorate() {
+    const value = String(
+      this.addressForm.controls.governorate.value || "",
+    ).trim();
+    if (!value) {
+      return true;
+    }
+    return this.governorates.some((g) => g.governorate === value);
   }
 
   load() {

@@ -196,6 +196,23 @@
         <span>{{ 'Coupon {code}' | t: { code: appliedCode } }}</span>
         ><span dir="ltr">-{{ shownCouponDiscount }} {{ 'EGP' | t }}</span>
       </div>
+      } @if(shipping){
+      <div class="summary-row">
+        <span>{{ 'Shipping' | t }}</span>
+        <span dir="ltr"
+          >{{ shippingFree ? ('Free' | t) : shippingFee + ' ' + ('EGP' | t)
+          }}</span
+        >
+      </div>
+      @if(shipping.zone){
+      <p class="summary-note">
+        {{ 'Delivery in {from} to {to} days' | t: { from: shipping.etaFrom, to:
+        shipping.etaTo } }}
+      </p>
+      } } @if(auth.isLoggedIn && !shipping && addressesList.length > 0){
+      <p class="summary-note">
+        {{ 'The shipping is calculated after you choose the address' | t }}
+      </p>
       }
       <div class="summary-total">
         <span>{{ 'Total' | t }}</span>

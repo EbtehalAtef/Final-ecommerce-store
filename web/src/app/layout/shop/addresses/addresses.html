@@ -1,18 +1,16 @@
 <div class="container py-4">
   <div class="account-nav">
-    <a routerLink="/profile" routerLinkActive="active">{{
-      'My profile' | t
-    }}</a>
+    <a routerLink="/profile" routerLinkActive="active"
+      >{{ 'My profile' | t }}</a
+    >
     <a routerLink="/orders" routerLinkActive="active">{{ 'My orders' | t }}</a>
-    <a routerLink="/wishlist" routerLinkActive="active">{{
-      'Wishlist' | t
-    }}</a>
-    <a routerLink="/addresses" routerLinkActive="active">{{
-      'Addresses' | t
-    }}</a>
-    <a routerLink="/notifications" routerLinkActive="active">{{
-      'Notifications' | t
-    }}</a>
+    <a routerLink="/wishlist" routerLinkActive="active">{{ 'Wishlist' | t }}</a>
+    <a routerLink="/addresses" routerLinkActive="active"
+      >{{ 'Addresses' | t }}</a
+    >
+    <a routerLink="/notifications" routerLinkActive="active"
+      >{{ 'Notifications' | t }}</a
+    >
   </div>
   <div class="page-head"><h1>{{ 'My Addresses' | t }}</h1></div>
   @if(!auth.isLoggedIn){
@@ -93,13 +91,23 @@
     addressForm.controls.country.invalid){
     <p class="text-danger small">{{ 'The country is needed.' | t }}</p>
     }
-    <input
-      class="form-control mb-1"
+    <select
+      class="form-select mb-1"
       formControlName="governorate"
-      [attr.placeholder]="'Governorate' | t"
       [attr.aria-label]="'Governorate' | t"
-      maxlength="60"
-    />
+    >
+      <option value="">{{ 'Choose the governorate' | t }}</option>
+      @for(g of governorates; track g.governorate){
+      <option [value]="g.governorate">
+        {{ i18n.lang() === 'ar' ? g.governorate : g.governorateEn ||
+        g.governorate }}
+      </option>
+      } @if(!knownGovernorate()){
+      <option [value]="addressForm.controls.governorate.value">
+        {{ addressForm.controls.governorate.value }}
+      </option>
+      }
+    </select>
     @if(addressForm.controls.governorate.touched &&
     addressForm.controls.governorate.invalid){
     <p class="text-danger small">{{ 'The governorate is needed.' | t }}</p>
@@ -142,10 +150,8 @@
     @if(addressForm.controls.phone.touched &&
     addressForm.controls.phone.invalid){
     <p class="text-danger small">
-      {{
-        'That phone number does not look right. Egyptian like 01012345678 or international like +201012345678.'
-          | t
-      }}
+      {{ 'That phone number does not look right. Egyptian like 01012345678 or
+      international like +201012345678.' | t }}
     </p>
     }
     <button class="btn btn-primary" type="submit">

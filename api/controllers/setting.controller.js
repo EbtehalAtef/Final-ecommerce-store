@@ -10,6 +10,7 @@ const {
   DEFAULT_DAYS,
 } = require("../config/returnPolicy");
 const cache = require("../utils/memoryCache");
+const shippingConfig = require("../config/shipping");
 const { record } = require("../utils/audit.util");
 const fs = require("fs");
 const path = require("path");
@@ -297,3 +298,39 @@ exports.setLogo = saveImage("logo", "LOGO_CHANGED");
 exports.setHeroImage = saveImage("heroImage", "HERO_IMAGE_CHANGED");
 exports.setHeroImageSummer = saveImage("heroImageSummer", "HERO_IMAGE_CHANGED");
 exports.setHeroImageWinter = saveImage("heroImageWinter", "HERO_IMAGE_CHANGED");
+
+exports.getShipping = asyncError(async (req, res) => {
+  res
+    .status(200)
+    .json({ message: "shipping", data: await shippingConfig.getShipping() });
+});
+
+exports.shippingQuote = asyncError(async (req, res) => {
+  const { governorate, subtotal } = req.query;
+  if (
+    subtotal !== undefined &&
+    (isNaN(Number(subtotal)) || Number(subtotal) < 0)
+  ) {
+    throw new AppError("subtotal must be a number", 400);
+  }
+  const config = await shippingConfig.getShipping();
+  const answer = shippingConfig.quote(
+    config,
+    String(governorate || ""),
+    Number(subtotal) || 0,
+  );
+  res.status(200).json({ message: "shipping quote", data: answer });
+});
+
+exports.setShipping = asyncError(async (req, res) => {
+  const before = await shippingConfig.getShipping();
+  const after = await shippingConfig.saveShipping(req.body);
+  await record(req.user, {
+    action: "SHIPPING_UPDATED",
+    entity: "Setting",
+    entityName: "shippingZones",
+    from: before.zones.length + " governorates",
+    to: after.zones.length + " governorates",
+  });
+  res.status(200).json({ message: "shipping updated", data: after });
+});

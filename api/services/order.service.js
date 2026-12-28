@@ -31,10 +31,20 @@ const { canMove, allowedNext } = require("../utils/orderTransitions.util");
 const v = require("../utils/validate.util");
 const variantsUtil = require("../utils/variants.util");
 const paymob = require("./paymob.service");
+const shippingConfig = require("../config/shipping");
 const { paymob: paymobSettings, cardEnabled } = require("../config/payment");
 
 const round2 = (n) => Math.round(n * 100) / 100;
 const shortId = (id) => String(id).slice(-6);
+const etaDate = (days) => {
+  const n = Number(days);
+  if (!Number.isFinite(n) || n < 0) {
+    return null;
+  }
+  const d = new Date();
+  d.setDate(d.getDate() + Math.round(n));
+  return d;
+};
 
 const stopCheckout = (status, message, data) => {
   const err = new AppError(message, status);
@@ -136,7 +146,10 @@ const sendOrderCreatedMail = async (myOrder, customer) => {
   const text =
     `Hello ${customer.name || ""},\n\nThank you, your order ${shortId(myOrder._id)} is with us.\n\n` +
     lines.join("\n") +
-    `\n\nSubtotal: ${myOrder.subtotal} EGP\nTax: ${myOrder.tax} EGP\nTotal: ${myOrder.total} EGP\n\n` +
+    `\n\nSubtotal: ${myOrder.subtotal} EGP\nTax: ${myOrder.tax} EGP\nShipping: ${myOrder.shippingFee || 0} EGP\nTotal: ${myOrder.total} EGP\n\n` +
+    (myOrder.estimatedDeliveryTo
+      ? `We expect to deliver it by ${new Date(myOrder.estimatedDeliveryTo).toLocaleDateString("en-GB")}.\n\n`
+      : "") +
     `We will send it to: ${myOrder.addressText}\nPhone: ${myOrder.phoneSnapshot}\n\n` +
     `You can follow the order in "My Orders" on our website. We will write to you again when the status changes.\n`;
   try {
@@ -382,7 +395,13 @@ const checkout = async ({ user, body, key }) => {
       if (discount > price.grandTotal) {
         discount = price.grandTotal;
       }
-      const finalTotal = round2(price.grandTotal - discount);
+      const shipQuote = shippingConfig.quote(
+        await shippingConfig.getShipping(session),
+        myAddress.governorate,
+        price.subtotal,
+      );
+      const shippingFee = shipQuote.fee;
+      const finalTotal = round2(price.grandTotal - discount + shippingFee);
       const lineSub = items.map((i) => Math.round(i.price * i.quantity * 100));
       const taxParts = splitMoney(Math.round(price.tax * 100), lineSub);
       const lineTotals = items.map((i, idx) => lineSub[idx] + taxParts[idx]);
@@ -436,6 +455,10 @@ const checkout = async ({ user, body, key }) => {
             promotionSaving: automatic.discount,
             bundleSaving,
             total: finalTotal,
+            shippingFee,
+            shippingZone: shipQuote.zone,
+            estimatedDeliveryFrom: etaDate(shipQuote.etaFrom),
+            estimatedDeliveryTo: etaDate(shipQuote.etaTo),
             idempotencyKey: key || undefined,
             idempotencyFingerprint: key
               ? fingerprintOf(snapshot, addressId, usedPhone, finalTotal)

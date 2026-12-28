@@ -46,6 +46,14 @@ export class Cart implements OnInit {
 
   cardPayment = false;
   cardMode = "";
+  shipping: {
+    fee: number;
+    etaFrom: number;
+    etaTo: number;
+    zone: string;
+    known: boolean;
+    free: boolean;
+  } | null = null;
   paymentChoice = "cod";
 
   checkoutForm = new FormGroup({
@@ -74,6 +82,38 @@ export class Cart implements OnInit {
     if (this.auth.isLoggedIn) {
       this.loadAddresses();
     }
+    this.checkoutForm.controls.addressId.valueChanges.subscribe(() => {
+      this.fillPhone();
+      this.loadShipping();
+    });
+  }
+
+  loadShipping() {
+    const chosen = this.addressesList.find(
+      (a) => a._id == this.checkoutForm.value.addressId,
+    );
+    if (!this.auth.isLoggedIn || !chosen) {
+      this.shipping = null;
+      return;
+    }
+    this._shop.shippingQuote(chosen.governorate, this.total).subscribe({
+      next: (res) => {
+        this.shipping = res.data;
+        this._cdr.detectChanges();
+      },
+      error: () => {
+        this.shipping = null;
+        this._cdr.detectChanges();
+      },
+    });
+  }
+
+  get shippingFee() {
+    return this.shipping ? this.shipping.fee : 0;
+  }
+
+  get shippingFree() {
+    return !!this.shipping && this.shipping.free;
   }
 
   loadPaymentConfig() {
@@ -109,6 +149,7 @@ export class Cart implements OnInit {
         const def = res.data.find((a) => a.isDefault);
         this.checkoutForm.patchValue({ addressId: def ? def._id : "" });
         this.fillPhone();
+        this.loadShipping();
         this.addressState = "ready";
         this._cdr.detectChanges();
       },
@@ -182,6 +223,7 @@ export class Cart implements OnInit {
           this.customerNote = "";
           this.cartState = "ready";
           this.refreshQuote();
+          this.loadShipping();
           this._cdr.detectChanges();
           if (done) {
             done();
@@ -644,7 +686,8 @@ export class Cart implements OnInit {
   }
 
   get shownFinal() {
-    return this.quote ? this.quote.finalTotal : this.grandTotal;
+    const base = this.quote ? this.quote.finalTotal : this.grandTotal;
+    return Math.round((base + this.shippingFee) * 100) / 100;
   }
 
   get hasOverStock() {

@@ -1115,4 +1115,23 @@ export const DICTIONARY: Record<string, Entry> = {
   "Send the test to": { ar: "ابعت التجربة على" },
   "Test the mail": { ar: "جرّب الإيميل" },
   "you@example.com": { ar: "you@example.com" },
+  Free: { ar: "مجاني" },
+  "Delivery in {from} to {to} days": { ar: "التوصيل من {from} لـ {to} يوم" },
+  "The shipping is calculated after you choose the address": {
+    ar: "الشحن بيتحسب بعد ما تختاري العنوان",
+  },
+  "Choose the governorate": { ar: "اختاري المحافظة" },
+  "Shipping prices": { ar: "أسعار الشحن" },
+  "Set the shipping price and the delivery days for each governorate. Any other governorate uses the fallback price.":
+    {
+      ar: "حددي سعر الشحن وعدد أيام التوصيل لكل محافظة. أي محافظة تانية بتاخد السعر الاحتياطي.",
+    },
+  "From day": { ar: "من يوم" },
+  "To day": { ar: "لحد يوم" },
+  "Any other governorate": { ar: "أي محافظة تانية" },
+  "Free shipping over": { ar: "شحن مجاني فوق" },
+  "0 means free shipping is off": { ar: "0 معناها إن الشحن المجاني مقفول" },
+  "Save the shipping prices": { ar: "احفظي أسعار الشحن" },
+  "Shipping prices saved.": { ar: "أسعار الشحن اتحفظت." },
+  "Loading...": { ar: "بيحمّل..." },
 };

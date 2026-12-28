@@ -157,6 +157,125 @@
 </div>
 
 <div class="border rounded p-3 mb-4">
+  <h5>{{ 'Shipping prices' | t }}</h5>
+  <p class="text-muted small">
+    {{ 'Set the shipping price and the delivery days for each governorate. Any
+    other governorate uses the fallback price.' | t }}
+  </p>
+  @if(shippingLoading){
+  <p class="text-muted small">{{ 'Loading...' | t }}</p>
+  } @if(!shippingLoading){
+  <div class="table-responsive">
+    <table class="table table-sm align-middle">
+      <thead>
+        <tr>
+          <th>{{ 'Governorate' | t }}</th>
+          <th>{{ 'Price' | t }}</th>
+          <th>{{ 'From day' | t }}</th>
+          <th>{{ 'To day' | t }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for(zone of shippingZones; track zone.governorate; let i = $index){
+        <tr>
+          <td>{{ zone.governorate }}</td>
+          <td>
+            <input
+              class="form-control form-control-sm"
+              type="number"
+              min="0"
+              step="0.01"
+              [(ngModel)]="shippingZones[i].fee"
+              [attr.aria-label]="'Price' | t"
+            />
+          </td>
+          <td>
+            <input
+              class="form-control form-control-sm"
+              type="number"
+              min="0"
+              step="1"
+              [(ngModel)]="shippingZones[i].etaFrom"
+              [attr.aria-label]="'From day' | t"
+            />
+          </td>
+          <td>
+            <input
+              class="form-control form-control-sm"
+              type="number"
+              min="0"
+              step="1"
+              [(ngModel)]="shippingZones[i].etaTo"
+              [attr.aria-label]="'To day' | t"
+            />
+          </td>
+        </tr>
+        }
+        <tr>
+          <td>{{ 'Any other governorate' | t }}</td>
+          <td>
+            <input
+              class="form-control form-control-sm"
+              type="number"
+              min="0"
+              step="0.01"
+              [(ngModel)]="shippingFallback.fee"
+              [attr.aria-label]="'Price' | t"
+            />
+          </td>
+          <td>
+            <input
+              class="form-control form-control-sm"
+              type="number"
+              min="0"
+              step="1"
+              [(ngModel)]="shippingFallback.etaFrom"
+              [attr.aria-label]="'From day' | t"
+            />
+          </td>
+          <td>
+            <input
+              class="form-control form-control-sm"
+              type="number"
+              min="0"
+              step="1"
+              [(ngModel)]="shippingFallback.etaTo"
+              [attr.aria-label]="'To day' | t"
+            />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <label class="form-label small">{{ 'Free shipping over' | t }}</label>
+  <input
+    class="form-control mb-2"
+    type="number"
+    min="0"
+    step="1"
+    [(ngModel)]="shippingFreeOver"
+    [attr.placeholder]="'0 means free shipping is off' | t"
+  />
+  <button
+    class="btn btn-primary"
+    type="button"
+    [disabled]="shippingSaving"
+    (click)="saveShipping()"
+  >
+    {{ (shippingSaving ? 'Saving...' : 'Save the shipping prices') | t }}
+  </button>
+  @if(shippingSaved){
+  <div class="alert alert-success mt-2 mb-0" role="status">
+    {{ shippingSaved | t }}
+  </div>
+  } @if(shippingProblem){
+  <div class="alert alert-danger mt-2 mb-0" role="status">
+    {{ shippingProblem }}
+  </div>
+  } }
+</div>
+
+<div class="border rounded p-3 mb-4">
   <h5>{{ 'Return window' | t }}</h5>
   <p class="text-muted small">
     {{ 'How many days after the delivery a customer can ask to return an order.
