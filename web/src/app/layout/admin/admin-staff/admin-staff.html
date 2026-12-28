@@ -1,0 +1,151 @@
+<h4 class="mb-3">{{ 'Staff & permissions' | t }}</h4>
+
+<p class="text-muted">
+  {{ 'A full admin can open everything. A staff account opens only the areas you
+  tick for it.' | t }}
+</p>
+
+@if(!showForm){
+<button class="btn btn-primary mb-3" type="button" (click)="startAdd()">
+  {{ 'Add someone to the team' | t }}
+</button>
+} @if(showForm){
+<div class="border rounded p-3 mb-4">
+  <h5 class="h6">
+    {{ (editing ? 'Edit the account' : 'New staff account') | t }}
+  </h5>
+  <div class="row g-2">
+    <div class="col-md-4">
+      <label class="form-label small" for="staff-name">{{ 'Name' | t }}</label>
+      <input
+        id="staff-name"
+        class="form-control"
+        [(ngModel)]="name"
+        maxlength="80"
+      />
+    </div>
+    <div class="col-md-4">
+      <label class="form-label small" for="staff-email"
+        >{{ 'Email' | t }}</label
+      >
+      <input
+        id="staff-email"
+        class="form-control"
+        type="email"
+        dir="ltr"
+        [(ngModel)]="email"
+        [disabled]="!!editing"
+      />
+    </div>
+    @if(!editing){
+    <div class="col-md-4">
+      <label class="form-label small" for="staff-password"
+        >{{ 'A first password' | t }}</label
+      >
+      <input
+        id="staff-password"
+        class="form-control"
+        type="text"
+        dir="ltr"
+        [(ngModel)]="password"
+      />
+      <small class="text-muted"
+        >{{ '8 letters at least, with a capital, a small letter, a number and a
+        symbol.' | t }}</small
+      >
+    </div>
+    }
+    <div class="col-md-4">
+      <label class="form-label small" for="staff-role">{{ 'Type' | t }}</label>
+      <select id="staff-role" class="form-select" [(ngModel)]="role">
+        <option value="manager">{{ 'Staff (chosen areas)' | t }}</option>
+        <option value="admin">{{ 'Full admin (everything)' | t }}</option>
+      </select>
+    </div>
+  </div>
+  @if(role == 'manager'){
+  <p class="small mt-3 mb-1">{{ 'What can they open?' | t }}</p>
+  @for(area of areas; track area){
+  <div class="form-check">
+    <input
+      class="form-check-input"
+      type="checkbox"
+      [id]="'area-' + area"
+      [(ngModel)]="picked[area]"
+    />
+    <label class="form-check-label small" [for]="'area-' + area"
+      >{{ areaLabel(area) | t }}</label
+    >
+  </div>
+  } }
+  <div class="mt-3">
+    <button
+      class="btn btn-primary me-2"
+      type="button"
+      [disabled]="busy"
+      (click)="save()"
+    >
+      {{ (busy ? 'Saving...' : 'Save') | t }}
+    </button>
+    <button class="btn btn-outline-secondary" type="button" (click)="cancel()">
+      {{ 'Cancel' | t }}
+    </button>
+  </div>
+</div>
+} @if(message){
+<div class="alert alert-danger" role="alert">{{ message }}</div>
+} @if(okMessage){
+<div class="alert alert-success" role="status">{{ okMessage }}</div>
+} @if(loading){
+<p class="text-muted">{{ 'Loading...' | t }}</p>
+} @else{
+<div class="table-responsive">
+  <table class="table table-sm align-middle">
+    <thead>
+      <tr>
+        <th>{{ 'Name' | t }}</th>
+        <th>{{ 'Email' | t }}</th>
+        <th>{{ 'Type' | t }}</th>
+        <th>{{ 'Can open' | t }}</th>
+        <th>{{ 'Added' | t }}</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for(member of staff; track member.id){
+      <tr>
+        <td>{{ member.name }}</td>
+        <td dir="ltr">{{ member.email }}</td>
+        <td>{{ (member.role == 'admin' ? 'Full admin' : 'Staff') | t }}</td>
+        <td>
+          @if(member.role == 'admin'){ {{ 'Everything' | t }} } @else if
+          ((member.permissions || []).length == 0){ {{ 'Nothing yet' | t }} }
+          @else { @for(area of member.permissions; track area){
+          <span class="badge text-bg-light me-1"
+            >{{ areaLabel(area) | t }}</span
+          >
+          } }
+        </td>
+        <td>{{ date(member.createdAt) }}</td>
+        <td class="text-nowrap">
+          <button
+            class="btn btn-sm btn-outline-primary me-1"
+            type="button"
+            (click)="startEdit(member)"
+          >
+            {{ 'Edit' | t }}
+          </button>
+          <button
+            class="btn btn-sm btn-outline-danger"
+            type="button"
+            (click)="remove(member)"
+          >
+            {{ 'Remove' | t }}
+          </button>
+        </td>
+      </tr>
+      }
+    </tbody>
+  </table>
+</div>
+}

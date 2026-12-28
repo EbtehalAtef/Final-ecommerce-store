@@ -23,7 +23,7 @@ const { optionalAuth } = require("../middlewares/optionalauth.middleware");
 const express = require("express");
 const router = express.Router();
 const { authenticate } = require("../middlewares/auth.middleware");
-const { authorize } = require("../middlewares/role.middleware");
+const { requirePermission } = require("../middlewares/role.middleware");
 const {
   uploadLimiter,
   alertLimiter,
@@ -41,7 +41,7 @@ router.get("/:id/frequently-bought", optionalAuth, frequentlyBought);
 router.get(
   "/:id/price-history",
   authenticate,
-  authorize("admin"),
+  requirePermission("products"),
   getPriceHistory,
 );
 router.post(
@@ -56,7 +56,7 @@ router.get("/:slug", optionalAuth, getProductBySlug);
 router.post(
   "/",
   authenticate,
-  authorize("admin"),
+  requirePermission("products"),
   uploadLimiter,
   upload.single("img"),
   checkImage,
@@ -65,7 +65,7 @@ router.post(
 router.put(
   "/:id/images",
   authenticate,
-  authorize("admin"),
+  requirePermission("products"),
   uploadLimiter,
   upload.single("img"),
   checkImage,
@@ -74,11 +74,16 @@ router.put(
 router.put(
   "/:id",
   authenticate,
-  authorize("admin"),
+  requirePermission("products"),
   uploadLimiter,
   upload.single("img"),
   checkImage,
   updateProduct,
 );
-router.delete("/:id", authenticate, authorize("admin"), deleteProduct);
+router.delete(
+  "/:id",
+  authenticate,
+  requirePermission("products"),
+  deleteProduct,
+);
 module.exports = router;

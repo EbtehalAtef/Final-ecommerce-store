@@ -10,9 +10,8 @@
   } @else{
   <div class="admin-shell">
     <aside class="admin-side">
-      <p class="side-brand">{{ 'Admin' | t }}</p>
+      <p class="side-brand">{{ (auth.isOwner ? 'Admin' : 'Staff') | t }}</p>
       <ul class="nav">
-        <li><span class="nav-link disabled">{{ 'Catalogue' | t }}</span></li>
         <li>
           <a
             class="nav-link"
@@ -21,180 +20,15 @@
             >{{ 'Dashboard' | t }}</a
           >
         </li>
+        @for(group of groups(); track group.title){
+        <li><span class="nav-link disabled">{{ group.title | t }}</span></li>
+        @for(item of group.items; track item.link){
         <li>
-          <a
-            class="nav-link"
-            routerLink="/admin/products"
-            routerLinkActive="active"
-            >{{ 'Products' | t }}</a
+          <a class="nav-link" [routerLink]="item.link" routerLinkActive="active"
+            >{{ item.label | t }}</a
           >
         </li>
-        <li>
-          <a
-            class="nav-link"
-            routerLink="/admin/categories"
-            routerLinkActive="active"
-            >{{ 'Categories' | t }}</a
-          >
-        </li>
-        <li>
-          <a
-            class="nav-link"
-            routerLink="/admin/home-sections"
-            routerLinkActive="active"
-            >{{ 'Home sections' | t }}</a
-          >
-        </li>
-        <li>
-          <a
-            class="nav-link"
-            routerLink="/admin/inventory"
-            routerLinkActive="active"
-            >{{ 'Inventory' | t }}</a
-          >
-        </li>
-        <li><span class="nav-link disabled">{{ 'Orders' | t }}</span></li>
-        <li>
-          <a
-            class="nav-link"
-            routerLink="/admin/orders"
-            routerLinkActive="active"
-            >{{ 'Orders' | t }}</a
-          >
-        </li>
-        <li>
-          <a
-            class="nav-link"
-            routerLink="/admin/returns"
-            routerLinkActive="active"
-            >{{ 'Returns' | t }}</a
-          >
-        </li>
-        <li>
-          <a
-            class="nav-link"
-            routerLink="/admin/reviews"
-            routerLinkActive="active"
-            >{{ 'Reviews' | t }}</a
-          >
-        </li>
-        <li>
-          <a
-            class="nav-link"
-            routerLink="/admin/messages"
-            routerLinkActive="active"
-            >{{ 'Messages' | t }}</a
-          >
-        </li>
-        <li>
-          <a
-            class="nav-link"
-            routerLink="/admin/questions"
-            routerLinkActive="active"
-            >{{ 'Questions' | t }}</a
-          >
-        </li>
-        <li>
-          <a
-            class="nav-link"
-            routerLink="/admin/gift-cards"
-            routerLinkActive="active"
-            >{{ 'Gift cards' | t }}</a
-          >
-        </li>
-        <li><span class="nav-link disabled">{{ 'Marketing' | t }}</span></li>
-        <li>
-          <a
-            class="nav-link"
-            routerLink="/admin/brands"
-            routerLinkActive="active"
-            >{{ 'Brands' | t }}</a
-          >
-        </li>
-        <li>
-          <a
-            class="nav-link"
-            routerLink="/admin/bundles"
-            routerLinkActive="active"
-            >{{ 'Bundles' | t }}</a
-          >
-        </li>
-        <li>
-          <a
-            class="nav-link"
-            routerLink="/admin/offers"
-            routerLinkActive="active"
-            >{{ 'Offers' | t }}</a
-          >
-        </li>
-        <li>
-          <a
-            class="nav-link"
-            routerLink="/admin/social"
-            routerLinkActive="active"
-            >{{ 'Social' | t }}</a
-          >
-        </li>
-        <li>
-          <a
-            class="nav-link"
-            routerLink="/admin/pages"
-            routerLinkActive="active"
-            >{{ 'Pages' | t }}</a
-          >
-        </li>
-        <li>
-          <a class="nav-link" routerLink="/admin/faq" routerLinkActive="active"
-            >FAQ</a
-          >
-        </li>
-        <li><span class="nav-link disabled">{{ 'Reports' | t }}</span></li>
-        <li>
-          <a
-            class="nav-link"
-            routerLink="/admin/reports"
-            routerLinkActive="active"
-            >{{ 'Reports' | t }}</a
-          >
-        </li>
-        <li>
-          <a
-            class="nav-link"
-            routerLink="/admin/report"
-            routerLinkActive="active"
-            >{{ 'Sales report' | t }}</a
-          >
-        </li>
-        <li><span class="nav-link disabled">{{ 'Settings' | t }}</span></li>
-        <li>
-          <a
-            class="nav-link"
-            routerLink="/admin/season"
-            routerLinkActive="active"
-            >{{ 'Season' | t }}</a
-          >
-        </li>
-        <li>
-          <a class="nav-link" routerLink="/admin/tax" routerLinkActive="active"
-            >{{ 'Tax' | t }}</a
-          >
-        </li>
-        <li>
-          <a
-            class="nav-link"
-            routerLink="/admin/audit"
-            routerLinkActive="active"
-            >{{ 'Audit log' | t }}</a
-          >
-        </li>
-        <li>
-          <a
-            class="nav-link"
-            routerLink="/admin/settings"
-            routerLinkActive="active"
-            >{{ 'Store settings' | t }}</a
-          >
-        </li>
+        } }
       </ul>
     </aside>
     <div class="admin-main">

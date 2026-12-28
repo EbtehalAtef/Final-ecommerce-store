@@ -10,27 +10,51 @@ const {
   restoreDB,
 } = require("../controllers/database.controller");
 const { ordersCsv, productsCsv } = require("../controllers/export.controller");
+const {
+  listStaff,
+  addStaff,
+  updateStaff,
+  deleteStaff,
+} = require("../controllers/staff.controller");
 const express = require("express");
 const router = express.Router();
 const { authenticate } = require("../middlewares/auth.middleware");
-const { authorize } = require("../middlewares/role.middleware");
+const {
+  authorize,
+  requirePermission,
+  isStaff,
+} = require("../middlewares/role.middleware");
 
-router.get("/dashboard", authenticate, authorize("admin"), getDashboard);
-router.get("/reports/sales", authenticate, authorize("admin"), getSalesReport);
+router.get("/dashboard", authenticate, isStaff, getDashboard);
+router.get(
+  "/reports/sales",
+  authenticate,
+  requirePermission("reports"),
+  getSalesReport,
+);
 router.get(
   "/reports/searches",
   authenticate,
-  authorize("admin"),
+  requirePermission("reports"),
   getSearchReport,
 );
-router.get("/audit", authenticate, authorize("admin"), getAuditLog);
-router.get("/export/orders.csv", authenticate, authorize("admin"), ordersCsv);
+router.get("/audit", authenticate, requirePermission("reports"), getAuditLog);
+router.get(
+  "/export/orders.csv",
+  authenticate,
+  requirePermission("reports"),
+  ordersCsv,
+);
 router.get(
   "/export/products.csv",
   authenticate,
-  authorize("admin"),
+  requirePermission("reports"),
   productsCsv,
 );
+router.get("/staff", authenticate, authorize("admin"), listStaff);
+router.post("/staff", authenticate, authorize("admin"), addStaff);
+router.put("/staff/:id", authenticate, authorize("admin"), updateStaff);
+router.delete("/staff/:id", authenticate, authorize("admin"), deleteStaff);
 router.post("/mail-test", authenticate, authorize("admin"), sendTestMail);
 router.post("/create-backup", authenticate, authorize("admin"), createBackup);
 router.put("/restore", authenticate, authorize("admin"), restoreDB);

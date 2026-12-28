@@ -27,32 +27,57 @@ const { upload, checkImage } = require("../middlewares/upload.middleware");
 const express = require("express");
 const router = express.Router();
 const { authenticate } = require("../middlewares/auth.middleware");
-const { authorize } = require("../middlewares/role.middleware");
+const { requirePermission } = require("../middlewares/role.middleware");
 const { uploadLimiter } = require("../middlewares/ratelimit.middleware");
 
 router.get("/season", getSeason);
-router.put("/season", authenticate, authorize("admin"), setSeason);
+router.put("/season", authenticate, requirePermission("settings"), setSeason);
 router.get("/tax", getTax);
-router.put("/tax", authenticate, authorize("admin"), setTax);
+router.put("/tax", authenticate, requirePermission("settings"), setTax);
 router.get("/shipping", getShipping);
 router.get("/shipping/quote", shippingQuote);
-router.put("/shipping", authenticate, authorize("admin"), setShipping);
+router.put(
+  "/shipping",
+  authenticate,
+  requirePermission("settings"),
+  setShipping,
+);
 router.get("/wallet", getWallet);
-router.put("/wallet", authenticate, authorize("admin"), setWallet);
+router.put("/wallet", authenticate, requirePermission("settings"), setWallet);
 router.get("/size-guide", getSizeGuide);
-router.put("/size-guide", authenticate, authorize("admin"), setSizeGuide);
-router.get("/cart-reminder", authenticate, authorize("admin"), getCartReminder);
-router.put("/cart-reminder", authenticate, authorize("admin"), setCartReminder);
+router.put(
+  "/size-guide",
+  authenticate,
+  requirePermission("settings"),
+  setSizeGuide,
+);
+router.get(
+  "/cart-reminder",
+  authenticate,
+  requirePermission("settings"),
+  getCartReminder,
+);
+router.put(
+  "/cart-reminder",
+  authenticate,
+  requirePermission("settings"),
+  setCartReminder,
+);
 router.get("/loyalty", getLoyalty);
-router.put("/loyalty", authenticate, authorize("admin"), setLoyalty);
+router.put("/loyalty", authenticate, requirePermission("settings"), setLoyalty);
 router.get("/return-window", getReturnWindow);
-router.put("/return-window", authenticate, authorize("admin"), setReturnWindow);
+router.put(
+  "/return-window",
+  authenticate,
+  requirePermission("settings"),
+  setReturnWindow,
+);
 router.get("/store", getStore);
-router.put("/store", authenticate, authorize("admin"), setStore);
+router.put("/store", authenticate, requirePermission("settings"), setStore);
 router.put(
   "/logo",
   authenticate,
-  authorize("admin"),
+  requirePermission("settings"),
   uploadLimiter,
   upload.single("img"),
   checkImage,
@@ -61,7 +86,7 @@ router.put(
 router.put(
   "/hero-image",
   authenticate,
-  authorize("admin"),
+  requirePermission("settings"),
   uploadLimiter,
   upload.single("img"),
   checkImage,
@@ -70,7 +95,7 @@ router.put(
 router.put(
   "/hero-image-summer",
   authenticate,
-  authorize("admin"),
+  requirePermission("settings"),
   uploadLimiter,
   upload.single("img"),
   checkImage,
@@ -79,7 +104,7 @@ router.put(
 router.put(
   "/hero-image-winter",
   authenticate,
-  authorize("admin"),
+  requirePermission("settings"),
   uploadLimiter,
   upload.single("img"),
   checkImage,

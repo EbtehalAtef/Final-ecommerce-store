@@ -12,34 +12,52 @@ const {
   deletePromotion,
 } = require("../controllers/coupon.controller");
 const { authenticate } = require("../middlewares/auth.middleware");
-const { authorize } = require("../middlewares/role.middleware");
+const {
+  authorize,
+  requirePermission,
+} = require("../middlewares/role.middleware");
 const router = express.Router();
 
 router.post("/check", authenticate, authorize("user"), checkCoupon);
 router.get("/mine", authenticate, authorize("user"), myCouponHistory);
 
-router.get("/", authenticate, authorize("admin"), getAllCoupons);
-router.post("/", authenticate, authorize("admin"), addCoupon);
-router.patch("/:id", authenticate, authorize("admin"), updateCoupon);
-router.delete("/:id", authenticate, authorize("admin"), deleteCoupon);
+router.get("/", authenticate, requirePermission("marketing"), getAllCoupons);
+router.post("/", authenticate, requirePermission("marketing"), addCoupon);
+router.patch(
+  "/:id",
+  authenticate,
+  requirePermission("marketing"),
+  updateCoupon,
+);
+router.delete(
+  "/:id",
+  authenticate,
+  requirePermission("marketing"),
+  deleteCoupon,
+);
 
 router.get(
   "/promotion/all",
   authenticate,
-  authorize("admin"),
+  requirePermission("marketing"),
   getAllPromotions,
 );
-router.post("/promotion", authenticate, authorize("admin"), addPromotion);
+router.post(
+  "/promotion",
+  authenticate,
+  requirePermission("marketing"),
+  addPromotion,
+);
 router.patch(
   "/promotion/:id",
   authenticate,
-  authorize("admin"),
+  requirePermission("marketing"),
   updatePromotion,
 );
 router.delete(
   "/promotion/:id",
   authenticate,
-  authorize("admin"),
+  requirePermission("marketing"),
   deletePromotion,
 );
 

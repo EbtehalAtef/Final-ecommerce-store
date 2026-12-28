@@ -12,20 +12,25 @@ const { optionalAuth } = require("../middlewares/optionalauth.middleware");
 const express = require("express");
 const router = express.Router();
 const { authenticate } = require("../middlewares/auth.middleware");
-const { authorize } = require("../middlewares/role.middleware");
+const { requirePermission } = require("../middlewares/role.middleware");
 
 router.get("/", optionalAuth, getAllCategories);
 router.get("/:slug", optionalAuth, getCategoryBySlug);
-router.post("/", authenticate, authorize("admin"), addCategory);
+router.post("/", authenticate, requirePermission("products"), addCategory);
 router.put(
   "/:id/image",
   authenticate,
-  authorize("admin"),
+  requirePermission("products"),
   uploadLimiter,
   upload.single("img"),
   checkImage,
   setCategoryImage,
 );
-router.put("/:id", authenticate, authorize("admin"), updateCategory);
-router.delete("/:id", authenticate, authorize("admin"), deleteCategory);
+router.put("/:id", authenticate, requirePermission("products"), updateCategory);
+router.delete(
+  "/:id",
+  authenticate,
+  requirePermission("products"),
+  deleteCategory,
+);
 module.exports = router;

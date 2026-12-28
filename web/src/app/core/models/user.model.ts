@@ -4,6 +4,7 @@ export interface IUser {
   email: string;
   phone?: string;
   role: string;
+  permissions?: string[];
   points?: number;
   referralCode?: string;
   emailVerified?: boolean;

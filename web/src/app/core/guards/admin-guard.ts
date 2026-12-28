@@ -15,3 +15,33 @@ export const adminGuard: CanActivateFn = () => {
   }
   return true;
 };
+
+export const ownerGuard: CanActivateFn = () => {
+  const _authService = inject(AuthService);
+  const _router = inject(Router);
+  if (!_authService.isLoggedIn) {
+    return _router.createUrlTree(["/login"], {
+      queryParams: { returnUrl: "/admin/staff" },
+    });
+  }
+  if (!_authService.isOwner) {
+    return _router.createUrlTree(["/unauthorized"]);
+  }
+  return true;
+};
+
+export const permissionGuard = (permission: string): CanActivateFn => {
+  return () => {
+    const _authService = inject(AuthService);
+    const _router = inject(Router);
+    if (!_authService.isLoggedIn) {
+      return _router.createUrlTree(["/login"], {
+        queryParams: { returnUrl: "/admin" },
+      });
+    }
+    if (!_authService.can(permission)) {
+      return _router.createUrlTree(["/unauthorized"]);
+    }
+    return true;
+  };
+};

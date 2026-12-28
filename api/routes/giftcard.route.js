@@ -7,11 +7,11 @@ const {
   check,
 } = require("../controllers/giftcard.controller");
 const { authenticate } = require("../middlewares/auth.middleware");
-const { authorize } = require("../middlewares/role.middleware");
+const { requirePermission } = require("../middlewares/role.middleware");
 
 router.post("/check", authenticate, check);
-router.get("/", authenticate, authorize("admin"), list);
-router.post("/", authenticate, authorize("admin"), create);
-router.put("/:id", authenticate, authorize("admin"), setActive);
+router.get("/", authenticate, requirePermission("orders"), list);
+router.post("/", authenticate, requirePermission("orders"), create);
+router.put("/:id", authenticate, requirePermission("orders"), setActive);
 
 module.exports = router;

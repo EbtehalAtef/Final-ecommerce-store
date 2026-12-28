@@ -37,9 +37,10 @@ const userSchema = new mongoose.Schema(
     recentlyViewed: { type: [String], default: [] },
     role: {
       type: String,
-      enum: ["admin", "user"],
+      enum: ["admin", "manager", "user"],
       default: "user",
     },
+    permissions: { type: [String], default: [] },
     points: { type: Number, default: 0, min: 0 },
     referralCode: { type: String, default: "", uppercase: true, trim: true },
     referredBy: { type: String, default: "" },

@@ -7,10 +7,23 @@ const {
 const express = require("express");
 const router = express.Router();
 const { authenticate } = require("../middlewares/auth.middleware");
-const { authorize } = require("../middlewares/role.middleware");
+const {
+  authorize,
+  requirePermission,
+} = require("../middlewares/role.middleware");
 
 router.post("/", authenticate, authorize("user"), addTestimonial);
 router.get("/", getAcceptedTestimonials);
-router.get("/all", authenticate, authorize("admin"), getAllTestimonials);
-router.put("/:id/status", authenticate, authorize("admin"), updateStatus);
+router.get(
+  "/all",
+  authenticate,
+  requirePermission("content"),
+  getAllTestimonials,
+);
+router.put(
+  "/:id/status",
+  authenticate,
+  requirePermission("content"),
+  updateStatus,
+);
 module.exports = router;

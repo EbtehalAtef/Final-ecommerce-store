@@ -7,10 +7,10 @@ const {
   deleteBrand,
 } = require("../controllers/brand.controller");
 const { authenticate } = require("../middlewares/auth.middleware");
-const { authorize } = require("../middlewares/role.middleware");
+const { requirePermission } = require("../middlewares/role.middleware");
 
 router.get("/", getAllBrands);
-router.post("/", authenticate, authorize("admin"), addBrand);
-router.put("/:id", authenticate, authorize("admin"), updateBrand);
-router.delete("/:id", authenticate, authorize("admin"), deleteBrand);
+router.post("/", authenticate, requirePermission("products"), addBrand);
+router.put("/:id", authenticate, requirePermission("products"), updateBrand);
+router.delete("/:id", authenticate, requirePermission("products"), deleteBrand);
 module.exports = router;

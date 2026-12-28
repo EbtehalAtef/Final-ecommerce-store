@@ -9,6 +9,7 @@ const safeUser = (u) => ({
   email: u.email,
   phone: u.phone,
   role: u.role,
+  permissions: u.permissions || [],
   points: Number(u.points) || 0,
   referralCode: u.referralCode || "",
   emailVerified: !!u.emailVerifiedAt,

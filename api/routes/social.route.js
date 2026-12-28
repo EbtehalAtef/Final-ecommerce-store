@@ -7,10 +7,10 @@ const {
 const express = require("express");
 const router = express.Router();
 const { authenticate } = require("../middlewares/auth.middleware");
-const { authorize } = require("../middlewares/role.middleware");
+const { requirePermission } = require("../middlewares/role.middleware");
 
 router.get("/", getAllSocials);
-router.post("/", authenticate, authorize("admin"), addSocial);
-router.put("/:id", authenticate, authorize("admin"), updateSocial);
-router.delete("/:id", authenticate, authorize("admin"), deleteSocial);
+router.post("/", authenticate, requirePermission("content"), addSocial);
+router.put("/:id", authenticate, requirePermission("content"), updateSocial);
+router.delete("/:id", authenticate, requirePermission("content"), deleteSocial);
 module.exports = router;

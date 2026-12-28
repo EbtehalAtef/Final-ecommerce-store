@@ -50,7 +50,26 @@ export class AuthService {
   }
 
   get isAdmin() {
+    const role = this.currentUser.value?.role;
+    return role == "admin" || role == "manager";
+  }
+
+  get isOwner() {
     return this.currentUser.value?.role == "admin";
+  }
+
+  can(permission: string) {
+    const me = this.currentUser.value;
+    if (!me) {
+      return false;
+    }
+    if (me.role == "admin") {
+      return true;
+    }
+    if (me.role != "manager") {
+      return false;
+    }
+    return (me.permissions || []).includes(permission);
   }
 
   get notice() {

@@ -1312,4 +1312,41 @@ export const DICTIONARY: Record<string, Entry> = {
   },
   "we sent the link again": { ar: "بعتنا اللينك تاني" },
   "this email is already confirmed": { ar: "الإيميل ده متأكد خلاص" },
+  Staff: { ar: "فريق العمل" },
+  "Staff & permissions": { ar: "الفريق والصلاحيات" },
+  Team: { ar: "الفريق" },
+  "A full admin can open everything. A staff account opens only the areas you tick for it.":
+    {
+      ar: "الأدمن الكامل بيفتح كل حاجة. حساب الفريق بيفتح بس الأقسام اللي بتعلّم عليها.",
+    },
+  "Add someone to the team": { ar: "ضيف حد للفريق" },
+  "Edit the account": { ar: "عدّل الحساب" },
+  "New staff account": { ar: "حساب فريق جديد" },
+  "A first password": { ar: "باسورد أولي" },
+  "8 letters at least, with a capital, a small letter, a number and a symbol.":
+    { ar: "٨ حروف على الأقل، فيهم حرف كبير وحرف صغير ورقم ورمز." },
+  "Staff (chosen areas)": { ar: "فريق (أقسام مختارة)" },
+  "Full admin (everything)": { ar: "أدمن كامل (كل حاجة)" },
+  "What can they open?": { ar: "بيفتح إيه؟" },
+  "Can open": { ar: "بيفتح" },
+  Added: { ar: "اتضاف" },
+  "Nothing yet": { ar: "لسه مفيش" },
+  "Orders, returns and gift cards": { ar: "الطلبات والمرتجعات والكروت" },
+  "Products, categories and stock": { ar: "المنتجات والأقسام والمخزون" },
+  "Customers, reviews, messages and questions": {
+    ar: "العملاء والتقييمات والرسايل والأسئلة",
+  },
+  "Offers, brands, bundles and social": {
+    ar: "العروض والبراندات والباكدجات والسوشيال",
+  },
+  "Home sections, pages and FAQ": {
+    ar: "سكاشن الرئيسية والصفحات والأسئلة الشائعة",
+  },
+  "Store settings, season and tax": { ar: "إعدادات المتجر والموسم والضريبة" },
+  "Reports and the audit log": { ar: "التقارير وسجل الحركة" },
+  "Full admin": { ar: "أدمن كامل" },
+  "Saving...": { ar: "بيتحفظ..." },
+  "The account is ready, they can log in now.": {
+    ar: "الحساب جاهز، يقدروا يدخلوا بيه.",
+  },
 };

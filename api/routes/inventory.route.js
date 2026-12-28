@@ -7,15 +7,20 @@ const {
 const express = require("express");
 const router = express.Router();
 const { authenticate } = require("../middlewares/auth.middleware");
-const { authorize } = require("../middlewares/role.middleware");
+const { requirePermission } = require("../middlewares/role.middleware");
 
-router.get("/", authenticate, authorize("admin"), getMovements);
-router.get("/low-stock", authenticate, authorize("admin"), getLowStock);
+router.get("/", authenticate, requirePermission("products"), getMovements);
+router.get(
+  "/low-stock",
+  authenticate,
+  requirePermission("products"),
+  getLowStock,
+);
 router.get(
   "/reconciliation",
   authenticate,
-  authorize("admin"),
+  requirePermission("products"),
   getReconciliation,
 );
-router.post("/", authenticate, authorize("admin"), addMovement);
+router.post("/", authenticate, requirePermission("products"), addMovement);
 module.exports = router;

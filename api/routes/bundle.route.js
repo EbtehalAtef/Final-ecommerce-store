@@ -8,20 +8,23 @@ const {
   addBundleToCart,
 } = require("../controllers/bundle.controller");
 const { authenticate } = require("../middlewares/auth.middleware");
-const { authorize } = require("../middlewares/role.middleware");
+const {
+  authorize,
+  requirePermission,
+} = require("../middlewares/role.middleware");
 const { optionalAuth } = require("../middlewares/optionalauth.middleware");
 const router = express.Router();
 
 router
   .route("/")
   .get(optionalAuth, getAllBundles)
-  .post(authenticate, authorize("admin"), createBundle);
+  .post(authenticate, requirePermission("products"), createBundle);
 
 router
   .route("/:id")
   .get(getBundle)
-  .patch(authenticate, authorize("admin"), updateBundle)
-  .delete(authenticate, authorize("admin"), deleteBundle);
+  .patch(authenticate, requirePermission("products"), updateBundle)
+  .delete(authenticate, requirePermission("products"), deleteBundle);
 
 router.post(
   "/:id/add-to-cart",

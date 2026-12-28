@@ -7,10 +7,18 @@ const {
 const express = require("express");
 const router = express.Router();
 const { authenticate } = require("../middlewares/auth.middleware");
-const { authorize } = require("../middlewares/role.middleware");
+const {
+  authorize,
+  requirePermission,
+} = require("../middlewares/role.middleware");
 
-router.get("/", authenticate, authorize("admin"), getAllRefunds);
-router.get("/overdue", authenticate, authorize("admin"), getOverdueRefunds);
+router.get("/", authenticate, requirePermission("orders"), getAllRefunds);
+router.get(
+  "/overdue",
+  authenticate,
+  requirePermission("orders"),
+  getOverdueRefunds,
+);
 router.get("/mine", authenticate, authorize("user"), getMyRefunds);
-router.put("/:id", authenticate, authorize("admin"), updateRefund);
+router.put("/:id", authenticate, requirePermission("orders"), updateRefund);
 module.exports = router;

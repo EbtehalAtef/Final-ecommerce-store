@@ -1,7 +1,11 @@
 import { Routes } from "@angular/router";
 import { FaqResolver } from "./core/resolvers/faq-resolver";
 import { authGuard } from "./core/guards/auth-guard";
-import { adminGuard } from "./core/guards/admin-guard";
+import {
+  adminGuard,
+  ownerGuard,
+  permissionGuard,
+} from "./core/guards/admin-guard";
 import { guestGuard } from "./core/guards/guest-guard";
 import { unsavedChangesGuard } from "./core/guards/unsaved-changes-guard";
 
@@ -174,6 +178,7 @@ export const routes: Routes = [
           },
           {
             path: "products",
+            canActivate: [permissionGuard("products")],
             loadComponent: () =>
               import("./layout/admin/admin-products-list/admin-products-list").then(
                 (m) => m.AdminProductsList,
@@ -182,6 +187,7 @@ export const routes: Routes = [
           },
           {
             path: "products/add",
+            canActivate: [permissionGuard("products")],
             canDeactivate: [unsavedChangesGuard],
             loadComponent: () =>
               import("./layout/admin/admin-products-add/admin-products-add").then(
@@ -208,6 +214,7 @@ export const routes: Routes = [
           },
           {
             path: "categories",
+            canActivate: [permissionGuard("products")],
             loadComponent: () =>
               import("./layout/admin/admin-categories-list/admin-categories-list").then(
                 (m) => m.AdminCategoriesList,
@@ -216,6 +223,7 @@ export const routes: Routes = [
           },
           {
             path: "categories/add",
+            canActivate: [permissionGuard("products")],
             canDeactivate: [unsavedChangesGuard],
             loadComponent: () =>
               import("./layout/admin/admin-categories-add/admin-categories-add").then(
@@ -242,6 +250,7 @@ export const routes: Routes = [
           },
           {
             path: "home-sections",
+            canActivate: [permissionGuard("content")],
             loadComponent: () =>
               import("./layout/admin/admin-home-sections-list/admin-home-sections-list").then(
                 (m) => m.AdminHomeSectionsList,
@@ -250,6 +259,7 @@ export const routes: Routes = [
           },
           {
             path: "home-sections/add",
+            canActivate: [permissionGuard("content")],
             canDeactivate: [unsavedChangesGuard],
             loadComponent: () =>
               import("./layout/admin/admin-home-sections-add/admin-home-sections-add").then(
@@ -276,6 +286,7 @@ export const routes: Routes = [
           },
           {
             path: "inventory",
+            canActivate: [permissionGuard("products")],
             loadComponent: () =>
               import("./layout/admin/admin-inventory/admin-inventory").then(
                 (m) => m.AdminInventory,
@@ -284,6 +295,7 @@ export const routes: Routes = [
           },
           {
             path: "returns",
+            canActivate: [permissionGuard("orders")],
             loadComponent: () =>
               import("./layout/admin/admin-returns/admin-returns").then(
                 (m) => m.AdminReturns,
@@ -292,6 +304,7 @@ export const routes: Routes = [
           },
           {
             path: "orders",
+            canActivate: [permissionGuard("orders")],
             loadComponent: () =>
               import("./layout/admin/admin-orders/admin-orders").then(
                 (m) => m.AdminOrders,
@@ -300,6 +313,7 @@ export const routes: Routes = [
           },
           {
             path: "reviews",
+            canActivate: [permissionGuard("customers")],
             loadComponent: () =>
               import("./layout/admin/admin-reviews/admin-reviews").then(
                 (m) => m.AdminReviews,
@@ -308,6 +322,7 @@ export const routes: Routes = [
           },
           {
             path: "messages",
+            canActivate: [permissionGuard("customers")],
             loadComponent: () =>
               import("./layout/admin/admin-messages-list/admin-messages-list").then(
                 (m) => m.AdminMessagesList,
@@ -332,6 +347,7 @@ export const routes: Routes = [
           },
           {
             path: "gift-cards",
+            canActivate: [permissionGuard("orders")],
             loadComponent: () =>
               import("./layout/admin/admin-gift-cards/admin-gift-cards").then(
                 (m) => m.AdminGiftCards,
@@ -340,6 +356,7 @@ export const routes: Routes = [
           },
           {
             path: "questions",
+            canActivate: [permissionGuard("customers")],
             loadComponent: () =>
               import("./layout/admin/admin-questions/admin-questions").then(
                 (m) => m.AdminQuestions,
@@ -348,6 +365,7 @@ export const routes: Routes = [
           },
           {
             path: "faq",
+            canActivate: [permissionGuard("content")],
             loadComponent: () =>
               import("./layout/admin/admin-faq-list/admin-faq-list").then(
                 (m) => m.AdminFaqList,
@@ -356,6 +374,7 @@ export const routes: Routes = [
           },
           {
             path: "faq/add",
+            canActivate: [permissionGuard("content")],
             canDeactivate: [unsavedChangesGuard],
             loadComponent: () =>
               import("./layout/admin/admin-faq-add/admin-faq-add").then(
@@ -382,6 +401,7 @@ export const routes: Routes = [
           },
           {
             path: "pages",
+            canActivate: [permissionGuard("content")],
             canDeactivate: [unsavedChangesGuard],
             loadComponent: () =>
               import("./layout/admin/admin-pages/admin-pages").then(
@@ -391,6 +411,7 @@ export const routes: Routes = [
           },
           {
             path: "brands",
+            canActivate: [permissionGuard("products")],
             loadComponent: () =>
               import("./layout/admin/admin-brands/admin-brands").then(
                 (m) => m.AdminBrands,
@@ -399,6 +420,7 @@ export const routes: Routes = [
           },
           {
             path: "bundles",
+            canActivate: [permissionGuard("products")],
             loadComponent: () =>
               import("./layout/admin/admin-bundles/admin-bundles").then(
                 (m) => m.AdminBundles,
@@ -407,6 +429,7 @@ export const routes: Routes = [
           },
           {
             path: "offers",
+            canActivate: [permissionGuard("marketing")],
             loadComponent: () =>
               import("./layout/admin/admin-offers/admin-offers").then(
                 (m) => m.AdminOffers,
@@ -415,6 +438,7 @@ export const routes: Routes = [
           },
           {
             path: "reports",
+            canActivate: [permissionGuard("reports")],
             loadComponent: () =>
               import("./layout/admin/admin-reports/admin-reports").then(
                 (m) => m.AdminReports,
@@ -423,6 +447,7 @@ export const routes: Routes = [
           },
           {
             path: "social",
+            canActivate: [permissionGuard("marketing")],
             loadComponent: () =>
               import("./layout/admin/admin-social-list/admin-social-list").then(
                 (m) => m.AdminSocialList,
@@ -431,6 +456,7 @@ export const routes: Routes = [
           },
           {
             path: "social/add",
+            canActivate: [permissionGuard("marketing")],
             canDeactivate: [unsavedChangesGuard],
             loadComponent: () =>
               import("./layout/admin/admin-social-add/admin-social-add").then(
@@ -457,6 +483,7 @@ export const routes: Routes = [
           },
           {
             path: "season",
+            canActivate: [permissionGuard("settings")],
             loadComponent: () =>
               import("./layout/admin/admin-season/admin-season").then(
                 (m) => m.AdminSeason,
@@ -465,6 +492,7 @@ export const routes: Routes = [
           },
           {
             path: "tax",
+            canActivate: [permissionGuard("settings")],
             loadComponent: () =>
               import("./layout/admin/admin-tax/admin-tax").then(
                 (m) => m.AdminTax,
@@ -473,6 +501,7 @@ export const routes: Routes = [
           },
           {
             path: "audit",
+            canActivate: [permissionGuard("reports")],
             loadComponent: () =>
               import("./layout/admin/admin-audit/admin-audit").then(
                 (m) => m.AdminAudit,
@@ -481,6 +510,7 @@ export const routes: Routes = [
           },
           {
             path: "report",
+            canActivate: [permissionGuard("reports")],
             loadComponent: () =>
               import("./layout/admin/admin-report/admin-report").then(
                 (m) => m.AdminReport,
@@ -488,7 +518,17 @@ export const routes: Routes = [
             title: "Sales report - Admin",
           },
           {
+            path: "staff",
+            loadComponent: () =>
+              import("./layout/admin/admin-staff/admin-staff").then(
+                (m) => m.AdminStaff,
+              ),
+            canActivate: [ownerGuard],
+            title: "Staff - Admin",
+          },
+          {
             path: "settings",
+            canActivate: [permissionGuard("settings")],
             loadComponent: () =>
               import("./layout/admin/admin-settings/admin-settings").then(
                 (m) => m.AdminSettings,
