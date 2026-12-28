@@ -244,6 +244,8 @@ const publicProduct = (p, currentSeason) => ({
     value: a.value,
   })),
   brandId: p.brandId || null,
+  ratingAvg: Number(p.ratingAvg) || 0,
+  ratingCount: Number(p.ratingCount) || 0,
   season: p.season,
   category: p.category,
   isAvailable:

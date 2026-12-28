@@ -1182,4 +1182,7 @@ export const DICTIONARY: Record<string, Entry> = {
   "wallet transfer": { ar: "تحويل محفظة" },
   "cash on delivery": { ar: "الدفع عند الاستلام" },
   Print: { ar: "اطبع" },
+  "Rated {avg} out of 5 from {count} reviews": {
+    ar: "التقييم {avg} من 5 حسب {count} مراجعة",
+  },
 };

@@ -32,6 +32,16 @@
   <div class="p-card-body">
     @if(myProduct.brand){
     <p class="p-card-brand" dir="auto">{{myProduct.brand}}</p>
+    } @if((myProduct.ratingCount || 0) > 0){
+    <p class="p-card-rating" dir="ltr">
+      <span aria-hidden="true">★</span>
+      <strong>{{ myProduct.ratingAvg }}</strong>
+      <span class="text-muted">({{ myProduct.ratingCount }})</span>
+      <span class="visually-hidden"
+        >{{ 'Rated {avg} out of 5 from {count} reviews' | t: { avg:
+        myProduct.ratingAvg, count: myProduct.ratingCount } }}</span
+      >
+    </p>
     }
     <h3 class="p-card-title">
       <a dir="auto" [routerLink]="['/product', myProduct.slug]"

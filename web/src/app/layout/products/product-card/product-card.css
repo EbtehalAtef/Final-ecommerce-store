@@ -12,3 +12,14 @@
 .card-img-placeholder {
   background: var(--color-surface-2);
 }
+.p-card-rating {
+  margin: 0 0 0.2rem;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: #b8860b;
+}
+.p-card-rating .text-muted {
+  color: #8a8a8a;
+}

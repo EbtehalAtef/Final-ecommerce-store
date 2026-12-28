@@ -43,6 +43,7 @@ const { connectDB } = require("./config/db.config");
 const start = async (_) => {
   try {
     await connectDB();
+    require("./services/stocknotice.service").start();
     const app = require("./app");
     const server = app.listen(port, (_) =>
       console.log(`server started at port:${port}`),

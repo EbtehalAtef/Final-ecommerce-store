@@ -6,6 +6,7 @@ const { record } = require("../utils/audit.util");
 const asyncError = require("../utils/catchAsync.util");
 const { notifyAdmins } = require("../utils/notify.util");
 const { getPaging } = require("../config/paging");
+const ratingService = require("../services/rating.service");
 
 exports.addTestimonial = asyncError(async (req, res) => {
   const { name, rank, message, productId } = req.body;
@@ -70,12 +71,10 @@ exports.addTestimonial = asyncError(async (req, res) => {
     body: data.productName ? `About ${data.productName}` : "About the store",
     link: "/admin/reviews",
   });
-  res
-    .status(201)
-    .json({
-      message: "testimonial sent, waiting for approval",
-      data: myTestimonial,
-    });
+  res.status(201).json({
+    message: "testimonial sent, waiting for approval",
+    data: myTestimonial,
+  });
 });
 
 exports.getAcceptedTestimonials = asyncError(async (req, res) => {
@@ -98,15 +97,13 @@ exports.getAcceptedTestimonials = asyncError(async (req, res) => {
     .sort("-createdAt _id")
     .skip(paging.skip)
     .limit(paging.limit);
-  res
-    .status(200)
-    .json({
-      message: "testimonials",
-      data: myTestimonials,
-      page: paging.page,
-      pages: Math.max(1, Math.ceil(total / paging.limit)),
-      total,
-    });
+  res.status(200).json({
+    message: "testimonials",
+    data: myTestimonials,
+    page: paging.page,
+    pages: Math.max(1, Math.ceil(total / paging.limit)),
+    total,
+  });
 });
 
 exports.getAllTestimonials = asyncError(async (req, res) => {
@@ -120,15 +117,13 @@ exports.getAllTestimonials = asyncError(async (req, res) => {
     .sort("-createdAt _id")
     .skip(paging.skip)
     .limit(paging.limit);
-  res
-    .status(200)
-    .json({
-      message: "all testimonials",
-      data: myTestimonials,
-      page: paging.page,
-      pages: Math.max(1, Math.ceil(total / paging.limit)),
-      total,
-    });
+  res.status(200).json({
+    message: "all testimonials",
+    data: myTestimonials,
+    page: paging.page,
+    pages: Math.max(1, Math.ceil(total / paging.limit)),
+    total,
+  });
 });
 
 exports.updateStatus = asyncError(async (req, res) => {
@@ -143,6 +138,9 @@ exports.updateStatus = asyncError(async (req, res) => {
   );
   if (!myTestimonial) {
     throw new AppError("testimonial not found", 404);
+  }
+  if (myTestimonial.productId) {
+    await ratingService.refreshProductRating(myTestimonial.productId);
   }
   await record(req.user, {
     action: "REVIEW_DECIDED",

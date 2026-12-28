@@ -14,6 +14,8 @@ export interface IProduct {
   price: number;
   sku?: string;
   brand?: string;
+  ratingAvg?: number;
+  ratingCount?: number;
   compareAtPrice?: number;
   discountPercent?: number | null;
   imgURL: string;
