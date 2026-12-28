@@ -10,6 +10,7 @@ const safeUser = (u) => ({
   phone: u.phone,
   role: u.role,
   points: Number(u.points) || 0,
+  referralCode: u.referralCode || "",
 });
 const userRow = (u) => ({
   id: u._id,
@@ -35,15 +36,49 @@ const readName = (raw) => {
   return name;
 };
 
+const makeReferralCode = async (name) => {
+  const crypto = require("crypto");
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const base = String(name || "")
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z]/g, "")
+    .slice(0, 4);
+  for (let i = 0; i < 6; i++) {
+    const tail = Array.from(
+      { length: 4 },
+      () => alphabet[crypto.randomInt(alphabet.length)],
+    ).join("");
+    const code = (base || "FRIEND") + tail;
+    if (!(await User.exists({ referralCode: code }))) {
+      return code;
+    }
+  }
+  return "FRIEND" + Date.now().toString(36).toUpperCase().slice(-6);
+};
+
 exports.addUser = (role) => {
   return asyncError(async (req, res) => {
     const { name, email, password } = req.body;
-    const myUser = await User.create({
-      name: readName(name),
+    const cleanName = readName(name);
+    const data = {
+      name: cleanName,
       email,
       password,
       role,
-    });
+      referralCode: await makeReferralCode(cleanName),
+    };
+    const typed = String((req.body && req.body.referralCode) || "")
+      .trim()
+      .toUpperCase();
+    if (typed && role === "user") {
+      const friend = await User.findOne({ referralCode: typed }).select("_id");
+      if (!friend) {
+        throw new AppError("this referral code is not valid", 400);
+      }
+      data.referredBy = String(friend._id);
+    }
+    const myUser = await User.create(data);
     res.status(201).json({ message: "user added", data: safeUser(myUser) });
   });
 };
@@ -68,6 +103,13 @@ exports.getAllUsers = asyncError(async (req, res) => {
 });
 
 exports.getMe = async (req, res) => {
+  if (req.user && !req.user.referralCode) {
+    req.user.referralCode = await makeReferralCode(req.user.name);
+    await User.updateOne(
+      { _id: req.user._id },
+      { referralCode: req.user.referralCode },
+    );
+  }
   res.status(200).json({ message: "my profile", data: safeUser(req.user) });
 };
 

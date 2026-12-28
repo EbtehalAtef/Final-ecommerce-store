@@ -24,6 +24,16 @@
     <div class="text-muted mb-2">
       {{ 'Email:' | t }} <span dir="ltr">{{ auth.user?.email }}</span>
     </div>
+    @if(auth.user?.referralCode){
+    <div class="mb-2 small">
+      <strong>{{ 'Your friend code' | t }}:</strong>
+      <span dir="ltr">{{ auth.user?.referralCode }}</span>
+      <span class="text-muted">
+        — {{ 'Share it, and you both get points when their first order arrives.'
+        | t }}
+      </span>
+    </div>
+    }
     <div class="points-line mb-2">
       <strong>{{ 'Your points' | t }}:</strong>
       <span dir="ltr">{{ auth.user?.points || 0 }}</span>

@@ -121,7 +121,12 @@ export class AuthService {
     });
   }
 
-  signup(body: { name: string; email: string; password: string }) {
+  signup(body: {
+    name: string;
+    email: string;
+    password: string;
+    referralCode?: string;
+  }) {
     return this._http.post<{ message: string; data: IUser }>(
       this.apiURL + "/user",
       body,

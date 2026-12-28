@@ -9,8 +9,7 @@
     </div>
     } @else{
     <p class="auth-sub">
-      {{
-        'Create an account to place orders, save pieces and track returns.' | t
+      {{ 'Create an account to place orders, save pieces and track returns.' | t
       }}
     </p>
     @if(error){
@@ -34,7 +33,9 @@
         [attr.placeholder]="'Email' | t"
         [attr.aria-label]="'Email' | t"
       />
-      <label class="form-label" for="signup-password">{{ 'Password' | t }}</label>
+      <label class="form-label" for="signup-password"
+        >{{ 'Password' | t }}</label
+      >
       <input
         id="signup-password"
         class="form-control mb-2"
@@ -44,10 +45,20 @@
         [attr.aria-label]="'Password' | t"
       />
       <div class="form-text mb-2">
-        {{
-          'At least 8 characters, with a number, an uppercase letter, a lowercase letter and a special character.'
-            | t
-        }}
+        {{ 'At least 8 characters, with a number, an uppercase letter, a
+        lowercase letter and a special character.' | t }}
+      </div>
+      <input
+        id="signup-referral"
+        class="form-control mb-1"
+        formControlName="referralCode"
+        [attr.placeholder]="'A friend code, if someone invited you' | t"
+        [attr.aria-label]="'A friend code, if someone invited you' | t"
+        maxlength="20"
+      />
+      <div class="form-text mb-2">
+        {{ 'When your first order arrives, you and the friend who invited you
+        both get points.' | t }}
       </div>
       <button class="btn btn-primary" type="submit" [disabled]="sending">
         {{ (sending ? 'Creating the account...' : 'Create account') | t }}

@@ -795,6 +795,33 @@ const changeStatus = async (orderId, newStatus, actor) => {
     if (newStatus === "Delivered" && !myOrder.deliveredAt) {
       myOrder.deliveredAt = new Date();
     }
+    if (newStatus === "Delivered" && myOrder.user) {
+      const buyer = await User.findById(myOrder.user)
+        .session(session)
+        .select("referredBy referralRewarded");
+      if (buyer && buyer.referredBy && !buyer.referralRewarded) {
+        const loyalty = await loyaltyConfig.getLoyalty(session);
+        const reward = Number(loyalty.referralPoints) || 0;
+        if (loyalty.isActive && reward > 0) {
+          await User.updateOne(
+            { _id: buyer._id },
+            { $inc: { points: reward }, $set: { referralRewarded: true } },
+            { session },
+          );
+          await User.updateOne(
+            { _id: buyer.referredBy },
+            { $inc: { points: reward } },
+            { session },
+          );
+        } else {
+          await User.updateOne(
+            { _id: buyer._id },
+            { $set: { referralRewarded: true } },
+            { session },
+          );
+        }
+      }
+    }
     if (newStatus === "Delivered" && myOrder.user && !myOrder.pointsEarned) {
       const loyalty = await loyaltyConfig.getLoyalty(session);
       if (loyalty.isActive) {

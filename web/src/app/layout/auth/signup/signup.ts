@@ -26,6 +26,7 @@ export class Signup {
       Validators.required,
       PasswordValidators.strongPassword(),
     ]),
+    referralCode: new FormControl(""),
   });
 
   private _auth = inject(AuthService);
@@ -51,6 +52,7 @@ export class Signup {
           name: string;
           email: string;
           password: string;
+          referralCode: string;
         },
       )
       .subscribe({

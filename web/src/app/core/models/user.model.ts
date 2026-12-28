@@ -5,6 +5,7 @@ export interface IUser {
   phone?: string;
   role: string;
   points?: number;
+  referralCode?: string;
 }
 
 export interface IAddress {

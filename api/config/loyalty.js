@@ -7,6 +7,7 @@ const DEFAULT = {
   pointsPer100: 2,
   valuePerPoint: 0.25,
   minRedeem: 100,
+  referralPoints: 100,
 };
 
 const round2 = (n) => Math.round(n * 100) / 100;
@@ -26,7 +27,15 @@ const validate = (body) => {
     num(body.valuePerPoint, "valuePerPoint", 0, 100),
   );
   const minRedeem = Math.round(num(body.minRedeem, "minRedeem", 0, 100000));
-  return { isActive, pointsPer100, valuePerPoint, minRedeem };
+  const referralPoints = Math.round(
+    num(
+      body.referralPoints === undefined ? 100 : body.referralPoints,
+      "referralPoints",
+      0,
+      100000,
+    ),
+  );
+  return { isActive, pointsPer100, valuePerPoint, minRedeem, referralPoints };
 };
 
 const getLoyalty = async (session) => {

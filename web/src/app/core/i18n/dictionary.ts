@@ -1284,4 +1284,12 @@ export const DICTIONARY: Record<string, Entry> = {
   "On or off": { ar: "شغال أو مقفول" },
   On: { ar: "شغال" },
   Off: { ar: "مقفول" },
+  "A friend code, if someone invited you": { ar: "كود صاحبك، لو حد عزاك" },
+  "When your first order arrives, you and the friend who invited you both get points.":
+    { ar: "لما أول طلب يوصلك، انت وصاحبك اللي عزمك بتاخدوا نقاط." },
+  "Your friend code": { ar: "كود الدعوة بتاعك" },
+  "Share it, and you both get points when their first order arrives.": {
+    ar: "شاركيه، وانت وهو بتاخدوا نقاط لما أول طلب يوصله.",
+  },
+  "this referral code is not valid": { ar: "كود الدعوة ده مش صح" },
 };

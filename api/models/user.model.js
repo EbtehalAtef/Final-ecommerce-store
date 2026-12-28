@@ -41,10 +41,18 @@ const userSchema = new mongoose.Schema(
       default: "user",
     },
     points: { type: Number, default: 0, min: 0 },
+    referralCode: { type: String, default: "", uppercase: true, trim: true },
+    referredBy: { type: String, default: "" },
+    referralRewarded: { type: Boolean, default: false },
   },
   {
     timestamps: true,
   },
+);
+
+userSchema.index(
+  { referralCode: 1 },
+  { unique: true, partialFilterExpression: { referralCode: { $gt: "" } } },
 );
 
 userSchema.pre("save", async function () {
