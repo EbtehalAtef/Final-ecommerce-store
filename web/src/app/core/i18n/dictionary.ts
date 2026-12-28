@@ -1349,4 +1349,5 @@ export const DICTIONARY: Record<string, Entry> = {
   "The account is ready, they can log in now.": {
     ar: "الحساب جاهز، يقدروا يدخلوا بيه.",
   },
+  Customers: { ar: "العملاء" },
 };
