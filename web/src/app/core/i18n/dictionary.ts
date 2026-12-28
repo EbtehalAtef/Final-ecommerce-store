@@ -1244,4 +1244,26 @@ export const DICTIONARY: Record<string, Entry> = {
   "Save the pickup day": { ar: "احفظ يوم الاستلام" },
   "Pickup set for": { ar: "الاستلام محدد في" },
   "We will collect it on": { ar: "هنستلمها في" },
+  "Points used ({n})": { ar: "نقط مستخدمة ({n})" },
+  "You have {n} points. One point is worth {v} EGP.": {
+    ar: "عندك {n} نقطة. النقطة بـ{v} جنيه.",
+  },
+  "How many points do you want to use": { ar: "هتستخدمي كام نقطة" },
+  "Use the most I can": { ar: "استخدمي أقصى حاجة" },
+  "The smallest amount you can use is {n} points.": {
+    ar: "أقل عدد تقدر تستخدمه {n} نقطة.",
+  },
+  "Your points": { ar: "نقطك" },
+  "one point is worth {v} EGP": { ar: "النقطة بـ{v} جنيه" },
+  Points: { ar: "النقاط" },
+  "The customer collects points when an order is delivered, and can use them on the next order.":
+    {
+      ar: "العميل بيجمع نقاط لما الطلب يتسلّم، ويقدر يستخدمها في الطلب اللي بعده.",
+    },
+  "Points are on": { ar: "النقاط شغالة" },
+  "Points for every 100 EGP": { ar: "نقاط لكل 100 جنيه" },
+  "What one point is worth in EGP": { ar: "قيمة النقطة بالجنيه" },
+  "The smallest amount to use": { ar: "أقل عدد للاستخدام" },
+  "Save the points settings": { ar: "احفظي إعدادات النقاط" },
+  "Points settings saved.": { ar: "إعدادات النقاط اتحفظت." },
 };

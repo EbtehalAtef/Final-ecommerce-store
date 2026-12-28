@@ -230,6 +230,11 @@
       <p class="summary-note">
         {{ 'The shipping is calculated after you choose the address' | t }}
       </p>
+      } @if(pointsDiscount > 0){
+      <div class="summary-row">
+        <span>{{ 'Points used ({n})' | t: { n: pointsToUse } }}</span>
+        <span dir="ltr">-{{ pointsDiscount }} {{ 'EGP' | t }}</span>
+      </div>
       }
       <div class="summary-total">
         <span>{{ 'Total' | t }}</span>
@@ -319,6 +324,35 @@
             {{ 'or international' | t }}
             <span dir="ltr">(+201012345678)</span>.
           </p>
+          @if(canUsePoints){
+          <div class="points-box mb-3">
+            <p class="form-label mb-1">
+              {{ 'You have {n} points. One point is worth {v} EGP.' | t: { n:
+              myPoints, v: loyalty.valuePerPoint } }}
+            </p>
+            <div class="d-flex gap-2 align-items-center">
+              <input
+                class="form-control"
+                type="number"
+                min="0"
+                [value]="pointsToUse"
+                (input)="setPoints($event)"
+                [attr.aria-label]="'How many points do you want to use' | t"
+              />
+              <button
+                class="btn btn-outline-secondary btn-sm"
+                type="button"
+                (click)="useAllPoints()"
+              >
+                {{ 'Use the most I can' | t }}
+              </button>
+            </div>
+            <p class="form-text mb-0">
+              {{ 'The smallest amount you can use is {n} points.' | t: { n:
+              loyalty.minRedeem } }}
+            </p>
+          </div>
+          }
           <div class="payment-choice mb-3">
             <p class="form-label mb-1">{{ 'How do you want to pay?' | t }}</p>
             <label class="d-block">

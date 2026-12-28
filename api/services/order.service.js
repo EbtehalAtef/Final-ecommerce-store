@@ -32,6 +32,7 @@ const v = require("../utils/validate.util");
 const variantsUtil = require("../utils/variants.util");
 const paymob = require("./paymob.service");
 const shippingConfig = require("../config/shipping");
+const loyaltyConfig = require("../config/loyalty");
 const { paymob: paymobSettings, cardEnabled } = require("../config/payment");
 
 const round2 = (n) => Math.round(n * 100) / 100;
@@ -433,7 +434,45 @@ const checkout = async ({ user, body, key }) => {
         price.subtotal,
       );
       const shippingFee = shipQuote.fee;
-      const finalTotal = round2(price.grandTotal - discount + shippingFee);
+      const loyalty = await loyaltyConfig.getLoyalty(session);
+      let pointsToUse = 0;
+      let pointsDiscount = 0;
+      const wantedPoints = Number((body && body.pointsToUse) || 0);
+      if (loyalty.isActive && wantedPoints > 0) {
+        if (!Number.isInteger(wantedPoints)) {
+          throw stopCheckout(400, "the points have to be a whole number");
+        }
+        if (wantedPoints < loyalty.minRedeem) {
+          throw stopCheckout(
+            400,
+            `you can use at least ${loyalty.minRedeem} points on an order`,
+          );
+        }
+        const maxValue = round2(price.grandTotal - discount + shippingFee);
+        const maxPoints =
+          loyalty.valuePerPoint > 0
+            ? Math.floor(maxValue / loyalty.valuePerPoint)
+            : 0;
+        pointsToUse = Math.min(wantedPoints, maxPoints);
+        if (pointsToUse < loyalty.minRedeem) {
+          throw stopCheckout(
+            400,
+            "this order is too small to use points on it",
+          );
+        }
+        pointsDiscount = loyaltyConfig.valueOf(pointsToUse, loyalty);
+        const taken = await User.findOneAndUpdate(
+          { _id: userId, points: { $gte: pointsToUse } },
+          { $inc: { points: -pointsToUse } },
+          { session, new: true },
+        );
+        if (!taken) {
+          throw stopCheckout(400, "you do not have that many points");
+        }
+      }
+      const finalTotal = round2(
+        price.grandTotal - discount + shippingFee - pointsDiscount,
+      );
       const lineSub = items.map((i) => Math.round(i.price * i.quantity * 100));
       const taxParts = splitMoney(Math.round(price.tax * 100), lineSub);
       const lineTotals = items.map((i, idx) => lineSub[idx] + taxParts[idx]);
@@ -484,6 +523,8 @@ const checkout = async ({ user, body, key }) => {
             tax: price.tax,
             discount,
             couponCode: quoted.coupon ? quoted.coupon.code : "",
+            pointsUsed: pointsToUse,
+            pointsDiscount,
             promotionSaving: automatic.discount,
             bundleSaving,
             total: finalTotal,
@@ -727,6 +768,20 @@ const changeStatus = async (orderId, newStatus, actor) => {
     }
     if (newStatus === "Delivered" && !myOrder.deliveredAt) {
       myOrder.deliveredAt = new Date();
+    }
+    if (newStatus === "Delivered" && myOrder.user && !myOrder.pointsEarned) {
+      const loyalty = await loyaltyConfig.getLoyalty(session);
+      if (loyalty.isActive) {
+        const earned = loyaltyConfig.pointsFor(myOrder.total, loyalty);
+        if (earned > 0) {
+          await User.updateOne(
+            { _id: myOrder.user },
+            { $inc: { points: earned } },
+            { session },
+          );
+          myOrder.pointsEarned = earned;
+        }
+      }
     }
     const oldStatus = myOrder.status;
     myOrder.statusHistory.push({

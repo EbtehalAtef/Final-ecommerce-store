@@ -1,18 +1,16 @@
 <div class="container py-4">
   <div class="account-nav">
-    <a routerLink="/profile" routerLinkActive="active">{{
-      'My profile' | t
-    }}</a>
+    <a routerLink="/profile" routerLinkActive="active"
+      >{{ 'My profile' | t }}</a
+    >
     <a routerLink="/orders" routerLinkActive="active">{{ 'My orders' | t }}</a>
-    <a routerLink="/wishlist" routerLinkActive="active">{{
-      'Wishlist' | t
-    }}</a>
-    <a routerLink="/addresses" routerLinkActive="active">{{
-      'Addresses' | t
-    }}</a>
-    <a routerLink="/notifications" routerLinkActive="active">{{
-      'Notifications' | t
-    }}</a>
+    <a routerLink="/wishlist" routerLinkActive="active">{{ 'Wishlist' | t }}</a>
+    <a routerLink="/addresses" routerLinkActive="active"
+      >{{ 'Addresses' | t }}</a
+    >
+    <a routerLink="/notifications" routerLinkActive="active"
+      >{{ 'Notifications' | t }}</a
+    >
   </div>
   <div class="page-head"><h1>{{ 'My Profile' | t }}</h1></div>
   @if(!auth.isLoggedIn){
@@ -25,6 +23,13 @@
   <form [formGroup]="profileForm" (ngSubmit)="save()" style="max-width: 420px">
     <div class="text-muted mb-2">
       {{ 'Email:' | t }} <span dir="ltr">{{ auth.user?.email }}</span>
+    </div>
+    <div class="points-line mb-2">
+      <strong>{{ 'Your points' | t }}:</strong>
+      <span dir="ltr">{{ auth.user?.points || 0 }}</span>
+      <span class="text-muted small">
+        ({{ 'one point is worth {v} EGP' | t: { v: pointsValue } }})
+      </span>
     </div>
     <input
       class="form-control mb-2"
@@ -130,10 +135,9 @@
     >
       <span>
         {{s.device}} @if(s.current){
-        <span class="badge bg-success">{{ 'this device' | t }}</span> } <br /><small
-          class="text-muted"
-          >{{
-            'last used {when}' | t: { when: (s.lastUsedAt | date: 'medium') }
+        <span class="badge bg-success">{{ 'this device' | t }}</span> }
+        <br /><small class="text-muted"
+          >{{ 'last used {when}' | t: { when: (s.lastUsedAt | date: 'medium') }
           }}</small
         >
       </span>
@@ -156,7 +160,8 @@
     [disabled]="loggingOut"
     (click)="logoutAll()"
   >
-    {{ (loggingOut ? 'Closing the devices...' : 'Logout from all devices') | t }}
+    {{ (loggingOut ? 'Closing the devices...' : 'Logout from all devices') | t
+    }}
   </button>
   }
 </div>

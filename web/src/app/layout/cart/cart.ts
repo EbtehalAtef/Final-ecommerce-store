@@ -76,6 +76,13 @@ export class Cart implements OnInit {
     etaTo: number;
   }[] = [];
   guestFreeOver = 0;
+  loyalty = {
+    isActive: false,
+    pointsPer100: 0,
+    valuePerPoint: 0,
+    minRedeem: 0,
+  };
+  pointsToUse = 0;
   guestPlacing = false;
   guestError = "";
   guestDoneId = "";
@@ -105,6 +112,7 @@ export class Cart implements OnInit {
 
   ngOnInit(): void {
     this.loadPaymentConfig();
+    this.loadLoyalty();
     this.loadCart();
     if (this.auth.isLoggedIn) {
       this.loadAddresses();
@@ -145,6 +153,65 @@ export class Cart implements OnInit {
       return this.shipping.fee;
     }
     return this.guestQuote ? this.guestQuote.fee : 0;
+  }
+
+  loadLoyalty() {
+    this._shop.loyaltySettings().subscribe({
+      next: (res) => {
+        this.loyalty = res.data;
+        this._cdr.detectChanges();
+      },
+      error: () => {
+        this.loyalty.isActive = false;
+      },
+    });
+  }
+
+  get myPoints() {
+    return Number(this.auth.user?.points || 0);
+  }
+
+  get canUsePoints() {
+    return (
+      this.auth.isLoggedIn &&
+      !this.auth.isAdmin &&
+      this.loyalty.isActive &&
+      this.myPoints >= this.loyalty.minRedeem
+    );
+  }
+
+  get maxPointsForOrder() {
+    if (!this.loyalty.isActive || this.loyalty.valuePerPoint <= 0) {
+      return 0;
+    }
+    const base = this.quote ? this.quote.finalTotal : this.grandTotal;
+    const room = base + this.shippingFee;
+    return Math.min(
+      this.myPoints,
+      Math.floor(room / this.loyalty.valuePerPoint),
+    );
+  }
+
+  get pointsDiscount() {
+    if (!this.loyalty.isActive || this.pointsToUse <= 0) {
+      return 0;
+    }
+    const value =
+      Math.round(this.pointsToUse * this.loyalty.valuePerPoint * 100) / 100;
+    const base =
+      (this.quote ? this.quote.finalTotal : this.grandTotal) + this.shippingFee;
+    return Math.min(value, base);
+  }
+
+  setPoints(event: Event) {
+    const raw = Number((event.target as HTMLInputElement).value || 0);
+    this.pointsToUse = Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 0;
+    this._cdr.detectChanges();
+  }
+
+  useAllPoints() {
+    this.pointsToUse = this.maxPointsForOrder;
+    this._cdr.detectChanges();
   }
 
   loadGuestGovernorates() {
@@ -895,7 +962,9 @@ export class Cart implements OnInit {
 
   get shownFinal() {
     const base = this.quote ? this.quote.finalTotal : this.grandTotal;
-    return Math.round((base + this.shippingFee) * 100) / 100;
+    return (
+      Math.round((base + this.shippingFee - this.pointsDiscount) * 100) / 100
+    );
   }
 
   get hasOverStock() {

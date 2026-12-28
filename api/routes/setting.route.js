@@ -20,6 +20,8 @@ const {
   setSizeGuide,
   getCartReminder,
   setCartReminder,
+  getLoyalty,
+  setLoyalty,
 } = require("../controllers/setting.controller");
 const { upload, checkImage } = require("../middlewares/upload.middleware");
 const express = require("express");
@@ -41,6 +43,8 @@ router.get("/size-guide", getSizeGuide);
 router.put("/size-guide", authenticate, authorize("admin"), setSizeGuide);
 router.get("/cart-reminder", authenticate, authorize("admin"), getCartReminder);
 router.put("/cart-reminder", authenticate, authorize("admin"), setCartReminder);
+router.get("/loyalty", getLoyalty);
+router.put("/loyalty", authenticate, authorize("admin"), setLoyalty);
 router.get("/return-window", getReturnWindow);
 router.put("/return-window", authenticate, authorize("admin"), setReturnWindow);
 router.get("/store", getStore);

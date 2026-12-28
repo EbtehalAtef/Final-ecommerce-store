@@ -14,6 +14,7 @@ const shippingConfig = require("../config/shipping");
 const walletConfig = require("../config/wallet");
 const sizeGuideConfig = require("../config/sizeguide");
 const cartReminder = require("../services/cartreminder.service");
+const loyaltyConfig = require("../config/loyalty");
 const { record } = require("../utils/audit.util");
 const fs = require("fs");
 const path = require("path");
@@ -407,4 +408,21 @@ exports.setCartReminder = asyncError(async (req, res) => {
     message: "abandoned cart reminder saved",
     data: { hours: await cartReminder.waitHours() },
   });
+});
+
+exports.getLoyalty = asyncError(async (req, res) => {
+  res
+    .status(200)
+    .json({ message: "loyalty", data: await loyaltyConfig.getLoyalty() });
+});
+
+exports.setLoyalty = asyncError(async (req, res) => {
+  const after = await loyaltyConfig.saveLoyalty(req.body);
+  await record(req.user, {
+    action: "LOYALTY_CHANGED",
+    entity: "Setting",
+    entityName: "loyalty",
+    to: `${after.pointsPer100} points per 100 EGP, 1 point = ${after.valuePerPoint} EGP`,
+  });
+  res.status(200).json({ message: "loyalty saved", data: after });
 });

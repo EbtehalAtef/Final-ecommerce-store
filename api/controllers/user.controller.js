@@ -9,6 +9,7 @@ const safeUser = (u) => ({
   email: u.email,
   phone: u.phone,
   role: u.role,
+  points: Number(u.points) || 0,
 });
 const userRow = (u) => ({
   id: u._id,
@@ -16,6 +17,7 @@ const userRow = (u) => ({
   email: u.email,
   phone: u.phone,
   role: u.role,
+  points: Number(u.points) || 0,
   createdAt: u.createdAt,
 });
 
@@ -56,15 +58,13 @@ exports.getAllUsers = asyncError(async (req, res) => {
     .sort("-createdAt _id")
     .skip(paging.skip)
     .limit(paging.limit);
-  res
-    .status(200)
-    .json({
-      message: "users list",
-      data: myUsers.map(userRow),
-      page: paging.page,
-      pages: Math.max(1, Math.ceil(total / paging.limit)),
-      total,
-    });
+  res.status(200).json({
+    message: "users list",
+    data: myUsers.map(userRow),
+    page: paging.page,
+    pages: Math.max(1, Math.ceil(total / paging.limit)),
+    total,
+  });
 });
 
 exports.getMe = async (req, res) => {

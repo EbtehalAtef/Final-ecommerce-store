@@ -4,6 +4,7 @@ export interface IUser {
   email: string;
   phone?: string;
   role: string;
+  points?: number;
 }
 
 export interface IAddress {

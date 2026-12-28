@@ -98,6 +98,15 @@ export class AdminSettings implements OnInit {
   cartSaving = false;
   cartSaved = "";
   cartProblem = "";
+  loyalty = {
+    isActive: true,
+    pointsPer100: 2,
+    valuePerPoint: 0.25,
+    minRedeem: 100,
+  };
+  loyaltySaving = false;
+  loyaltySaved = "";
+  loyaltyProblem = "";
   private _auth = inject(AuthService);
   private _cdr = inject(ChangeDetectorRef);
 
@@ -109,6 +118,49 @@ export class AdminSettings implements OnInit {
     this.loadWallet();
     this.loadSizeGuide();
     this.loadCartReminder();
+    this.loadLoyalty();
+  }
+
+  loadLoyalty() {
+    this._admin
+      .getOne<{
+        isActive: boolean;
+        pointsPer100: number;
+        valuePerPoint: number;
+        minRedeem: number;
+      }>("/setting/loyalty")
+      .subscribe({
+        next: (res) => {
+          this.loyalty = res.data;
+          this._cdr.detectChanges();
+        },
+        error: () => {
+          this.loyaltyProblem = "could not load the points settings";
+          this._cdr.detectChanges();
+        },
+      });
+  }
+
+  saveLoyalty() {
+    if (this.loyaltySaving) {
+      return;
+    }
+    this.loyaltySaved = "";
+    this.loyaltyProblem = "";
+    this.loyaltySaving = true;
+    this._admin.update("/setting/loyalty", this.loyalty).subscribe({
+      next: () => {
+        this.loyaltySaving = false;
+        this.loyaltySaved = "Points settings saved.";
+        this._cdr.detectChanges();
+      },
+      error: (err) => {
+        this.loyaltySaving = false;
+        this.loyaltyProblem =
+          err.error?.error || "could not save the points settings";
+        this._cdr.detectChanges();
+      },
+    });
   }
 
   loadCartReminder() {

@@ -99,6 +99,18 @@ export class ShopService {
     );
   }
 
+  loyaltySettings() {
+    return this._http.get<{
+      message: string;
+      data: {
+        isActive: boolean;
+        pointsPer100: number;
+        valuePerPoint: number;
+        minRedeem: number;
+      };
+    }>(this.apiURL + "/setting/loyalty");
+  }
+
   shippingSettings() {
     return this._http.get<{
       message: string;
@@ -169,6 +181,7 @@ export class ShopService {
     couponCode: string,
     paymentMethod: string,
     wallet?: { walletType: string; walletReference: string },
+    pointsToUse?: number,
   ) {
     return this._http.post<{ message: string; data: IOrder }>(
       this.apiURL + "/order",
@@ -180,6 +193,7 @@ export class ShopService {
         paymentMethod: paymentMethod || "cod",
         walletType: wallet?.walletType || "",
         walletReference: wallet?.walletReference || "",
+        pointsToUse: pointsToUse || 0,
       },
       {
         headers: new HttpHeaders({ "Idempotency-Key": key }),

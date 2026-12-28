@@ -15,6 +15,7 @@ import {
 import { RouterLink } from "@angular/router";
 import { Subscription } from "rxjs";
 import { AuthService, ISession } from "../../../core/services/auth-service";
+import { ShopService } from "../../../core/services/shop-service";
 import { HttpClient } from "@angular/common/http";
 import { environment } from "../../../../environments/environment";
 import { TPipe } from "../../../core/i18n/t.pipe";
@@ -35,6 +36,7 @@ export class Profile implements OnInit, OnDestroy {
     phone: new FormControl(""),
   });
   private _cdr = inject(ChangeDetectorRef);
+  private _shop = inject(ShopService);
   private _http = inject(HttpClient);
   preferences = {
     inApp: true,
@@ -50,7 +52,22 @@ export class Profile implements OnInit, OnDestroy {
   preferencesError = "";
   private subscriptions = new Subscription();
 
+  pointsValue = 0;
+
+  loadPointsValue() {
+    this._shop.loyaltySettings().subscribe({
+      next: (res) => {
+        this.pointsValue = res.data.valuePerPoint;
+        this._cdr.detectChanges();
+      },
+      error: () => {
+        this.pointsValue = 0;
+      },
+    });
+  }
+
   ngOnInit(): void {
+    this.loadPointsValue();
     this.subscriptions.add(
       this.auth.getUser().subscribe((u) => {
         if (u) {

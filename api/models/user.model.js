@@ -40,6 +40,7 @@ const userSchema = new mongoose.Schema(
       enum: ["admin", "user"],
       default: "user",
     },
+    points: { type: Number, default: 0, min: 0 },
   },
   {
     timestamps: true,

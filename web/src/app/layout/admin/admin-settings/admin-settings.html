@@ -157,6 +157,83 @@
 </div>
 
 <div class="border rounded p-3 mb-4">
+  <h5>{{ 'Points' | t }}</h5>
+  <p class="text-muted small">
+    {{ 'The customer collects points when an order is delivered, and can use
+    them on the next order.' | t }}
+  </p>
+  <div class="form-check mb-2">
+    <input
+      class="form-check-input"
+      type="checkbox"
+      id="loyalty-active"
+      [(ngModel)]="loyalty.isActive"
+    />
+    <label class="form-check-label" for="loyalty-active"
+      >{{ 'Points are on' | t }}</label
+    >
+  </div>
+  <div class="row g-2">
+    <div class="col-md-4">
+      <label class="form-label small" for="points-per-100"
+        >{{ 'Points for every 100 EGP' | t }}</label
+      >
+      <input
+        id="points-per-100"
+        class="form-control"
+        type="number"
+        min="0"
+        step="1"
+        [(ngModel)]="loyalty.pointsPer100"
+      />
+    </div>
+    <div class="col-md-4">
+      <label class="form-label small" for="point-value"
+        >{{ 'What one point is worth in EGP' | t }}</label
+      >
+      <input
+        id="point-value"
+        class="form-control"
+        type="number"
+        min="0"
+        step="0.01"
+        [(ngModel)]="loyalty.valuePerPoint"
+      />
+    </div>
+    <div class="col-md-4">
+      <label class="form-label small" for="point-min"
+        >{{ 'The smallest amount to use' | t }}</label
+      >
+      <input
+        id="point-min"
+        class="form-control"
+        type="number"
+        min="0"
+        step="1"
+        [(ngModel)]="loyalty.minRedeem"
+      />
+    </div>
+  </div>
+  <button
+    class="btn btn-primary mt-2"
+    type="button"
+    [disabled]="loyaltySaving"
+    (click)="saveLoyalty()"
+  >
+    {{ (loyaltySaving ? 'Saving...' : 'Save the points settings') | t }}
+  </button>
+  @if(loyaltySaved){
+  <div class="alert alert-success mt-2 mb-0" role="status">
+    {{ loyaltySaved | t }}
+  </div>
+  } @if(loyaltyProblem){
+  <div class="alert alert-danger mt-2 mb-0" role="status">
+    {{ loyaltyProblem }}
+  </div>
+  }
+</div>
+
+<div class="border rounded p-3 mb-4">
   <h5>{{ 'Reminder for a full bag' | t }}</h5>
   <p class="text-muted small">
     {{ 'When a customer puts pieces in the bag and does not finish the order, we
