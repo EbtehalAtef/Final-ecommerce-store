@@ -53,6 +53,26 @@ export class Profile implements OnInit, OnDestroy {
   private subscriptions = new Subscription();
 
   pointsValue = 0;
+  verifyMsg = "";
+
+  resendVerification() {
+    this.verifyMsg = "";
+    this._http
+      .post<{ message: string }>(
+        environment.apiURL + "/auth/resend-verification",
+        {},
+      )
+      .subscribe({
+        next: (res) => {
+          this.verifyMsg = res.message;
+          this._cdr.detectChanges();
+        },
+        error: (err) => {
+          this.verifyMsg = err.error?.error || "could not send the link";
+          this._cdr.detectChanges();
+        },
+      });
+  }
 
   loadPointsValue() {
     this._shop.loyaltySettings().subscribe({

@@ -6,6 +6,7 @@ export interface IUser {
   role: string;
   points?: number;
   referralCode?: string;
+  emailVerified?: boolean;
 }
 
 export interface IAddress {

@@ -33,6 +33,18 @@
         | t }}
       </span>
     </div>
+    } @if(auth.user && auth.user.emailVerified === false){
+    <div class="alert alert-warning py-2 small mb-2">
+      {{ 'Your email is not confirmed yet.' | t }}
+      <button
+        class="btn btn-link btn-sm p-0"
+        type="button"
+        (click)="resendVerification()"
+      >
+        {{ 'Send the link again' | t }}
+      </button>
+      @if(verifyMsg){<span class="d-block mt-1">{{ verifyMsg | t }}</span>}
+    </div>
     }
     <div class="points-line mb-2">
       <strong>{{ 'Your points' | t }}:</strong>

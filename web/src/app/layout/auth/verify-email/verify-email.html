@@ -1,0 +1,21 @@
+<div class="container py-5" style="max-width: 560px">
+  <h1 class="h4 mb-3">{{ 'Confirming your email' | t }}</h1>
+  @if(state == 'checking'){
+  <p class="text-muted">{{ 'One moment...' | t }}</p>
+  } @else if(state == 'done'){
+  <div class="alert alert-success" role="status">
+    {{ 'Your email is confirmed. Thank you.' | t }}
+  </div>
+  <a class="btn btn-primary" routerLink="/products"
+    >{{ 'Start shopping' | t }}</a
+  >
+  } @else{
+  <div class="alert alert-danger" role="alert">{{ error | t }}</div>
+  <p class="small text-muted">
+    {{ 'Open your account and ask for a new link.' | t }}
+  </p>
+  <a class="btn btn-outline-primary" routerLink="/profile"
+    >{{ 'My account' | t }}</a
+  >
+  }
+</div>

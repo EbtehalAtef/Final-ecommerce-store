@@ -67,6 +67,14 @@ export const routes: Routes = [
         title: "Stock alerts - Store",
       },
       {
+        path: "verify-email",
+        loadComponent: () =>
+          import("./layout/auth/verify-email/verify-email").then(
+            (m) => m.VerifyEmail,
+          ),
+        title: "Confirm your email - Store",
+      },
+      {
         path: "login",
         loadComponent: () =>
           import("./layout/auth/login/login").then((m) => m.Login),

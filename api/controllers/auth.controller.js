@@ -64,12 +64,10 @@ exports.refresh = asyncError(async (req, res) => {
   if (result.refreshToken) {
     sessions.setCookie(res, result.refreshToken, result.session.expiresAt);
   }
-  res
-    .status(200)
-    .json({
-      message: "access token",
-      data: signToken(myUser, result.session._id),
-    });
+  res.status(200).json({
+    message: "access token",
+    data: signToken(myUser, result.session._id),
+  });
 });
 
 exports.logout = asyncError(async (req, res) => {
@@ -257,4 +255,23 @@ exports.resetPassword = asyncError(async (req, res) => {
     logger.error(`password changed mail failed: ${err.message}`);
   }
   res.status(200).json({ message: "password changed, you can login now" });
+});
+
+exports.verifyEmail = asyncError(async (req, res) => {
+  const verifyService = require("../services/verify.service");
+  const data = await verifyService.verify(
+    (req.body && req.body.token) || req.query.token,
+  );
+  res.status(200).json({ message: "email confirmed", data });
+});
+
+exports.resendVerification = asyncError(async (req, res) => {
+  const verifyService = require("../services/verify.service");
+  const data = await verifyService.sendVerification(req.user._id);
+  res.status(200).json({
+    message: data.sent
+      ? "we sent the link again"
+      : "this email is already confirmed",
+    data,
+  });
 });

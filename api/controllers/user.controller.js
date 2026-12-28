@@ -11,6 +11,7 @@ const safeUser = (u) => ({
   role: u.role,
   points: Number(u.points) || 0,
   referralCode: u.referralCode || "",
+  emailVerified: !!u.emailVerifiedAt,
 });
 const userRow = (u) => ({
   id: u._id,
@@ -79,6 +80,11 @@ exports.addUser = (role) => {
       data.referredBy = String(friend._id);
     }
     const myUser = await User.create(data);
+    if (role === "user") {
+      require("../services/verify.service")
+        .sendVerification(myUser._id)
+        .catch(() => {});
+    }
     res.status(201).json({ message: "user added", data: safeUser(myUser) });
   });
 };

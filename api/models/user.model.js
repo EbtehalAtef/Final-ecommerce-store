@@ -44,6 +44,9 @@ const userSchema = new mongoose.Schema(
     referralCode: { type: String, default: "", uppercase: true, trim: true },
     referredBy: { type: String, default: "" },
     referralRewarded: { type: Boolean, default: false },
+    emailVerifiedAt: { type: Date, default: null },
+    verifyTokenHash: { type: String, default: "", select: false },
+    verifyTokenExpires: { type: Date, default: null, select: false },
   },
   {
     timestamps: true,

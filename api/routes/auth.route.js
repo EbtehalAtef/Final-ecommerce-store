@@ -9,6 +9,8 @@ const {
   closeSession,
   forgotPassword,
   resetPassword,
+  verifyEmail,
+  resendVerification,
 } = require("../controllers/auth.controller");
 const { authenticate } = require("../middlewares/auth.middleware");
 
@@ -27,4 +29,6 @@ router.get("/sessions", authenticate, mySessions);
 router.delete("/sessions/:id", authenticate, closeSession);
 router.post("/forgot-password", forgotLimiter, forgotPassword);
 router.post("/reset-password", resetLimiter, resetPassword);
+router.post("/verify-email", verifyEmail);
+router.post("/resend-verification", authenticate, resendVerification);
 module.exports = router;

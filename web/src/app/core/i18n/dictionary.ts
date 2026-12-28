@@ -1292,4 +1292,24 @@ export const DICTIONARY: Record<string, Entry> = {
     ar: "شاركيه، وانت وهو بتاخدوا نقاط لما أول طلب يوصله.",
   },
   "this referral code is not valid": { ar: "كود الدعوة ده مش صح" },
+  "Confirming your email": { ar: "بنتأكد من إيميلك" },
+  "One moment...": { ar: "لحظة..." },
+  "Your email is confirmed. Thank you.": { ar: "إيميلك اتأكد، شكرًا." },
+  "Start shopping": { ar: "ابدأي التسوق" },
+  "Open your account and ask for a new link.": {
+    ar: "افتحي حسابك واطلبي لينك جديد.",
+  },
+  "My account": { ar: "حسابي" },
+  "Your email is not confirmed yet.": { ar: "إيميلك لسه مش متأكد." },
+  "Send the link again": { ar: "ابعتي اللينك تاني" },
+  "The link has no code in it.": { ar: "اللينك مفيهوش كود." },
+  "this link is not valid": { ar: "اللينك ده مش صح" },
+  "this link is not valid or it was already used": {
+    ar: "اللينك ده مش صح أو اتستخدم قبل كده",
+  },
+  "this link has expired, ask for a new one": {
+    ar: "اللينك انتهت صلاحيته، اطلبي واحد جديد",
+  },
+  "we sent the link again": { ar: "بعتنا اللينك تاني" },
+  "this email is already confirmed": { ar: "الإيميل ده متأكد خلاص" },
 };
