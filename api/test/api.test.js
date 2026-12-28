@@ -519,3 +519,50 @@ test("cancelling an order gives back the gift card money and the points", async 
   const me = await api("GET", "/user/me", undefined, token);
   assert.equal(me.body.data.points, 100, "the points should be back");
 });
+
+test("the sales report still works when a guest order is in the range", async () => {
+  const token = await login("customer@test.local");
+  await fillCart(token, 1);
+  const address = await api("GET", "/address", undefined, token);
+  const addressId = address.body.data[0]._id;
+  const probe = await api(
+    "POST",
+    "/order",
+    { addressId, expectedTotal: 0, paymentMethod: "cod" },
+    token,
+  );
+  const made = await api(
+    "POST",
+    "/order",
+    {
+      addressId,
+      expectedTotal: probe.body.data.currentTotal,
+      paymentMethod: "cod",
+    },
+    token,
+  );
+  const adminToken = await login("admin@test.local");
+  for (const status of ["Preparing", "Shipped", "Delivered"]) {
+    await api(
+      "PUT",
+      "/order/" + made.body.data._id + "/status",
+      { status },
+      adminToken,
+    );
+  }
+  const Order = require("../models/order.model");
+  await Order.updateOne({ _id: made.body.data._id }, { $set: { user: "" } });
+  const today = new Date().toISOString().slice(0, 10);
+  const res = await api(
+    "GET",
+    "/admin/reports/sales?from=2020-01-01&to=" + today,
+    undefined,
+    adminToken,
+  );
+  assert.equal(res.status, 200, JSON.stringify(res.body));
+  assert.ok(Array.isArray(res.body.data.topUsers));
+  assert.ok(
+    res.body.data.topUsers.some((u) => u.guest === true),
+    "the guest order should show up as a guest row",
+  );
+});

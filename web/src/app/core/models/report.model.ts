@@ -14,6 +14,7 @@ export interface IReportCancellation {
 }
 
 export interface IReportUser {
+  guest?: boolean;
   name: string;
   email: string;
   totalSpent: number;

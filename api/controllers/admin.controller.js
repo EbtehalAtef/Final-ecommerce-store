@@ -217,15 +217,23 @@ exports.getSalesReport = asyncError(async (req, res) => {
     quantity: p.quantity,
     total: round2(p.total),
   }));
-  const userDocs = await User.find(
-    { _id: { $in: result.users.map((u) => u._id) } },
-    { name: true, email: true },
-  );
+  // A guest order has no account behind it, so its user id is empty. Asking
+  // the database for an empty id throws, and that used to break the whole
+  // report as soon as one guest order was in the range.
+  const buyerIds = result.users
+    .map((u) => String(u._id || ""))
+    .filter((id) => /^[a-f0-9]{24}$/.test(id));
+  const userDocs =
+    buyerIds.length > 0
+      ? await User.find({ _id: { $in: buyerIds } }, { name: true, email: true })
+      : [];
   const topUsers = result.users.map((u) => {
-    const doc = userDocs.find((d) => String(d._id) === u._id);
+    const id = String(u._id || "");
+    const doc = userDocs.find((d) => String(d._id) === id);
     return {
       name: doc ? doc.name : "",
       email: doc ? doc.email : "",
+      guest: id === "",
       totalSpent: round2(u.totalSpent),
       totalPurchases: u.totalPurchases,
       totalQuantity: u.totalQuantity,
@@ -324,27 +332,25 @@ exports.getSalesReport = asyncError(async (req, res) => {
     marginPercent: netSales > 0 ? round2((margin / netSales) * 100) : 0,
     note: "sales and returns are both counted on the day the order was delivered, so a return is subtracted in the period that had the sale. The margin uses the unit cost saved on the order when it was placed, and the cost price saved on the product only for orders made before that was recorded",
   };
-  res
-    .status(200)
-    .json({
-      message: "sales report",
-      data: {
-        from,
-        to,
-        timezone: "Africa/Cairo",
-        basis: "delivery date",
-        ordersCount,
-        itemsSold,
-        totalSales,
-        discounts: discountsTotal,
-        averageOrderValue,
-        money,
-        products,
-        topUsers,
-        monthlySales: months,
-        cancellation,
-      },
-    });
+  res.status(200).json({
+    message: "sales report",
+    data: {
+      from,
+      to,
+      timezone: "Africa/Cairo",
+      basis: "delivery date",
+      ordersCount,
+      itemsSold,
+      totalSales,
+      discounts: discountsTotal,
+      averageOrderValue,
+      money,
+      products,
+      topUsers,
+      monthlySales: months,
+      cancellation,
+    },
+  });
 });
 
 exports.getSearchReport = asyncError(async (req, res) => {
@@ -374,20 +380,18 @@ exports.getSearchReport = asyncError(async (req, res) => {
     ]),
     SearchHistory.countDocuments({ createdAt: { $gte: from } }),
   ]);
-  res
-    .status(200)
-    .json({
-      message: "search report",
-      data: {
-        days,
-        total,
-        terms: rows.map((r) => ({
-          term: r._id,
-          times: r.times,
-          lastAt: r.lastAt,
-        })),
-      },
-    });
+  res.status(200).json({
+    message: "search report",
+    data: {
+      days,
+      total,
+      terms: rows.map((r) => ({
+        term: r._id,
+        times: r.times,
+        lastAt: r.lastAt,
+      })),
+    },
+  });
 });
 
 exports.sendTestMail = asyncError(async (req, res) => {

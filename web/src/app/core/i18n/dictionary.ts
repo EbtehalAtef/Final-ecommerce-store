@@ -1381,4 +1381,5 @@ export const DICTIONARY: Record<string, Entry> = {
   },
   "You are on the offers list.": { ar: "انت في قائمة العروض." },
   "You are off the offers list.": { ar: "انت بره قائمة العروض." },
+  "Guest order": { ar: "طلب من غير حساب" },
 };

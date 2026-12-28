@@ -113,9 +113,12 @@
 </div>
 } @if(report.topUsers?.length){
 <h5 class="mt-3">{{ 'Top customers' | t }}</h5>
-@for(u of report.topUsers; track u.email){
+@for(u of report.topUsers; track $index){
 <div class="border rounded p-2 mb-2">
-  <strong>{{u.name}}</strong> ({{u.email}})
+  @if(u.guest){
+  <strong>{{ 'Guest order' | t }}</strong>
+  } @else {
+  <strong>{{u.name}}</strong> ({{u.email}}) }
   <div>
     {{ 'Spent:{a}EGP | Orders:{b}| Items:{c}' | t: { a: u.totalSpent, b:
     u.totalPurchases, c: u.totalQuantity } }}
