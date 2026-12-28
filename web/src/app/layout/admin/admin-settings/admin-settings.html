@@ -116,6 +116,47 @@
 </form>
 
 <div class="border rounded p-3 mb-4">
+  <h5>{{ 'Test the mail' | t }}</h5>
+  <p class="text-muted small">
+    {{ 'Send a test message to make sure the mail settings work. Gmail needs an
+    app password: smtp.gmail.com, port 587.' | t }}
+  </p>
+  <div class="row g-2 align-items-end">
+    <div class="col-md-6">
+      <input
+        class="form-control"
+        type="email"
+        [(ngModel)]="mailTo"
+        [ngModelOptions]="{ standalone: true }"
+        [attr.placeholder]="'you@example.com' | t"
+        [attr.aria-label]="'Send the test to' | t"
+      />
+    </div>
+    <div class="col-md-4">
+      <button
+        class="btn btn-primary"
+        type="button"
+        [disabled]="mailSending"
+        (click)="sendTestMail()"
+      >
+        {{ (mailSending ? 'Sending...' : 'Send a test message') | t }}
+      </button>
+    </div>
+  </div>
+  @if(mailMessage){
+  <div
+    class="alert mt-2 mb-0"
+    [class.alert-success]="mailOk"
+    [class.alert-danger]="!mailOk"
+    role="status"
+  >
+    {{ mailMessage | t: { to: mailSentTo, host: mailSentHost } }}
+    @if(mailDetail){<span class="d-block small">{{ mailDetail }}</span>}
+  </div>
+  }
+</div>
+
+<div class="border rounded p-3 mb-4">
   <h5>{{ 'Return window' | t }}</h5>
   <p class="text-muted small">
     {{ 'How many days after the delivery a customer can ask to return an order.

@@ -7,6 +7,7 @@ const asyncError = require("../utils/catchAsync.util");
 const Product = require("../models/product.model");
 const Return = require("../models/return.model");
 const SearchHistory = require("../models/searchhistory.model");
+const { record } = require("../utils/audit.util");
 
 exports.getDashboard = asyncError(async (req, res) => {
   const LIST_MAX = 50;
@@ -387,4 +388,20 @@ exports.getSearchReport = asyncError(async (req, res) => {
         })),
       },
     });
+});
+
+exports.sendTestMail = asyncError(async (req, res) => {
+  const mail = require("../utils/mail.util");
+  const to = String(req.body.to || req.user.email || "").trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(to)) {
+    throw new AppError("write a valid email address to send the test to", 400);
+  }
+  const result = await mail.sendTest({ to });
+  await record(req.user, {
+    action: "MAIL_TEST_SENT",
+    entity: "Setting",
+    entityName: "smtp",
+    to,
+  });
+  res.status(200).json({ message: "test message sent", data: result });
 });

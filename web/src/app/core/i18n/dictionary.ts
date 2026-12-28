@@ -1101,4 +1101,18 @@ export const DICTIONARY: Record<string, Entry> = {
   "the payment was cancelled": { ar: "الدفع اتلغى" },
   "waiting for the payment": { ar: "مستنيين الدفع" },
   "you pay when it arrives": { ar: "بتدفع لما يوصلك" },
+
+  // ---- mail ----
+  "Send a test message": { ar: "ابعت رسالة تجربة" },
+  "Test message sent to {to} from {host}.": {
+    ar: "وصلت رسالة التجربة على {to} من {host}.",
+  },
+  "Could not send the test message": { ar: "مقدرتش أبعت رسالة التجربة" },
+  "Send a test message to make sure the mail settings work. Gmail needs an app password: smtp.gmail.com, port 587.":
+    {
+      ar: "ابعت رسالة تجربة عشان تتأكد إن إعدادات الإيميل شغالة. جيميل محتاج App Password: smtp.gmail.com وبورت 587.",
+    },
+  "Send the test to": { ar: "ابعت التجربة على" },
+  "Test the mail": { ar: "جرّب الإيميل" },
+  "you@example.com": { ar: "you@example.com" },
 };

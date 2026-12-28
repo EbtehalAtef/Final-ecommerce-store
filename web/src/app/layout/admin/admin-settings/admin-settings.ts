@@ -9,6 +9,7 @@ import { environment } from "../../../../environments/environment";
 import { AdminService } from "../../../core/services/admin-service";
 import { ContentService } from "../../../core/services/content-service";
 import { IStore } from "../../../core/models/content.model";
+import { AuthService } from "../../../core/services/auth-service";
 import { TPipe } from "../../../core/i18n/t.pipe";
 
 @Component({
@@ -55,9 +56,18 @@ export class AdminSettings implements OnInit {
   });
   private _admin = inject(AdminService);
   private _content = inject(ContentService);
+  mailTo = "";
+  mailSending = false;
+  mailMessage = "";
+  mailDetail = "";
+  mailSentTo = "";
+  mailSentHost = "";
+  mailOk = false;
+  private _auth = inject(AuthService);
   private _cdr = inject(ChangeDetectorRef);
 
   ngOnInit(): void {
+    this.mailTo = this._auth.user?.email || "";
     this.load();
     this.loadWindow();
   }
@@ -109,6 +119,33 @@ export class AdminSettings implements OnInit {
           this._cdr.detectChanges();
         },
       });
+  }
+
+  sendTestMail() {
+    if (this.mailSending) {
+      return;
+    }
+    this.mailMessage = "";
+    this.mailDetail = "";
+    this.mailSending = true;
+    this._admin.add("/admin/mail-test", { to: this.mailTo }).subscribe({
+      next: (res) => {
+        this.mailSending = false;
+        this.mailOk = true;
+        const data = (res as { data?: { host?: string; to?: string } }).data;
+        this.mailSentTo = (data && data.to) || this.mailTo;
+        this.mailSentHost = (data && data.host) || "";
+        this.mailMessage = "Test message sent to {to} from {host}.";
+        this._cdr.detectChanges();
+      },
+      error: (err) => {
+        this.mailSending = false;
+        this.mailOk = false;
+        this.mailMessage = "Could not send the test message";
+        this.mailDetail = err.error?.error || "";
+        this._cdr.detectChanges();
+      },
+    });
   }
 
   load() {

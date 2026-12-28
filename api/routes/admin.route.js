@@ -2,6 +2,7 @@ const {
   getDashboard,
   getSalesReport,
   getSearchReport,
+  sendTestMail,
 } = require("../controllers/admin.controller");
 const { getAuditLog } = require("../controllers/audit.controller");
 const {
@@ -30,6 +31,7 @@ router.get(
   authorize("admin"),
   productsCsv,
 );
+router.post("/mail-test", authenticate, authorize("admin"), sendTestMail);
 router.post("/create-backup", authenticate, authorize("admin"), createBackup);
 router.put("/restore", authenticate, authorize("admin"), restoreDB);
 module.exports = router;
