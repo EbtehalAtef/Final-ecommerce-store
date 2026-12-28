@@ -99,6 +99,13 @@ export class ShopService {
     );
   }
 
+  giftCardBalance(code: string) {
+    return this._http.post<{
+      message: string;
+      data: { code: string; balance: number };
+    }>(this.apiURL + "/giftcard/check", { code });
+  }
+
   loyaltySettings() {
     return this._http.get<{
       message: string;
@@ -215,6 +222,7 @@ export class ShopService {
     walletType?: string;
     walletReference?: string;
     couponCode?: string;
+    giftCardCode?: string;
   }) {
     return this._http.post<{ message: string; data: IOrder }>(
       this.apiURL + "/order/guest",

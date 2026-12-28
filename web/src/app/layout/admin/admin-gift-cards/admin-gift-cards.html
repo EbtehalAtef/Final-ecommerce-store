@@ -1,0 +1,103 @@
+<h4 class="mb-3">{{ 'Gift cards' | t }}</h4>
+
+<div class="border rounded p-3 mb-4">
+  <h5 class="h6">{{ 'Make a new card' | t }}</h5>
+  <div class="row g-2 align-items-end">
+    <div class="col-md-3">
+      <label class="form-label small" for="gift-amount"
+        >{{ 'Amount' | t }}</label
+      >
+      <input
+        id="gift-amount"
+        class="form-control"
+        type="number"
+        min="1"
+        [(ngModel)]="amount"
+      />
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small" for="gift-expiry"
+        >{{ 'Last day (optional)' | t }}</label
+      >
+      <input
+        id="gift-expiry"
+        class="form-control"
+        type="date"
+        [(ngModel)]="expiresAt"
+      />
+    </div>
+    <div class="col-md-4">
+      <label class="form-label small" for="gift-note"
+        >{{ 'A note (optional)' | t }}</label
+      >
+      <input
+        id="gift-note"
+        class="form-control"
+        [(ngModel)]="note"
+        maxlength="200"
+      />
+    </div>
+    <div class="col-md-2">
+      <button
+        class="btn btn-primary w-100"
+        type="button"
+        [disabled]="busy"
+        (click)="create()"
+      >
+        {{ (busy ? 'Saving...' : 'Make it') | t }}
+      </button>
+    </div>
+  </div>
+</div>
+
+@if(message){
+<div class="alert alert-danger" role="alert">{{ message }}</div>
+} @if(okMessage){
+<div class="alert alert-success" role="status">{{ okMessage }}</div>
+} @if(loading){
+<p class="text-muted">{{ 'Loading...' | t }}</p>
+} @else if(cards.length == 0){
+<p class="text-muted">{{ 'No gift cards yet.' | t }}</p>
+} @else{
+<div class="table-responsive">
+  <table class="table table-sm align-middle">
+    <thead>
+      <tr>
+        <th>{{ 'Code' | t }}</th>
+        <th>{{ 'Amount' | t }}</th>
+        <th>{{ 'Left on it' | t }}</th>
+        <th>{{ 'Created' | t }}</th>
+        <th>{{ 'Last day' | t }}</th>
+        <th>{{ 'On or off' | t }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for(card of cards; track card._id){
+      <tr>
+        <td dir="ltr">{{ card.code }}</td>
+        <td dir="ltr">{{ card.amount }}</td>
+        <td dir="ltr">{{ card.balance }}</td>
+        <td>{{ date(card.createdAt) }}</td>
+        <td>{{ card.expiresAt ? date(card.expiresAt) : '-' }}</td>
+        <td>
+          <button
+            class="btn btn-sm"
+            [class.btn-success]="card.isActive"
+            [class.btn-outline-secondary]="!card.isActive"
+            type="button"
+            (click)="toggle(card)"
+          >
+            {{ (card.isActive ? 'On' : 'Off') | t }}
+          </button>
+        </td>
+      </tr>
+      }
+    </tbody>
+  </table>
+</div>
+<app-pager
+  [page]="page"
+  [pages]="pages"
+  (pageChange)="changePage($event)"
+></app-pager>
+}

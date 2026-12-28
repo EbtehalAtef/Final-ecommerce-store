@@ -83,6 +83,10 @@ export class Cart implements OnInit {
     minRedeem: 0,
   };
   pointsToUse = 0;
+  giftCardCode = "";
+  giftCardBalance = 0;
+  giftCardMsg = "";
+  giftCardBusy = false;
   guestPlacing = false;
   guestError = "";
   guestDoneId = "";
@@ -190,6 +194,58 @@ export class Cart implements OnInit {
       this.myPoints,
       Math.floor(room / this.loyalty.valuePerPoint),
     );
+  }
+
+  get giftCardAmount() {
+    if (!this.giftCardCode || this.giftCardBalance <= 0) {
+      return 0;
+    }
+    const base =
+      (this.quote ? this.quote.finalTotal : this.grandTotal) +
+      this.shippingFee -
+      this.pointsDiscount;
+    return Math.max(0, Math.min(this.giftCardBalance, base));
+  }
+
+  setGiftCardCode(event: Event) {
+    this.giftCardCode = (event.target as HTMLInputElement).value;
+  }
+
+  applyGiftCard() {
+    if (this.giftCardBusy) {
+      return;
+    }
+    const code = String(this.giftCardCode || "")
+      .trim()
+      .toUpperCase();
+    if (!code) {
+      this.giftCardMsg = "Write the gift card code first.";
+      return;
+    }
+    this.giftCardBusy = true;
+    this.giftCardMsg = "";
+    this._shop.giftCardBalance(code).subscribe({
+      next: (res) => {
+        this.giftCardBusy = false;
+        this.giftCardCode = res.data.code;
+        this.giftCardBalance = res.data.balance;
+        this.giftCardMsg = "";
+        this._cdr.detectChanges();
+      },
+      error: (err) => {
+        this.giftCardBusy = false;
+        this.giftCardBalance = 0;
+        this.giftCardMsg = err.error?.error || "could not use this card";
+        this._cdr.detectChanges();
+      },
+    });
+  }
+
+  clearGiftCard() {
+    this.giftCardCode = "";
+    this.giftCardBalance = 0;
+    this.giftCardMsg = "";
+    this._cdr.detectChanges();
   }
 
   get pointsDiscount() {
@@ -323,6 +379,7 @@ export class Cart implements OnInit {
         walletType: String(this.checkoutForm.value.walletType || ""),
         walletReference: String(this.checkoutForm.value.walletReference || ""),
         couponCode: this.appliedCode || "",
+        giftCardCode: this.giftCardCode || undefined,
       })
       .subscribe({
         next: (res) => {
@@ -963,7 +1020,10 @@ export class Cart implements OnInit {
   get shownFinal() {
     const base = this.quote ? this.quote.finalTotal : this.grandTotal;
     return (
-      Math.round((base + this.shippingFee - this.pointsDiscount) * 100) / 100
+      Math.round(
+        (base + this.shippingFee - this.pointsDiscount - this.giftCardAmount) *
+          100,
+      ) / 100
     );
   }
 

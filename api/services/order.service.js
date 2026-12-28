@@ -33,6 +33,7 @@ const variantsUtil = require("../utils/variants.util");
 const paymob = require("./paymob.service");
 const shippingConfig = require("../config/shipping");
 const loyaltyConfig = require("../config/loyalty");
+const giftCardService = require("./giftcard.service");
 const { paymob: paymobSettings, cardEnabled } = require("../config/payment");
 
 const round2 = (n) => Math.round(n * 100) / 100;
@@ -470,8 +471,30 @@ const checkout = async ({ user, body, key }) => {
           throw stopCheckout(400, "you do not have that many points");
         }
       }
+      const orderId = new mongoose.Types.ObjectId();
+      let giftCardCode = "";
+      let giftCardAmount = 0;
+      const wantedCard = String((body && body.giftCardCode) || "").trim();
+      if (wantedCard) {
+        const remaining = round2(
+          price.grandTotal - discount + shippingFee - pointsDiscount,
+        );
+        const applied = await giftCardService.applyToOrder({
+          code: wantedCard,
+          orderTotal: remaining,
+          orderId: String(orderId),
+          userId,
+          session,
+        });
+        giftCardAmount = applied.amount;
+        giftCardCode = applied.card ? applied.card.code : "";
+      }
       const finalTotal = round2(
-        price.grandTotal - discount + shippingFee - pointsDiscount,
+        price.grandTotal -
+          discount +
+          shippingFee -
+          pointsDiscount -
+          giftCardAmount,
       );
       const lineSub = items.map((i) => Math.round(i.price * i.quantity * 100));
       const taxParts = splitMoney(Math.round(price.tax * 100), lineSub);
@@ -512,6 +535,7 @@ const checkout = async ({ user, body, key }) => {
       const created = await Order.create(
         [
           {
+            _id: orderId,
             user: userId,
             items: snapshot,
             addressId: String(myAddress._id),
@@ -525,6 +549,8 @@ const checkout = async ({ user, body, key }) => {
             couponCode: quoted.coupon ? quoted.coupon.code : "",
             pointsUsed: pointsToUse,
             pointsDiscount,
+            giftCardCode,
+            giftCardAmount,
             promotionSaving: automatic.discount,
             bundleSaving,
             total: finalTotal,
@@ -1413,7 +1439,25 @@ const guestCheckout = async ({ body, key }) => {
     if (discount > price.grandTotal) {
       discount = price.grandTotal;
     }
-    const finalTotal = round2(price.grandTotal - discount + shipQuote.fee);
+    const orderId = new mongoose.Types.ObjectId();
+    let giftCardCode = "";
+    let giftCardAmount = 0;
+    const wantedCard = String((body && body.giftCardCode) || "").trim();
+    if (wantedCard) {
+      const remaining = round2(price.grandTotal - discount + shipQuote.fee);
+      const applied = await giftCardService.applyToOrder({
+        code: wantedCard,
+        orderTotal: remaining,
+        orderId: String(orderId),
+        userId: "",
+        session,
+      });
+      giftCardAmount = applied.amount;
+      giftCardCode = applied.card ? applied.card.code : "";
+    }
+    const finalTotal = round2(
+      price.grandTotal - discount + shipQuote.fee - giftCardAmount,
+    );
     if (round2(expectedTotal) !== finalTotal) {
       throw stopCheckout(409, "the total changed, please check the new total", {
         currentTotal: finalTotal,
@@ -1451,6 +1495,7 @@ const guestCheckout = async ({ body, key }) => {
     const created = await Order.create(
       [
         {
+          _id: orderId,
           user: "",
           guestName: name,
           guestEmail: email,
@@ -1471,6 +1516,8 @@ const guestCheckout = async ({ body, key }) => {
           tax: price.tax,
           discount,
           couponCode: quoted.coupon ? quoted.coupon.code : "",
+          giftCardCode,
+          giftCardAmount,
           promotionSaving: automatic.discount,
           bundleSaving: 0,
           total: finalTotal,

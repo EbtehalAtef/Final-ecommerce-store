@@ -230,6 +230,11 @@
       <p class="summary-note">
         {{ 'The shipping is calculated after you choose the address' | t }}
       </p>
+      } @if(giftCardAmount > 0){
+      <div class="summary-row">
+        <span>{{ 'Gift card' | t }}</span>
+        <span dir="ltr">-{{ giftCardAmount }} {{ 'EGP' | t }}</span>
+      </div>
       } @if(pointsDiscount > 0){
       <div class="summary-row">
         <span>{{ 'Points used ({n})' | t: { n: pointsToUse } }}</span>
@@ -275,6 +280,44 @@
         </form>
       </div>
       }
+
+      <div class="checkout-block">
+        <h3>{{ 'Gift card' | t }}</h3>
+        <div class="d-flex gap-2">
+          <input
+            class="form-control"
+            dir="ltr"
+            [value]="giftCardCode"
+            (input)="setGiftCardCode($event)"
+            [attr.placeholder]="'GC-XXXX-XXXX'"
+            [attr.aria-label]="'Gift card code' | t"
+          />
+          <button
+            class="btn btn-outline-primary btn-sm"
+            type="button"
+            [disabled]="giftCardBusy"
+            (click)="applyGiftCard()"
+          >
+            {{ 'Use it' | t }}
+          </button>
+        </div>
+        @if(giftCardMsg){
+        <div class="alert alert-warning mt-2 mb-0" role="status">
+          {{ giftCardMsg | t }}
+        </div>
+        } @if(giftCardBalance > 0){
+        <p class="form-text mb-0">
+          {{ 'The card has {n} EGP on it.' | t: { n: giftCardBalance } }}
+          <button
+            class="btn btn-link btn-sm p-0"
+            type="button"
+            (click)="clearGiftCard()"
+          >
+            {{ 'Remove the card' | t }}
+          </button>
+        </p>
+        }
+      </div>
 
       <div class="checkout-block">
         <h3>{{ 'Checkout' | t }}</h3>

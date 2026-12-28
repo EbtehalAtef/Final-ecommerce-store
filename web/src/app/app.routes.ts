@@ -323,6 +323,14 @@ export const routes: Routes = [
             title: "Delete message - Admin",
           },
           {
+            path: "gift-cards",
+            loadComponent: () =>
+              import("./layout/admin/admin-gift-cards/admin-gift-cards").then(
+                (m) => m.AdminGiftCards,
+              ),
+            title: "Gift cards",
+          },
+          {
             path: "questions",
             loadComponent: () =>
               import("./layout/admin/admin-questions/admin-questions").then(

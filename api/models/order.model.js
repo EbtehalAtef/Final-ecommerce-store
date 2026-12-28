@@ -66,6 +66,8 @@ const orderSchema = new mongoose.Schema(
     pointsUsed: { type: Number, default: 0, min: 0 },
     pointsDiscount: { type: Number, default: 0, min: 0 },
     pointsEarned: { type: Number, default: 0, min: 0 },
+    giftCardCode: { type: String, default: "" },
+    giftCardAmount: { type: Number, default: 0, min: 0 },
     promotionSaving: { type: Number, default: 0, min: 0 },
     bundleSaving: { type: Number, default: 0, min: 0 },
     total: { type: Number, required: true, min: 0 },
