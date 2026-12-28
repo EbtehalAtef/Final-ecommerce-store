@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node index.js",
     "dev": "nodemon index.js",
-    "db:init": "node initReplicaSet.js"
+    "db:init": "node initReplicaSet.js",
+    "test": "node --test test/*.test.js"
   },
   "keywords": [],
   "author": "",

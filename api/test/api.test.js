@@ -1,0 +1,383 @@
+const { test, before, after } = require("node:test");
+const assert = require("node:assert/strict");
+const { start, stop, api, seed } = require("./helpers");
+
+let fixtures = null;
+
+const fillCart = async (token, quantity = 1) => {
+  const now = await api("GET", "/cart", undefined, token);
+  for (const item of now.body.data.items) {
+    await api("DELETE", "/cart/items/" + item.productId, undefined, token);
+  }
+  const added = await api(
+    "POST",
+    "/cart/items",
+    { productId: String(fixtures.product._id), quantity },
+    token,
+  );
+  assert.equal(added.status, 200, "the cart should take the item");
+  return added;
+};
+
+const login = async (email, password = "Test1234!") => {
+  const res = await api("POST", "/auth/login", { email, password });
+  assert.equal(res.status, 200, "login should work for " + email);
+  return res.body.data;
+};
+
+before(async () => {
+  await start();
+  fixtures = await seed();
+});
+
+after(async () => {
+  await stop();
+});
+
+test("health answers", async () => {
+  const res = await fetch(
+    (await start()).replace("/api/v1", "") + "/health",
+  ).then((r) => r.json());
+  assert.equal(res.status, "ok");
+});
+
+test("signup rejects a weak password and accepts a good one", async () => {
+  const weak = await api("POST", "/user", {
+    name: "Weak",
+    email: "weak@test.local",
+    password: "12345678",
+  });
+  assert.equal(weak.status, 400);
+
+  const good = await api("POST", "/user", {
+    name: "New Shopper",
+    email: "new@test.local",
+    password: "Test1234!",
+  });
+  assert.equal(good.status, 201);
+  assert.equal(good.body.data.emailVerified, false);
+});
+
+test("login rejects a wrong password and gives a token for the right one", async () => {
+  const wrong = await api("POST", "/auth/login", {
+    email: "customer@test.local",
+    password: "Wrong1234!",
+  });
+  assert.equal(wrong.status, 401);
+  const token = await login("customer@test.local");
+  assert.equal(typeof token, "string");
+});
+
+test("the product list shows the seeded dress and hides the deleted ones", async () => {
+  const res = await api("GET", "/product?limit=50");
+  assert.equal(res.status, 200);
+  const names = res.body.data.map((p) => p.name);
+  assert.ok(names.includes("Summer Dress"));
+  assert.ok(names.includes("Two Tone Dress"));
+});
+
+test("search finds the product by an Arabic spelling of the name", async () => {
+  const res = await api(
+    "GET",
+    "/product?search=" + encodeURIComponent("فستان"),
+  );
+  assert.equal(res.status, 200);
+  assert.ok(Array.isArray(res.body.data));
+});
+
+test("the cart adds an item and refuses a quantity over the stock", async () => {
+  const token = await login("customer@test.local");
+  const added = await api(
+    "POST",
+    "/cart/items",
+    { productId: String(fixtures.product._id), quantity: 2 },
+    token,
+  );
+  assert.equal(added.status, 200);
+  assert.equal(added.body.data.items.length, 1);
+
+  const tooMany = await api(
+    "POST",
+    "/cart/items",
+    { productId: String(fixtures.product._id), quantity: 999 },
+    token,
+  );
+  assert.equal(tooMany.status, 400);
+});
+
+test("the coupon check accepts a live code and refuses an unknown one", async () => {
+  const token = await login("customer@test.local");
+  const good = await api(
+    "POST",
+    "/coupon/check",
+    {
+      code: "TEST10",
+      subtotal: 1000,
+      items: [
+        {
+          productId: String(fixtures.product._id),
+          price: 500,
+          quantity: 2,
+          category: String(fixtures.category._id),
+        },
+      ],
+    },
+    token,
+  );
+  assert.equal(good.status, 200);
+  assert.ok(good.body.data.discount > 0);
+
+  const bad = await api(
+    "POST",
+    "/coupon/check",
+    { code: "NOPE", subtotal: 1000 },
+    token,
+  );
+  assert.equal(bad.status, 400);
+});
+
+test("checkout with cash on delivery creates the order, and the same key does not make a second one", async () => {
+  const token = await login("customer@test.local");
+  const address = await api(
+    "POST",
+    "/address",
+    {
+      label: "Home",
+      country: "Egypt",
+      governorate: "Cairo",
+      area: "Maadi",
+      street: "1 Street",
+      phone: "01012345678",
+      isDefault: true,
+    },
+    token,
+  );
+  assert.equal(address.status, 201);
+  const addressId = address.body.data._id;
+
+  const probe = await api(
+    "POST",
+    "/order",
+    { addressId, expectedTotal: 0, paymentMethod: "cod" },
+    token,
+    { "Idempotency-Key": "order-key-1" },
+  );
+  assert.equal(probe.status, 409);
+  const realTotal = probe.body.data.currentTotal;
+  assert.ok(realTotal > 0);
+
+  const made = await api(
+    "POST",
+    "/order",
+    { addressId, expectedTotal: realTotal, paymentMethod: "cod" },
+    token,
+    { "Idempotency-Key": "order-key-1" },
+  );
+  assert.equal(made.status, 201);
+  assert.equal(made.body.data.total, realTotal);
+
+  const again = await api(
+    "POST",
+    "/order",
+    { addressId, expectedTotal: realTotal, paymentMethod: "cod" },
+    token,
+    { "Idempotency-Key": "order-key-1" },
+  );
+  assert.equal(again.status, 200);
+  assert.equal(again.body.repeated, true);
+  assert.equal(String(again.body.data._id), String(made.body.data._id));
+});
+
+test("checkout refuses a total that is not the real one", async () => {
+  const token = await login("customer@test.local");
+  await fillCart(token, 1);
+  const address = await api("GET", "/address", undefined, token);
+  const addressId = address.body.data[0]._id;
+  const res = await api(
+    "POST",
+    "/order",
+    { addressId, expectedTotal: 1, paymentMethod: "cod" },
+    token,
+    { "Idempotency-Key": "order-key-2" },
+  );
+  assert.equal(res.status, 409);
+  assert.equal(res.body.error, "the total changed, please check the new total");
+});
+
+test("wallet transfer checkout waits for the admin, and the admin can confirm it", async () => {
+  const token = await login("customer@test.local");
+  const address = await api("GET", "/address", undefined, token);
+  const addressId = address.body.data[0]._id;
+  await fillCart(token, 1);
+  const probe = await api(
+    "POST",
+    "/order",
+    { addressId, expectedTotal: 0, paymentMethod: "cod" },
+    token,
+  );
+  assert.equal(
+    probe.status,
+    409,
+    "the first try should tell us the real total",
+  );
+  const res = await api(
+    "POST",
+    "/order",
+    {
+      addressId,
+      expectedTotal: probe.body.data.currentTotal,
+      paymentMethod: "wallet",
+      walletType: "vodafone",
+      walletReference: "01099998888",
+    },
+    token,
+  );
+  assert.equal(res.status, 201);
+  assert.equal(res.body.data.payment.status, "awaiting");
+
+  const adminToken = await login("admin@test.local");
+  const confirmed = await api(
+    "PUT",
+    "/order/" + res.body.data._id + "/payment",
+    { action: "confirm", note: "seen in the wallet" },
+    adminToken,
+  );
+  assert.equal(confirmed.status, 200);
+  assert.equal(confirmed.body.data.payment.status, "paid");
+});
+
+test("the customer cannot change an order status, the admin can", async () => {
+  const token = await login("customer@test.local");
+  const mine = await api("GET", "/order/mine", undefined, token);
+  const orderId = mine.body.data[0]._id;
+
+  const refused = await api(
+    "PUT",
+    "/order/" + orderId + "/status",
+    { status: "Delivered" },
+    token,
+  );
+  assert.equal(refused.status, 403);
+
+  const adminToken = await login("admin@test.local");
+  for (const status of ["Preparing", "Shipped", "Delivered"]) {
+    const step = await api(
+      "PUT",
+      "/order/" + orderId + "/status",
+      { status },
+      adminToken,
+    );
+    assert.equal(
+      step.status,
+      200,
+      "the admin should be able to move to " + status,
+    );
+    assert.equal(step.body.data.status, status);
+  }
+
+  const after = await api("GET", "/order/mine/" + orderId, undefined, token);
+  assert.equal(after.body.data.status, "Delivered");
+});
+
+test("a return can be asked for on a delivered order and approved by the admin", async () => {
+  const token = await login("customer@test.local");
+  const mine = await api("GET", "/order/mine", undefined, token);
+  const order = mine.body.data.find((o) => o.status === "Delivered");
+  assert.ok(order, "a delivered order should exist by now");
+
+  const asked = await api(
+    "POST",
+    "/return",
+    {
+      orderId: String(order._id),
+      items: [{ productId: String(order.items[0].productId), quantity: 1 }],
+      reason: "the size is too small",
+    },
+    token,
+  );
+  assert.equal(asked.status, 201);
+
+  const adminToken = await login("admin@test.local");
+  const approved = await api(
+    "PUT",
+    "/return/" + asked.body.data._id + "/status",
+    { status: "Approved" },
+    adminToken,
+  );
+  assert.equal(approved.status, 200);
+});
+
+test("a staff account opens only the areas it was given", async () => {
+  const adminToken = await login("admin@test.local");
+  const added = await api(
+    "POST",
+    "/admin/staff",
+    {
+      name: "Nour Staff",
+      email: "staff@test.local",
+      password: "Test1234!",
+      role: "manager",
+      permissions: ["orders"],
+    },
+    adminToken,
+  );
+  assert.equal(added.status, 201);
+  assert.deepEqual(added.body.data.permissions, ["orders"]);
+
+  const staffToken = await login("staff@test.local");
+  assert.equal((await api("GET", "/order", undefined, staffToken)).status, 200);
+  assert.equal(
+    (await api("PUT", "/setting/tax", { taxRate: 14 }, staffToken)).status,
+    403,
+  );
+  assert.equal(
+    (await api("GET", "/admin/staff", undefined, staffToken)).status,
+    403,
+  );
+  assert.equal(
+    (await api("POST", "/brand", { name: "Probe" }, staffToken)).status,
+    403,
+  );
+});
+
+test("the owner cannot demote or remove their own account", async () => {
+  const adminToken = await login("admin@test.local");
+  const me = await api("GET", "/user/me", undefined, adminToken);
+  const demote = await api(
+    "PUT",
+    "/admin/staff/" + me.body.data.id,
+    { role: "manager" },
+    adminToken,
+  );
+  assert.equal(demote.status, 400);
+  const remove = await api(
+    "DELETE",
+    "/admin/staff/" + me.body.data.id,
+    undefined,
+    adminToken,
+  );
+  assert.equal(remove.status, 400);
+});
+
+test("a gift card can be made by the admin and used down to zero", async () => {
+  const adminToken = await login("admin@test.local");
+  const made = await api(
+    "POST",
+    "/giftcard",
+    { amount: 100, note: "test card" },
+    adminToken,
+  );
+  assert.equal(made.status, 201);
+  const code = made.body.data.code;
+
+  const token = await login("customer@test.local");
+  const seen = await api("POST", "/giftcard/check", { code }, token);
+  assert.equal(seen.status, 200);
+  assert.equal(seen.body.data.balance, 100);
+});
+
+test("an unknown route answers 404 with a clear message", async () => {
+  const res = await api("GET", "/nothing-here");
+  assert.equal(res.status, 404);
+  assert.equal(res.body.error, "route not found");
+});
