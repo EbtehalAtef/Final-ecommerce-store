@@ -157,6 +157,44 @@
 </div>
 
 <div class="border rounded p-3 mb-4">
+  <h5>{{ 'Reminder for a full bag' | t }}</h5>
+  <p class="text-muted small">
+    {{ 'When a customer puts pieces in the bag and does not finish the order, we
+    send one email after this many hours.' | t }}
+  </p>
+  <div class="d-flex gap-2 align-items-end">
+    <div>
+      <label class="form-label small" for="cart-hours">{{ 'Hours' | t }}</label>
+      <input
+        id="cart-hours"
+        class="form-control"
+        type="number"
+        min="1"
+        max="72"
+        [(ngModel)]="cartHours"
+      />
+    </div>
+    <button
+      class="btn btn-primary"
+      type="button"
+      [disabled]="cartSaving"
+      (click)="saveCartReminder()"
+    >
+      {{ (cartSaving ? 'Saving...' : 'Save') | t }}
+    </button>
+  </div>
+  @if(cartSaved){
+  <div class="alert alert-success mt-2 mb-0" role="status">
+    {{ cartSaved | t }}
+  </div>
+  } @if(cartProblem){
+  <div class="alert alert-danger mt-2 mb-0" role="status">
+    {{ cartProblem }}
+  </div>
+  }
+</div>
+
+<div class="border rounded p-3 mb-4">
   <h5>{{ 'Size guide' | t }}</h5>
   <p class="text-muted small">
     {{ 'The table the customer sees on the product page when the piece has

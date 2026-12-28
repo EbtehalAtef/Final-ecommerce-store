@@ -1233,4 +1233,10 @@ export const DICTIONARY: Record<string, Entry> = {
     ar: "الشحن {fee} ج.م، والتوصيل من {from} لـ {to} يوم",
   },
   "Keep shopping": { ar: "كملي تسوق" },
+  "Reminder for a full bag": { ar: "تنبيه للسلة المليانة" },
+  "When a customer puts pieces in the bag and does not finish the order, we send one email after this many hours.":
+    {
+      ar: "لما العميل يحط قطع في السلة وميكملش الطلب، بنبعت إيميل واحد بعد عدد الساعات ده.",
+    },
+  Hours: { ar: "ساعات" },
 };

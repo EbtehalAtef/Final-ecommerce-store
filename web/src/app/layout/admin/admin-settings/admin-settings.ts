@@ -94,6 +94,10 @@ export class AdminSettings implements OnInit {
   sizeSaving = false;
   sizeSaved = "";
   sizeProblem = "";
+  cartHours: number | null = null;
+  cartSaving = false;
+  cartSaved = "";
+  cartProblem = "";
   private _auth = inject(AuthService);
   private _cdr = inject(ChangeDetectorRef);
 
@@ -104,6 +108,49 @@ export class AdminSettings implements OnInit {
     this.loadShipping();
     this.loadWallet();
     this.loadSizeGuide();
+    this.loadCartReminder();
+  }
+
+  loadCartReminder() {
+    this._admin.getOne<{ hours: number }>("/setting/cart-reminder").subscribe({
+      next: (res) => {
+        this.cartHours = res.data.hours;
+        this._cdr.detectChanges();
+      },
+      error: () => {
+        this.cartHours = null;
+      },
+    });
+  }
+
+  saveCartReminder() {
+    if (this.cartSaving || this.cartHours === null) {
+      return;
+    }
+    this.cartSaved = "";
+    this.cartProblem = "";
+    const typed = Number(this.cartHours);
+    if (!Number.isInteger(typed) || typed < 1 || typed > 72) {
+      this.cartProblem = "Write a whole number of hours from 1 to 72.";
+      this._cdr.detectChanges();
+      return;
+    }
+    this.cartSaving = true;
+    this._admin
+      .update<{ hours: number }>("/setting/cart-reminder", { hours: typed })
+      .subscribe({
+        next: (res) => {
+          this.cartSaving = false;
+          this.cartHours = res.data.hours;
+          this.cartSaved = "Saved.";
+          this._cdr.detectChanges();
+        },
+        error: (err) => {
+          this.cartSaving = false;
+          this.cartProblem = err.error?.error || "could not save it";
+          this._cdr.detectChanges();
+        },
+      });
   }
 
   loadSizeGuide() {

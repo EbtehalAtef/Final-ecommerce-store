@@ -4,6 +4,7 @@ const { maxQuantity } = require("../config/limits");
 const cartSchema = new mongoose.Schema(
   {
     user: { type: String, required: true, unique: true },
+    reminderSentAt: { type: Date, default: null },
     items: [
       {
         productId: { type: String, required: true },

@@ -13,6 +13,7 @@ const cache = require("../utils/memoryCache");
 const shippingConfig = require("../config/shipping");
 const walletConfig = require("../config/wallet");
 const sizeGuideConfig = require("../config/sizeguide");
+const cartReminder = require("../services/cartreminder.service");
 const { record } = require("../utils/audit.util");
 const fs = require("fs");
 const path = require("path");
@@ -357,12 +358,10 @@ exports.setWallet = asyncError(async (req, res) => {
 });
 
 exports.getSizeGuide = asyncError(async (req, res) => {
-  res
-    .status(200)
-    .json({
-      message: "size guide",
-      data: await sizeGuideConfig.getSizeGuide(),
-    });
+  res.status(200).json({
+    message: "size guide",
+    data: await sizeGuideConfig.getSizeGuide(),
+  });
 });
 
 exports.setSizeGuide = asyncError(async (req, res) => {
@@ -374,4 +373,38 @@ exports.setSizeGuide = asyncError(async (req, res) => {
     to: after.rows.length + " sizes",
   });
   res.status(200).json({ message: "size guide saved", data: after });
+});
+
+exports.getCartReminder = asyncError(async (req, res) => {
+  res.status(200).json({
+    message: "abandoned cart reminder",
+    data: { hours: await cartReminder.waitHours() },
+  });
+});
+
+exports.setCartReminder = asyncError(async (req, res) => {
+  const { hours } = req.body;
+  if (
+    typeof hours !== "number" ||
+    !Number.isInteger(hours) ||
+    hours < 1 ||
+    hours > 72
+  ) {
+    throw new AppError("hours must be a whole number from 1 to 72", 400);
+  }
+  await Setting.updateOne(
+    { key: cartReminder.HOURS_KEY },
+    { value: String(hours) },
+    { upsert: true },
+  );
+  await record(req.user, {
+    action: "CART_REMINDER_CHANGED",
+    entity: "Setting",
+    entityName: "abandonedCartHours",
+    to: hours + " hours",
+  });
+  res.status(200).json({
+    message: "abandoned cart reminder saved",
+    data: { hours: await cartReminder.waitHours() },
+  });
 });

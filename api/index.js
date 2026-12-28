@@ -44,6 +44,7 @@ const start = async (_) => {
   try {
     await connectDB();
     require("./services/stocknotice.service").start();
+    require("./services/cartreminder.service").start();
     const app = require("./app");
     const server = app.listen(port, (_) =>
       console.log(`server started at port:${port}`),
