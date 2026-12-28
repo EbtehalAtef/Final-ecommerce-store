@@ -107,6 +107,12 @@
       <span [class.text-danger]="o.payment.status == 'failed'">
         {{ paymentText(o.payment) | t }}
       </span>
+      <a
+        class="btn btn-sm btn-outline-secondary ms-2"
+        [routerLink]="['/orders', o._id, 'invoice']"
+      >
+        {{ 'Invoice' | t }}
+      </a>
       @if(o.payment.method == 'card' && o.payment.status != 'paid' && (o.status
       == 'Pending' || o.status == 'Preparing')){
       <button

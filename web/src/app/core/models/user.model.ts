@@ -47,6 +47,7 @@ export interface IOrderLine {
   name: string;
   quantity: number;
   price: number;
+  lineTotal?: number;
   returnable?: number;
 }
 
@@ -90,6 +91,11 @@ export interface IOrder {
   subtotal?: number;
   taxRate?: number;
   tax?: number;
+  discount?: number;
+  shippingFee?: number;
+  shippingZone?: string;
+  estimatedDeliveryFrom?: string | null;
+  estimatedDeliveryTo?: string | null;
   total: number;
   status: string;
   allowedNext?: string[];

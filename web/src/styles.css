@@ -3148,3 +3148,14 @@ html[lang="ar"] .lbl-ar {
     padding-bottom: calc(20px + 104px);
   }
 }
+
+@media print {
+  app-header,
+  app-footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+  }
+}

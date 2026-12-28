@@ -1,0 +1,131 @@
+<div class="invoice-page">
+  @if(loading){
+  <p class="text-muted">{{ 'Loading...' | t }}</p>
+  } @else if(error){
+  <div class="alert alert-danger">{{ error }}</div>
+  } @else if(order){
+  <div class="invoice-actions no-print">
+    <button class="btn btn-primary" type="button" (click)="print()">
+      {{ 'Print or save as PDF' | t }}
+    </button>
+    <a class="btn btn-link" routerLink="/orders"
+      >{{ 'Back to my orders' | t }}</a
+    >
+  </div>
+
+  <article class="invoice">
+    <header class="invoice-head">
+      <div class="store">
+        @if(logo){
+        <img
+          class="invoice-logo"
+          [src]="logo"
+          [attr.alt]="storeName"
+          (error)="logo = ''"
+        />
+        }
+        <h1>{{ storeName }}</h1>
+        @if(storeAddress){
+        <p class="small">{{ storeAddress }}</p>
+        } @if(storePhone){
+        <p class="small" dir="ltr">{{ storePhone }}</p>
+        } @if(storeEmail){
+        <p class="small" dir="ltr">{{ storeEmail }}</p>
+        }
+      </div>
+      <div class="meta">
+        <h2>{{ 'Invoice' | t }}</h2>
+        <p class="small">
+          <strong>{{ 'Order' | t }}:</strong>
+          <span dir="ltr">#{{ order._id.slice(-6) }}</span>
+        </p>
+        <p class="small">
+          <strong>{{ 'Date' | t }}:</strong> {{ date(order.createdAt) }}
+        </p>
+        <p class="small">
+          <strong>{{ 'Status' | t }}:</strong> {{ order.status | t }}
+        </p>
+      </div>
+    </header>
+
+    <section class="invoice-people">
+      <div>
+        <h3 class="small-title">{{ 'Deliver to' | t }}</h3>
+        <p class="small mb-0">{{ order.addressText }}</p>
+        <p class="small mb-0" dir="ltr">{{ order.phoneSnapshot }}</p>
+      </div>
+      <div>
+        <h3 class="small-title">{{ 'Payment' | t }}</h3>
+        <p class="small mb-0">{{ paymentText(order.payment) | t }}</p>
+        @if(order.shipping?.trackingNumber){
+        <p class="small mb-0">
+          {{ 'Tracking' | t }}:
+          <span dir="ltr">{{ order.shipping?.trackingNumber }}</span>
+        </p>
+        }
+      </div>
+    </section>
+
+    <table class="invoice-table">
+      <thead>
+        <tr>
+          <th>{{ 'Item' | t }}</th>
+          <th>{{ 'Quantity' | t }}</th>
+          <th>{{ 'Price' | t }}</th>
+          <th>{{ 'Line total' | t }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for(line of order.items; track $index){
+        <tr>
+          <td>
+            {{ line.name }} @if(variantText(line)){
+            <span class="text-muted small">({{ variantText(line) }})</span>
+            }
+          </td>
+          <td>{{ line.quantity }}</td>
+          <td dir="ltr">{{ line.price }} {{ 'EGP' | t }}</td>
+          <td dir="ltr">{{ line.lineTotal }} {{ 'EGP' | t }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+
+    <div class="invoice-totals">
+      <div>
+        <span>{{ 'Products' | t }}</span>
+        <span dir="ltr">{{ order.subtotal }} {{ 'EGP' | t }}</span>
+      </div>
+      @if((order.tax || 0) > 0){
+      <div>
+        <span>{{ 'Tax' | t }} ({{ order.taxRate }}%)</span>
+        <span dir="ltr">{{ order.tax }} {{ 'EGP' | t }}</span>
+      </div>
+      } @if((order.discount || 0) > 0){
+      <div>
+        <span>{{ 'Discount' | t }}</span>
+        <span dir="ltr">-{{ order.discount }} {{ 'EGP' | t }}</span>
+      </div>
+      } @if((order.shippingFee || 0) > 0){
+      <div>
+        <span>{{ 'Shipping' | t }}</span>
+        <span dir="ltr">{{ order.shippingFee }} {{ 'EGP' | t }}</span>
+      </div>
+      }
+      <div class="grand">
+        <span>{{ 'Total' | t }}</span>
+        <span dir="ltr">{{ order.total }} {{ 'EGP' | t }}</span>
+      </div>
+    </div>
+
+    <footer class="invoice-foot small">
+      <p class="mb-0">{{ 'Thank you for shopping with us.' | t }}</p>
+      @if(order.estimatedDeliveryTo){
+      <p class="mb-0">
+        {{ 'Expected delivery by' | t }}: {{ date(order.estimatedDeliveryTo) }}
+      </p>
+      }
+    </footer>
+  </article>
+  }
+</div>
