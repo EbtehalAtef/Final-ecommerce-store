@@ -129,7 +129,22 @@
         <option value="false">{{ 'Not available' | t }}</option>
       </select>
     </div>
-    @if(sizesList.length){
+    @if(brandsList.length){
+    <div>
+      <label class="filter-label" for="filter-brand">{{ 'Brand' | t }}</label>
+      <select
+        class="form-select"
+        id="filter-brand"
+        formControlName="brand"
+        [attr.aria-label]="'Brand' | t"
+      >
+        <option value="">{{ 'Any brand' | t }}</option>
+        @for(b of brandsList; track b){
+        <option [value]="b">{{b}}</option>
+        }
+      </select>
+    </div>
+    } @if(sizesList.length){
     <div>
       <label class="filter-label" for="filter-size">{{ 'Size' | t }}</label>
       <select

@@ -255,6 +255,28 @@ const publicProduct = (p, currentSeason) => ({
 });
 exports.publicProduct = publicProduct;
 
+const arabicPattern = (text) => {
+  const escaped = String(text)
+    .trim()
+    .replace(/[\u064B-\u0652\u0640]/g, "")
+    .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  let out = "";
+  for (const ch of escaped) {
+    if (ch === "ا" || ch === "أ" || ch === "إ" || ch === "آ") {
+      out += "[اأإآ]";
+    } else if (ch === "ه" || ch === "ة") {
+      out += "[هة]";
+    } else if (ch === "ي" || ch === "ى") {
+      out += "[يى]";
+    } else if (ch === " ") {
+      out += "\\s+";
+    } else {
+      out += ch;
+    }
+  }
+  return out;
+};
+
 exports.getAllProducts = asyncError(async (req, res) => {
   const {
     search,
@@ -266,6 +288,7 @@ exports.getAllProducts = asyncError(async (req, res) => {
     section,
     size,
     color,
+    brand,
   } = req.query;
   const filter = { isDeleted: false };
   const conditions = [];
@@ -281,6 +304,7 @@ exports.getAllProducts = asyncError(async (req, res) => {
     section,
     size,
     color,
+    brand,
     req.query.page,
     req.query.limit,
   ]) {
@@ -344,13 +368,22 @@ exports.getAllProducts = asyncError(async (req, res) => {
     });
   }
   if (search) {
-    const word = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const pattern = arabicPattern(String(search));
     conditions.push({
       $or: [
-        { name: new RegExp(word, "i") },
-        { desc: new RegExp(word, "i") },
-        { brand: new RegExp(word, "i") },
-        { sku: new RegExp(word, "i") },
+        { name: new RegExp(pattern, "i") },
+        { desc: new RegExp(pattern, "i") },
+        { brand: new RegExp(pattern, "i") },
+        { sku: new RegExp(pattern, "i") },
+      ],
+    });
+  }
+  if (brand) {
+    const myBrand = String(brand).trim();
+    conditions.push({
+      $or: [
+        { brand: new RegExp(arabicPattern(myBrand), "i") },
+        { brandId: myBrand },
       ],
     });
   }
@@ -466,6 +499,27 @@ exports.getAllProducts = asyncError(async (req, res) => {
       .skip(paging.skip)
       .limit(paging.limit);
   }
+  if (search && !req.query.sort) {
+    const wanted = String(search).trim().toLowerCase();
+    const weight = (p) => {
+      const name = String(p.name || "").toLowerCase();
+      if (name === wanted) {
+        return 0;
+      }
+      if (name.startsWith(wanted)) {
+        return 1;
+      }
+      if (name.includes(wanted)) {
+        return 2;
+      }
+      return String(p.brand || "")
+        .toLowerCase()
+        .includes(wanted)
+        ? 3
+        : 4;
+    };
+    myProducts = [...myProducts].sort((a, b) => weight(a) - weight(b));
+  }
   const seasonNow = isAdmin ? null : await getCurrentSeason();
   const data = isAdmin
     ? myProducts
@@ -506,11 +560,28 @@ exports.variantOptions = asyncError(async (req, res) => {
       }
     }
   }
+  const brandFilter = {
+    isDeleted: false,
+    brand: { $nin: ["", null] },
+  };
+  if (!isAdmin) {
+    brandFilter.isAvailable = true;
+    const hidden = await hiddenCategoryIds();
+    if (hidden.length > 0) {
+      brandFilter.category = { $nin: hidden };
+    }
+    const seasonNow = seasonFilter(await getCurrentSeason());
+    if (seasonNow.$or) {
+      brandFilter.$and = [{ $or: seasonNow.$or }];
+    }
+  }
+  const brandRows = await Product.distinct("brand", brandFilter);
   res.status(200).json({
     message: "sizes and colours",
     data: {
       sizes: [...sizes].sort((a, b) => a.localeCompare(b)),
       colors: [...colors].sort((a, b) => a.localeCompare(b)),
+      brands: brandRows.filter(Boolean).sort((a, b) => a.localeCompare(b)),
     },
   });
 });

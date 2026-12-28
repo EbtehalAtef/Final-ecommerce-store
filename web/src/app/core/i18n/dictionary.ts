@@ -1166,4 +1166,5 @@ export const DICTIONARY: Record<string, Entry> = {
   },
   "Save the wallet numbers": { ar: "احفظي أرقام المحافظ" },
   "Wallet numbers saved.": { ar: "أرقام المحافظ اتحفظت." },
+  "Any brand": { ar: "أي ماركة" },
 };

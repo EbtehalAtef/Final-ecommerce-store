@@ -44,6 +44,7 @@ export class Products implements OnInit, OnDestroy {
 
   sizesList: string[] = [];
   colorsList: string[] = [];
+  brandsList: string[] = [];
 
   filterForm = new FormGroup({
     search: new FormControl(""),
@@ -53,6 +54,7 @@ export class Products implements OnInit, OnDestroy {
     available: new FormControl(""),
     size: new FormControl(""),
     color: new FormControl(""),
+    brand: new FormControl(""),
   });
 
   sortControl = new FormControl("");
@@ -91,11 +93,14 @@ export class Products implements OnInit, OnDestroy {
       next: (res) => {
         this.sizesList = res.data.sizes || [];
         this.colorsList = res.data.colors || [];
+        this.brandsList =
+          (res.data as unknown as { brands?: string[] }).brands || [];
         this._cdr.detectChanges();
       },
       error: () => {
         this.sizesList = [];
         this.colorsList = [];
+        this.brandsList = [];
       },
     });
   }
@@ -137,6 +142,7 @@ export class Products implements OnInit, OnDestroy {
       available: text(params["available"]),
       size: text(params["size"]),
       color: text(params["color"]),
+      brand: text(params["brand"]),
     };
     const sort = allowedSorts.includes(text(params["sort"]))
       ? text(params["sort"])
@@ -203,6 +209,7 @@ export class Products implements OnInit, OnDestroy {
         available: text(saved.available),
         size: text(saved.size),
         color: text(saved.color),
+        brand: text(saved.brand),
       });
       const allowedSorts = [
         "createdAt-asc",
@@ -256,6 +263,9 @@ export class Products implements OnInit, OnDestroy {
     }
     if (v.color) {
       filters = filters + "&color=" + encodeURIComponent(v.color);
+    }
+    if (v.brand) {
+      filters = filters + "&brand=" + encodeURIComponent(v.brand);
     }
     if (this.sectionSlug) {
       filters = filters + "&section=" + encodeURIComponent(this.sectionSlug);
@@ -328,7 +338,7 @@ export class Products implements OnInit, OnDestroy {
   }
 
   clearVariants() {
-    this.filterForm.patchValue({ size: "", color: "" });
+    this.filterForm.patchValue({ size: "", color: "", brand: "" });
     this.search();
   }
 
