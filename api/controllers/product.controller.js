@@ -588,6 +588,26 @@ exports.variantOptions = asyncError(async (req, res) => {
   });
 });
 
+exports.watchPrice = asyncError(async (req, res) => {
+  const service = require("../services/pricewatch.service");
+  const data = await service.watch(req.params.id, req.body, req.user);
+  res
+    .status(200)
+    .json({ message: "we will tell you when the price drops", data });
+});
+
+exports.priceWatchState = asyncError(async (req, res) => {
+  const service = require("../services/pricewatch.service");
+  const watching = await service.isWatching(req.params.id, req.user);
+  res.status(200).json({ message: "price alert", data: { watching } });
+});
+
+exports.unwatchPrice = asyncError(async (req, res) => {
+  const service = require("../services/pricewatch.service");
+  const data = await service.unwatch(req.params.id, req.user);
+  res.status(200).json({ message: "price alert stopped", data });
+});
+
 exports.suggestOutfit = asyncError(async (req, res) => {
   const outfit = require("../services/outfit.service");
   const data = await outfit.suggest(req.query);
@@ -1069,6 +1089,15 @@ exports.updateProduct = asyncError(async (req, res) => {
       }
     }
     const updated = await Product.findById(myProduct._id);
+    if (updated && Number(updated.price) < Number(oldPrice)) {
+      require("../services/pricewatch.service")
+        .notifyDrop(updated._id, updated.price)
+        .catch((err) =>
+          require("../utils/logger.util").error(
+            `price drop notice failed: ${err.message}`,
+          ),
+        );
+    }
     res.status(200).json({ message: "product updated", data: updated });
   } catch (err) {
     if (req.file && !saved) {

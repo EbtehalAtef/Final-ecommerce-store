@@ -191,6 +191,7 @@ export class ProductDetails implements OnInit, OnDestroy {
         this.pickFirstVariant();
         this.loadExtras();
         this.loadReviews();
+        this.loadPriceWatch();
         this.saved = this._wishlist.isSaved(this.myProduct._id);
         this.setProductJsonLd();
         this.setPageSeo();
@@ -537,6 +538,76 @@ export class ProductDetails implements OnInit, OnDestroy {
         },
         error: (err) => {
           this.alertDone = err.error?.error || "could not save your request";
+          this._cdr.detectChanges();
+        },
+      });
+  }
+
+  priceWatching = false;
+  priceWatchMsg = "";
+
+  loadPriceWatch() {
+    if (!this.myProduct || !this.auth.isLoggedIn || this.auth.isAdmin) {
+      this.priceWatching = false;
+      return;
+    }
+    this._http
+      .get<{ message: string; data: { watching: boolean } }>(
+        environment.apiURL + "/product/" + this.myProduct._id + "/price-watch",
+      )
+      .subscribe({
+        next: (res) => {
+          this.priceWatching = !!res.data.watching;
+          this._cdr.detectChanges();
+        },
+        error: () => {
+          this.priceWatching = false;
+        },
+      });
+  }
+
+  togglePriceWatch() {
+    if (!this.myProduct) {
+      return;
+    }
+    this.priceWatchMsg = "";
+    if (this.priceWatching) {
+      this._http
+        .delete<{ message: string }>(
+          environment.apiURL +
+            "/product/" +
+            this.myProduct._id +
+            "/price-watch",
+        )
+        .subscribe({
+          next: () => {
+            this.priceWatching = false;
+            this.priceWatchMsg = "The price alert is off.";
+            this._cdr.detectChanges();
+          },
+          error: (err) => {
+            this.priceWatchMsg =
+              err.error?.error || "could not stop the price alert";
+            this._cdr.detectChanges();
+          },
+        });
+      return;
+    }
+    this._http
+      .post<{ message: string }>(
+        environment.apiURL + "/product/" + this.myProduct._id + "/price-watch",
+        {},
+      )
+      .subscribe({
+        next: () => {
+          this.priceWatching = true;
+          this.priceWatchMsg =
+            "We will email you when the price of this piece goes down.";
+          this._cdr.detectChanges();
+        },
+        error: (err) => {
+          this.priceWatchMsg =
+            err.error?.error || "could not save the price alert";
           this._cdr.detectChanges();
         },
       });

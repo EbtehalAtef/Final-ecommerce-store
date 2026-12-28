@@ -69,6 +69,17 @@
       <p class="eyebrow">{{ 'Product' | t }}</p>
       }
       <h1 dir="auto">{{myProduct.name}}</h1>
+      @if((myProduct.ratingCount || 0) > 0){
+      <p class="pd-rating" dir="ltr">
+        <span aria-hidden="true">★</span>
+        <strong>{{ myProduct.ratingAvg }}</strong>
+        <span class="text-muted">({{ myProduct.ratingCount }})</span>
+        <span class="visually-hidden"
+          >{{ 'Rated {avg} out of 5 from {count} reviews' | t: { avg:
+          myProduct.ratingAvg, count: myProduct.ratingCount } }}</span
+        >
+      </p>
+      }
       <p class="pd-desc" dir="auto">{{myProduct.desc}}</p>
 
       <div class="pd-price">
@@ -205,6 +216,21 @@
         </button>
         @if(alertDone){
         <p class="mt-2 mb-0 small">{{alertDone}}</p>
+        }
+      </div>
+      } @if(auth.isLoggedIn && !auth.isAdmin){
+      <div class="panel pd-price-watch">
+        <p class="mb-2 small">{{ 'Tell me if the price goes down.' | t }}</p>
+        <button
+          class="btn btn-outline-primary"
+          type="button"
+          (click)="togglePriceWatch()"
+        >
+          {{ (priceWatching ? 'Stop the price alert' : 'Tell me when the price
+          drops') | t }}
+        </button>
+        @if(priceWatchMsg){
+        <p class="mt-2 mb-0 small">{{ priceWatchMsg | t }}</p>
         }
       </div>
       } @if(bundles.length){

@@ -15,6 +15,7 @@ const notificationSchema = new mongoose.Schema(
         "DAILY_REPORT",
         "BACK_IN_STOCK",
         "PROMOTION",
+        "PRICE_DROP",
       ],
     },
     title: { type: String, required: true },

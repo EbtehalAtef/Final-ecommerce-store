@@ -1185,4 +1185,11 @@ export const DICTIONARY: Record<string, Entry> = {
   "Rated {avg} out of 5 from {count} reviews": {
     ar: "التقييم {avg} من 5 حسب {count} مراجعة",
   },
+  "Tell me if the price goes down.": { ar: "قوليلي لو السعر نزل." },
+  "Tell me when the price drops": { ar: "عرّفيني لو السعر نزل" },
+  "Stop the price alert": { ar: "وقفي تنبيه السعر" },
+  "The price alert is off.": { ar: "تنبيه السعر اتوقف." },
+  "We will email you when the price of this piece goes down.": {
+    ar: "هنبعتلك إيميل أول ما سعر القطعة دي ينزل.",
+  },
 };

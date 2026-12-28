@@ -39,3 +39,14 @@
   cursor: not-allowed;
   text-decoration: line-through;
 }
+.pd-rating {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0.15rem 0 0.6rem;
+  color: #b8860b;
+  font-size: 0.95rem;
+}
+.pd-price-watch {
+  margin-top: 1rem;
+}

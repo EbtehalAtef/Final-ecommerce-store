@@ -4,6 +4,9 @@ const {
   updateProduct,
   deleteProduct,
   relatedProducts,
+  watchPrice,
+  unwatchPrice,
+  priceWatchState,
   getProductBySlug,
   getPriceHistory,
   subscribeStockAlert,
@@ -30,6 +33,9 @@ router.get("/", optionalAuth, getAllProducts);
 router.get("/options", optionalAuth, variantOptions);
 router.get("/outfit", optionalAuth, suggestOutfit);
 router.get("/related/:slug", optionalAuth, relatedProducts);
+router.get("/:id/price-watch", authenticate, priceWatchState);
+router.post("/:id/price-watch", optionalAuth, watchPrice);
+router.delete("/:id/price-watch", authenticate, unwatchPrice);
 router.get("/recently-viewed", optionalAuth, recentlyViewed);
 router.get("/:id/frequently-bought", optionalAuth, frequentlyBought);
 router.get(
