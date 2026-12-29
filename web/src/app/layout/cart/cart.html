@@ -226,6 +226,8 @@
         {{ 'Delivery in {from} to {to} days' | t: { from: shipping.etaFrom, to:
         shipping.etaTo } }}
       </p>
+      } @if(shipping.available === false){
+      <p class="summary-note text-danger">{{ shipping.message }}</p>
       } @if(weightExtra > 0){
       <p class="summary-note">
         {{ 'The weight adds {n} EGP for {kg} kg' | t: { n: weightExtra, kg:
@@ -575,6 +577,21 @@
             formControlName="phone"
             [attr.placeholder]="'Phone number (example +201001234567)' | t"
           />
+          @if(guestCountries.length){
+          <label class="form-label" for="guest-country"
+            >{{ 'Country' | t }}</label
+          >
+          <select
+            id="guest-country"
+            class="form-select mb-1"
+            formControlName="country"
+          >
+            <option value="Egypt">{{ 'Egypt' | t }}</option>
+            @for(c of guestCountries; track c.country){
+            <option [value]="c.country">{{ c.country }}</option>
+            }
+          </select>
+          } @if(guestCountry === 'Egypt'){
           <label class="form-label" for="guest-governorate"
             >{{ 'Governorate' | t }}</label
           >
@@ -588,12 +605,25 @@
             <option [value]="g">{{ g }}</option>
             }
           </select>
-          @if(guestQuote){
+          } @else {
+          <label class="form-label" for="guest-city">{{ 'City' | t }}</label>
+          <input
+            id="guest-city"
+            class="form-control mb-1"
+            formControlName="governorate"
+            maxlength="100"
+          />
+          } @if(guestQuote){
           <p class="form-text mb-1">
             {{ 'Shipping {fee} EGP, delivery in {from} to {to} days' | t: { fee:
             guestQuote.fee, from: guestQuote.etaFrom, to: guestQuote.etaTo } }}
           </p>
-          }
+          @if(guestWeightExtra > 0){
+          <p class="form-text mb-1">
+            {{ 'The weight adds {n} EGP for {kg} kg' | t: { n: guestWeightExtra,
+            kg: totalWeightKg } }}
+          </p>
+          } }
           <label class="form-label" for="guest-area">{{ 'Area' | t }}</label>
           <input
             id="guest-area"

@@ -64,6 +64,10 @@ export class Cart implements OnInit {
     free: boolean;
     weightKg?: number;
     weightExtra?: number;
+    available?: boolean;
+    message?: string;
+    outsideEgypt?: boolean;
+    country?: string;
   } | null = null;
   paymentChoice = "cod";
 
@@ -74,6 +78,7 @@ export class Cart implements OnInit {
     name: new FormControl(""),
     email: new FormControl(""),
     phone: new FormControl(""),
+    country: new FormControl("Egypt"),
     governorate: new FormControl(""),
     area: new FormControl(""),
     street: new FormControl(""),
@@ -87,6 +92,13 @@ export class Cart implements OnInit {
     etaTo: number;
   }[] = [];
   guestFreeOver = 0;
+  guestWeight = { isActive: false, includedKg: 0, perKg: 0, maxFee: 0 };
+  guestCountries: {
+    country: string;
+    fee: number;
+    etaFrom: number;
+    etaTo: number;
+  }[] = [];
   loyalty = {
     isActive: false,
     pointsPer100: 0,
@@ -135,6 +147,7 @@ export class Cart implements OnInit {
       this.loadAddresses();
     } else {
       this.loadGuestGovernorates();
+      this.loadTaxForGuest();
     }
     this.guestForm.controls.governorate.valueChanges.subscribe(() => {
       this._cdr.detectChanges();
@@ -169,7 +182,12 @@ export class Cart implements OnInit {
       return;
     }
     this._shop
-      .shippingQuote(chosen.governorate, this.total, this.totalWeightKg)
+      .shippingQuote(
+        chosen.governorate,
+        this.total,
+        this.totalWeightKg,
+        chosen.country || "",
+      )
       .subscribe({
         next: (res) => {
           this.shipping = res.data;
@@ -316,6 +334,22 @@ export class Cart implements OnInit {
     this._cdr.detectChanges();
   }
 
+  loadTaxForGuest() {
+    this._http
+      .get<{ data: { taxRate: number | null } }>(
+        environment.apiURL + "/setting/tax",
+      )
+      .subscribe({
+        next: (res) => {
+          this.taxRate = Number(res.data.taxRate) || 0;
+          this._cdr.detectChanges();
+        },
+        error: () => {
+          this.taxRate = 0;
+        },
+      });
+  }
+
   loadGuestGovernorates() {
     this._shop.shippingSettings().subscribe({
       next: (res) => {
@@ -327,6 +361,22 @@ export class Cart implements OnInit {
         }));
         this.guestGovernorates = res.data.zones.map((z) => z.governorate);
         this.guestFreeOver = Number(res.data.freeOver) || 0;
+        this.guestWeight = res.data.weight || {
+          isActive: false,
+          includedKg: 0,
+          perKg: 0,
+          maxFee: 0,
+        };
+        const intl = res.data.international;
+        this.guestCountries =
+          intl && intl.isActive
+            ? intl.countries.map((c) => ({
+                country: c.country,
+                fee: c.fee,
+                etaFrom: c.etaFrom,
+                etaTo: c.etaTo,
+              }))
+            : [];
         this._cdr.detectChanges();
       },
       error: () => {
@@ -335,7 +385,44 @@ export class Cart implements OnInit {
     });
   }
 
+  get guestCountry() {
+    return String(this.guestForm.value.country || "Egypt");
+  }
+
+  get guestWeightExtra() {
+    const rules = this.guestWeight;
+    if (!rules || !rules.isActive) {
+      return 0;
+    }
+    const kg = this.totalWeightKg;
+    if (kg <= Number(rules.includedKg || 0)) {
+      return 0;
+    }
+    const extraKilos = Math.ceil(
+      Math.round((kg - Number(rules.includedKg || 0)) * 100) / 100,
+    );
+    let extra = Math.round(extraKilos * Number(rules.perKg || 0) * 100) / 100;
+    const cap = Number(rules.maxFee || 0);
+    if (cap > 0 && extra > cap) {
+      extra = cap;
+    }
+    return extra;
+  }
+
   get guestQuote(): { fee: number; etaFrom: number; etaTo: number } | null {
+    if (this.guestCountry !== "Egypt") {
+      const row = this.guestCountries.find(
+        (c) => c.country === this.guestCountry,
+      );
+      if (!row) {
+        return null;
+      }
+      return {
+        fee: row.fee + this.guestWeightExtra,
+        etaFrom: row.etaFrom,
+        etaTo: row.etaTo,
+      };
+    }
     const governorate = String(this.guestForm.value.governorate || "");
     if (!governorate) {
       return null;
@@ -346,7 +433,7 @@ export class Cart implements OnInit {
     }
     const free = this.guestFreeOver > 0 && this.total >= this.guestFreeOver;
     return {
-      fee: free ? 0 : zone.fee,
+      fee: free ? 0 : zone.fee + this.guestWeightExtra,
       etaFrom: zone.etaFrom,
       etaTo: zone.etaTo,
     };
@@ -415,6 +502,7 @@ export class Cart implements OnInit {
         name: String(v.name || ""),
         email: String(v.email || ""),
         phone: String(v.phone || ""),
+        country: this.guestCountry,
         governorate: String(v.governorate || ""),
         area: String(v.area || ""),
         street: String(v.street || ""),
@@ -677,6 +765,7 @@ export class Cart implements OnInit {
               name: myProduct.name,
               slug: myProduct.slug,
               imgURL: myProduct.imgURL,
+              weight: Number(myProduct.weight || 0),
               quantity: item.quantity,
               priceWhenAdded: item.price,
               currentPrice: myProduct.price,

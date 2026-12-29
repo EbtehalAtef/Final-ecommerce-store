@@ -636,7 +636,11 @@ const checkout = async ({ user, body, key }) => {
         myAddress.governorate,
         price.subtotal,
         round2(weightGrams / 1000),
+        myAddress.country,
       );
+      if (shipQuote.available === false) {
+        throw stopCheckout(400, shipQuote.message);
+      }
       const shippingFee = shipQuote.fee;
       const loyalty = await loyaltyConfig.getLoyalty(session);
       let pointsToUse = 0;
@@ -762,6 +766,7 @@ const checkout = async ({ user, body, key }) => {
             total: finalTotal,
             shippingFee,
             shippingWeightKg: round2(weightGrams / 1000),
+            shippingCountry: shipQuote.country || "",
             shippingZone: shipQuote.zone,
             estimatedDeliveryFrom: etaDate(shipQuote.etaFrom),
             estimatedDeliveryTo: etaDate(shipQuote.etaTo),
@@ -1542,6 +1547,10 @@ const guestCheckout = async ({ body, key }) => {
   if (phoneIssue) {
     throw stopCheckout(400, phoneIssue);
   }
+  const country = String((body && body.country) || "").trim() || "Egypt";
+  if (country.length > 100) {
+    throw stopCheckout(400, "the country name is too long");
+  }
   const governorate = String((body && body.governorate) || "").trim();
   const area = String((body && body.area) || "").trim();
   const street = String((body && body.street) || "").trim();
@@ -1730,7 +1739,11 @@ const guestCheckout = async ({ body, key }) => {
       governorate,
       price.subtotal,
       round2(weightGrams / 1000),
+      country,
     );
+    if (shipQuote.available === false) {
+      throw stopCheckout(400, shipQuote.message);
+    }
     const itemsForOffers = items.map((i) => ({
       ...i,
       category: (byId.get(String(i.productId)) || {}).category,
@@ -1818,6 +1831,7 @@ const guestCheckout = async ({ body, key }) => {
             street,
             area,
             governorate,
+            country && country !== "Egypt" ? country : "",
             floor ? "floor " + floor : "",
           ]
             .filter(Boolean)
@@ -1835,6 +1849,7 @@ const guestCheckout = async ({ body, key }) => {
           total: finalTotal,
           shippingFee: shipQuote.fee,
           shippingWeightKg: round2(weightGrams / 1000),
+          shippingCountry: shipQuote.country || "",
           shippingZone: shipQuote.zone,
           estimatedDeliveryFrom: etaDate(shipQuote.etaFrom),
           estimatedDeliveryTo: etaDate(shipQuote.etaTo),

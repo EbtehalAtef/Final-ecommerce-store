@@ -131,11 +131,32 @@ export class ShopService {
         }[];
         fallback: { fee: number; etaFrom: number; etaTo: number };
         freeOver: number;
+        weight?: {
+          isActive: boolean;
+          includedKg: number;
+          perKg: number;
+          maxFee: number;
+        };
+        international?: {
+          isActive: boolean;
+          countries: {
+            country: string;
+            countryEn: string;
+            fee: number;
+            etaFrom: number;
+            etaTo: number;
+          }[];
+        };
       };
     }>(this.apiURL + "/setting/shipping");
   }
 
-  shippingQuote(governorate: string, subtotal: number, weightKg = 0) {
+  shippingQuote(
+    governorate: string,
+    subtotal: number,
+    weightKg = 0,
+    country = "",
+  ) {
     return this._http.get<{
       message: string;
       data: {
@@ -147,12 +168,17 @@ export class ShopService {
         free: boolean;
         weightKg: number;
         weightExtra: number;
+        available: boolean;
+        message: string;
+        outsideEgypt: boolean;
+        country: string;
       };
     }>(this.apiURL + "/setting/shipping/quote", {
       params: {
         governorate: governorate || "",
         subtotal: String(subtotal || 0),
         weight: String(weightKg || 0),
+        country: country || "",
       },
     });
   }
@@ -219,6 +245,7 @@ export class ShopService {
     name: string;
     email: string;
     phone: string;
+    country?: string;
     governorate: string;
     area: string;
     street: string;

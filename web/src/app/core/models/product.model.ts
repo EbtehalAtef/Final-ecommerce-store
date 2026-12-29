@@ -14,6 +14,7 @@ export interface IProduct {
   price: number;
   sku?: string;
   brand?: string;
+  weight?: number;
   ratingAvg?: number;
   ratingCount?: number;
   compareAtPrice?: number;

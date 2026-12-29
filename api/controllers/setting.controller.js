@@ -311,7 +311,7 @@ exports.getShipping = asyncError(async (req, res) => {
 });
 
 exports.shippingQuote = asyncError(async (req, res) => {
-  const { governorate, subtotal, weight } = req.query;
+  const { governorate, subtotal, weight, country } = req.query;
   if (
     subtotal !== undefined &&
     (isNaN(Number(subtotal)) || Number(subtotal) < 0)
@@ -327,6 +327,7 @@ exports.shippingQuote = asyncError(async (req, res) => {
     String(governorate || ""),
     Number(subtotal) || 0,
     Number(weight) || 0,
+    String(country || ""),
   );
   res.status(200).json({ message: "shipping quote", data: answer });
 });

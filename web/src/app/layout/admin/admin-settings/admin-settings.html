@@ -598,6 +598,106 @@
     </p>
     }
   </div>
+  <div class="border rounded p-2 mb-2">
+    <div class="form-check mb-2">
+      <input
+        class="form-check-input"
+        type="checkbox"
+        id="international-shipping-on"
+        [(ngModel)]="shippingInternational.isActive"
+      />
+      <label class="form-check-label small" for="international-shipping-on">
+        {{ 'We ship outside Egypt' | t }}
+      </label>
+    </div>
+    @if(shippingInternational.isActive){
+    <table class="table table-sm align-middle mb-2">
+      <thead>
+        <tr>
+          <th class="small">{{ 'Country' | t }}</th>
+          <th class="small">{{ 'English name' | t }}</th>
+          <th class="small">{{ 'Shipping' | t }}</th>
+          <th class="small">{{ 'From day' | t }}</th>
+          <th class="small">{{ 'To day' | t }}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for(row of shippingInternational.countries; track $index){
+        <tr>
+          <td>
+            <input
+              class="form-control form-control-sm"
+              [(ngModel)]="row.country"
+              maxlength="60"
+              [attr.aria-label]="'Country' | t"
+            />
+          </td>
+          <td>
+            <input
+              class="form-control form-control-sm"
+              [(ngModel)]="row.countryEn"
+              maxlength="60"
+              dir="ltr"
+              [attr.aria-label]="'English name' | t"
+            />
+          </td>
+          <td>
+            <input
+              class="form-control form-control-sm"
+              type="number"
+              min="0"
+              step="1"
+              [(ngModel)]="row.fee"
+              [attr.aria-label]="'Shipping' | t"
+            />
+          </td>
+          <td>
+            <input
+              class="form-control form-control-sm"
+              type="number"
+              min="0"
+              step="1"
+              [(ngModel)]="row.etaFrom"
+              [attr.aria-label]="'From day' | t"
+            />
+          </td>
+          <td>
+            <input
+              class="form-control form-control-sm"
+              type="number"
+              min="0"
+              step="1"
+              [(ngModel)]="row.etaTo"
+              [attr.aria-label]="'To day' | t"
+            />
+          </td>
+          <td>
+            <button
+              class="btn btn-sm btn-outline-danger"
+              type="button"
+              (click)="removeCountry($index)"
+            >
+              {{ 'Remove' | t }}
+            </button>
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+    <button
+      class="btn btn-sm btn-outline-secondary"
+      type="button"
+      (click)="addCountry()"
+    >
+      {{ 'Add a country' | t }}
+    </button>
+    <p class="small text-muted mb-0 mt-2">
+      {{ 'The country name must match the country the customer writes in the
+      address. The free shipping over amount works inside Egypt only.' | t }}
+    </p>
+    }
+  </div>
   <button
     class="btn btn-primary"
     type="button"

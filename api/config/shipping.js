@@ -192,6 +192,7 @@ const DEFAULT_ZONES = [
 const DEFAULT_FALLBACK = { fee: 70, etaFrom: 4, etaTo: 7 };
 const DEFAULT_FREE_OVER = 0;
 const DEFAULT_WEIGHT = { isActive: false, includedKg: 0, perKg: 0, maxFee: 0 };
+const DEFAULT_INTERNATIONAL = { isActive: false, countries: [] };
 
 const round2 = (n) => Math.round(n * 100) / 100;
 
@@ -292,11 +293,60 @@ const validate = (body) => {
       100000,
     ),
   };
+  const internationalBody = body.international || {};
+  const rowsIn = Array.isArray(internationalBody.countries)
+    ? internationalBody.countries
+    : [];
+  if (rowsIn.length > 60) {
+    throw new AppError("60 countries at most", 400);
+  }
+  const seenCountries = new Set();
+  const cleanCountries = rowsIn.map((row) => {
+    const country = String((row && row.country) || "").trim();
+    if (country.length < 2 || country.length > 60) {
+      throw new AppError("every country needs a name", 400);
+    }
+    if (normalize(country) === normalize("Egypt")) {
+      throw new AppError(
+        "Egypt is already covered by the governorate prices",
+        400,
+      );
+    }
+    const key = normalize(country);
+    if (seenCountries.has(key)) {
+      throw new AppError(country + " is written twice", 400);
+    }
+    seenCountries.add(key);
+    const etaFrom = cleanNumber(row.etaFrom, "the first day", 120);
+    const etaTo = cleanNumber(row.etaTo, "the last day", 120);
+    if (etaTo < etaFrom) {
+      throw new AppError(
+        country + ": the last day is before the first day",
+        400,
+      );
+    }
+    return {
+      country,
+      countryEn: String((row && row.countryEn) || "")
+        .trim()
+        .slice(0, 60),
+      fee: cleanNumber(row.fee, "the shipping price", 100000),
+      etaFrom,
+      etaTo,
+    };
+  });
+  const cleanInternational = {
+    isActive:
+      internationalBody.isActive === true ||
+      internationalBody.isActive === "true",
+    countries: cleanCountries,
+  };
   return {
     zones: cleanZones,
     fallback: cleanFallback,
     freeOver,
     weight: cleanWeight,
+    international: cleanInternational,
   };
 };
 
@@ -308,6 +358,7 @@ const getShipping = async (session) => {
       fallback: DEFAULT_FALLBACK,
       freeOver: DEFAULT_FREE_OVER,
       weight: DEFAULT_WEIGHT,
+      international: DEFAULT_INTERNATIONAL,
     };
   }
   try {
@@ -319,6 +370,7 @@ const getShipping = async (session) => {
       fallback: DEFAULT_FALLBACK,
       freeOver: DEFAULT_FREE_OVER,
       weight: DEFAULT_WEIGHT,
+      international: DEFAULT_INTERNATIONAL,
     };
   }
 };
@@ -347,12 +399,57 @@ const findZone = (config, governorate) => {
   );
 };
 
-const quote = (config, governorate, subtotal, weightKg) => {
+const isEgypt = (country) => {
+  const wanted = normalize(country);
+  return wanted === "" || wanted === normalize("Egypt") || wanted === "eg";
+};
+
+const findCountry = (config, country) => {
+  const wanted = normalize(country);
+  if (!wanted) {
+    return null;
+  }
+  const list = (config.international && config.international.countries) || [];
+  return (
+    list.find(
+      (row) =>
+        normalize(row.country) === wanted ||
+        (row.countryEn && normalize(row.countryEn) === wanted),
+    ) || null
+  );
+};
+
+const quote = (config, governorate, subtotal, weightKg, country) => {
   const zone = findZone(config, governorate);
   const base = zone || config.fallback;
   const free =
     Number(config.freeOver) > 0 && round2(subtotal) >= Number(config.freeOver);
   const rules = config.weight || DEFAULT_WEIGHT;
+  const abroad = !isEgypt(country);
+  const abroadRow = abroad ? findCountry(config, country) : null;
+  if (abroad) {
+    const wanted = String(country || "").trim();
+    const refuse = (message) => ({
+      zone: "",
+      known: false,
+      available: false,
+      message,
+      fee: 0,
+      etaFrom: 0,
+      etaTo: 0,
+      free: false,
+      outsideEgypt: true,
+      country: wanted,
+      weightKg: 0,
+      weightExtra: 0,
+    });
+    if (!config.international || !config.international.isActive) {
+      return refuse("we do not ship outside Egypt yet");
+    }
+    if (!abroadRow) {
+      return refuse("we do not ship to " + wanted + " yet");
+    }
+  }
   const kg = round2(Math.max(0, Number(weightKg) || 0));
   const included = Number(rules.includedKg || 0);
   let weightExtra = 0;
@@ -369,13 +466,34 @@ const quote = (config, governorate, subtotal, weightKg) => {
   if (free) {
     weightExtra = 0;
   }
+  if (abroadRow) {
+    // outside Egypt: the country price, and the free-over rule stays inside Egypt
+    return {
+      zone: abroadRow.country,
+      known: true,
+      available: true,
+      message: "",
+      fee: round2(Number(abroadRow.fee) + weightExtra),
+      etaFrom: abroadRow.etaFrom,
+      etaTo: abroadRow.etaTo,
+      free: false,
+      outsideEgypt: true,
+      country: abroadRow.country,
+      weightKg: kg,
+      weightExtra,
+    };
+  }
   return {
     zone: zone ? zone.governorate : "",
     known: !!zone,
+    available: true,
+    message: "",
     fee: free ? 0 : round2(Number(base.fee) + weightExtra),
     etaFrom: base.etaFrom,
     etaTo: base.etaTo,
     free,
+    outsideEgypt: false,
+    country: "",
     weightKg: kg,
     weightExtra,
   };
@@ -387,9 +505,12 @@ module.exports = {
   DEFAULT_FALLBACK,
   DEFAULT_FREE_OVER,
   DEFAULT_WEIGHT,
+  DEFAULT_INTERNATIONAL,
   getShipping,
   saveShipping,
   quote,
   findZone,
+  findCountry,
+  isEgypt,
   normalize,
 };

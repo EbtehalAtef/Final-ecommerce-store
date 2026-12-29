@@ -72,6 +72,16 @@ export class AdminSettings implements OnInit {
   }[] = [];
   shippingFallback = { fee: 0, etaFrom: 0, etaTo: 0 };
   shippingFreeOver = 0;
+  shippingInternational = {
+    isActive: false,
+    countries: [] as {
+      country: string;
+      countryEn: string;
+      fee: number;
+      etaFrom: number;
+      etaTo: number;
+    }[],
+  };
   shippingWeight = {
     isActive: false,
     includedKg: 0,
@@ -353,6 +363,16 @@ export class AdminSettings implements OnInit {
         }[];
         fallback: { fee: number; etaFrom: number; etaTo: number };
         freeOver: number;
+        international?: {
+          isActive: boolean;
+          countries: {
+            country: string;
+            countryEn: string;
+            fee: number;
+            etaFrom: number;
+            etaTo: number;
+          }[];
+        };
         weight?: {
           isActive: boolean;
           includedKg: number;
@@ -365,6 +385,14 @@ export class AdminSettings implements OnInit {
           this.shippingZones = res.data.zones;
           this.shippingFallback = res.data.fallback;
           this.shippingFreeOver = res.data.freeOver;
+          this.shippingInternational = {
+            isActive: !!(
+              res.data.international && res.data.international.isActive
+            ),
+            countries:
+              (res.data.international && res.data.international.countries) ||
+              [],
+          };
           this.shippingWeight = res.data.weight || {
             isActive: false,
             includedKg: 0,
@@ -422,6 +450,20 @@ export class AdminSettings implements OnInit {
       });
   }
 
+  addCountry() {
+    this.shippingInternational.countries.push({
+      country: "",
+      countryEn: "",
+      fee: 0,
+      etaFrom: 7,
+      etaTo: 12,
+    });
+  }
+
+  removeCountry(at: number) {
+    this.shippingInternational.countries.splice(at, 1);
+  }
+
   saveShipping() {
     if (this.shippingSaving) {
       return;
@@ -435,6 +477,7 @@ export class AdminSettings implements OnInit {
         fallback: this.shippingFallback,
         freeOver: this.shippingFreeOver,
         weight: this.shippingWeight,
+        international: this.shippingInternational,
       })
       .subscribe({
         next: () => {

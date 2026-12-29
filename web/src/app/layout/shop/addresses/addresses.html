@@ -79,7 +79,18 @@
     @if(addressForm.controls.label.touched &&
     addressForm.controls.label.invalid){
     <p class="text-danger small">{{ 'A label is needed.' | t }}</p>
-    }
+    } @if(countries.length){
+    <select
+      class="form-select mb-1"
+      formControlName="country"
+      [attr.aria-label]="'Country' | t"
+    >
+      <option value="Egypt">{{ 'Egypt' | t }}</option>
+      @for(c of countries; track c){
+      <option [value]="c">{{ c }}</option>
+      }
+    </select>
+    } @else {
     <input
       class="form-control mb-1"
       formControlName="country"
@@ -87,7 +98,7 @@
       [attr.aria-label]="'Country' | t"
       maxlength="60"
     />
-    @if(addressForm.controls.country.touched &&
+    } @if(addressForm.controls.country.touched &&
     addressForm.controls.country.invalid){
     <p class="text-danger small">{{ 'The country is needed.' | t }}</p>
     }

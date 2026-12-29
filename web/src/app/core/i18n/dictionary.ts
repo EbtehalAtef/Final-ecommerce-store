@@ -33,6 +33,18 @@ export const DICTIONARY: Record<string, Entry> = {
   "The weight adds {n} EGP for {kg} kg": {
     ar: "الوزن بيزود {n} ج.م على {kg} كيلو",
   },
+  // ---- shipping outside Egypt ----
+  Country: { ar: "الدولة" },
+  Egypt: { ar: "مصر" },
+  City: { ar: "المدينة" },
+  "English name": { ar: "الاسم بالإنجليزي" },
+  "We ship outside Egypt": { ar: "بنشحن بره مصر" },
+  "Add a country": { ar: "ضيف دولة" },
+  Remove: { ar: "شيل" },
+  "The country name must match the country the customer writes in the address. The free shipping over amount works inside Egypt only.":
+    {
+      ar: "اسم الدولة لازم يكون زي ما العميل بيكتبه في العنوان. الشحن المجاني فوق مبلغ معين شغال جوه مصر بس.",
+    },
   // ---- shell / header ----
   "Skip to the content": { ar: "تخطَّ إلى المحتوى" },
   Dismiss: { ar: "إغلاق" },
@@ -155,7 +167,6 @@ export const DICTIONARY: Record<string, Entry> = {
   },
   "Quantity of {name}": { ar: "كمية {name}" },
   "Keep for later": { ar: "سيبها لبعدين" },
-  Remove: { ar: "شيل" },
   "Kept for later": { ar: "محفوظة لبعدين" },
   "Move back to the cart": { ar: "رجّعها للحقيبة" },
   "Order summary": { ar: "ملخص الطلب" },
@@ -335,7 +346,6 @@ export const DICTIONARY: Record<string, Entry> = {
   "Edit address": { ar: "تعديل العنوان" },
   "Label (Home, Work)": { ar: "اسم العنوان (البيت، الشغل)" },
   "A label is needed.": { ar: "اسم العنوان مطلوب." },
-  Country: { ar: "الدولة" },
   "The country is needed.": { ar: "الدولة مطلوبة." },
   Governorate: { ar: "المحافظة" },
   "The governorate is needed.": { ar: "المحافظة مطلوبة." },

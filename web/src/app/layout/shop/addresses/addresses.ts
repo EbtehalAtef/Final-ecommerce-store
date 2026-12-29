@@ -44,6 +44,7 @@ export class Addresses implements OnInit {
     phone: new FormControl("", [phoneValidator]),
   });
   text = addressText;
+  countries: string[] = [];
   governorates: {
     governorate: string;
     governorateEn: string;
@@ -60,6 +61,11 @@ export class Addresses implements OnInit {
     this._shop.shippingSettings().subscribe({
       next: (res) => {
         this.governorates = res.data.zones;
+        const intl = res.data.international;
+        this.countries =
+          intl && intl.isActive
+            ? intl.countries.map((c) => c.country).filter(Boolean)
+            : [];
         this._cdr.detectChanges();
       },
       error: () => {
