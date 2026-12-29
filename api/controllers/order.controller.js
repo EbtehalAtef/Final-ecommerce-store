@@ -118,3 +118,47 @@ exports.getOneOrder = asyncError(async (req, res) => {
   const data = await service.oneOrderForStaff({ orderId: req.params.id });
   res.status(200).json({ message: "order", data });
 });
+
+const feedbackService = require("../services/orderfeedback.service");
+
+exports.rateMyOrder = asyncError(async (req, res) => {
+  const data = await feedbackService.saveMyFeedback({
+    userId: String(req.user._id),
+    orderId: req.params.id,
+    customerName: req.user.name,
+    body: req.body,
+  });
+  res.status(201).json({ message: "thank you for the feedback", data });
+});
+
+exports.getMyOrderFeedback = asyncError(async (req, res) => {
+  const data = await feedbackService.myFeedback({
+    userId: String(req.user._id),
+    orderId: req.params.id,
+  });
+  res.status(200).json({ message: "feedback", data });
+});
+
+exports.rateGuestOrder = asyncError(async (req, res) => {
+  const data = await feedbackService.saveGuestFeedback({
+    code: req.body && req.body.code,
+    email: req.body && req.body.email,
+    body: req.body,
+  });
+  res.status(201).json({ message: "thank you for the feedback", data });
+});
+
+exports.getAllFeedback = asyncError(async (req, res) => {
+  const data = await feedbackService.listFeedback({
+    page: req.query.page,
+    limit: req.query.limit,
+  });
+  res.status(200).json({
+    message: "order feedback",
+    data: data.feedback,
+    total: data.total,
+    page: data.page,
+    pages: data.pages,
+    summary: data.summary,
+  });
+});

@@ -45,6 +45,30 @@ export const DICTIONARY: Record<string, Entry> = {
     {
       ar: "اسم الدولة لازم يكون زي ما العميل بيكتبه في العنوان. الشحن المجاني فوق مبلغ معين شغال جوه مصر بس.",
     },
+  // ---- order feedback after delivery ----
+  "How was the order?": { ar: "الطلب كان عامل إيه؟" },
+  "The order": { ar: "الطلب" },
+  "The delivery": { ar: "التوصيل" },
+  Skip: { ar: "سيبها" },
+  "Say a word about the order (optional)": {
+    ar: "اكتب كلمة عن الطلب (اختياري)",
+  },
+  "Send the rating": { ar: "ابعت التقييم" },
+  "You rated this order {n} of 5. Thank you.": {
+    ar: "إنت قيّمت الطلب {n} من ٥. شكرًا ليك.",
+  },
+  "What the customers said about the orders": {
+    ar: "العملاء قالوا إيه عن الطلبات",
+  },
+  "The rating opens after the order is delivered, once for every order.": {
+    ar: "التقييم بيفتح بعد ما الطلب يوصل، مرة واحدة لكل طلب.",
+  },
+  Ratings: { ar: "التقييمات" },
+  "Average order rating": { ar: "متوسط تقييم الطلب" },
+  "Average delivery rating": { ar: "متوسط تقييم التوصيل" },
+  "Five stars": { ar: "خمس نجوم" },
+  "No ratings yet.": { ar: "مفيش تقييمات لسه." },
+  "Order feedback": { ar: "تقييم الطلبات" },
   // ---- shell / header ----
   "Skip to the content": { ar: "تخطَّ إلى المحتوى" },
   Dismiss: { ar: "إغلاق" },

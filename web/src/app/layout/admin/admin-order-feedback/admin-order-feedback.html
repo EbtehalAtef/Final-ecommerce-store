@@ -1,0 +1,64 @@
+@if(loadError){
+<div class="alert alert-warning" role="alert">
+  {{ loadError | t }}
+  <button class="btn btn-sm btn-link" type="button" (click)="load()">
+    {{ 'Try again' | t }}
+  </button>
+</div>
+}
+<h3>{{ 'What the customers said about the orders' | t }}</h3>
+<p class="text-muted small">
+  {{ 'The rating opens after the order is delivered, once for every order.' | t
+  }}
+</p>
+<div class="row g-2 mb-3">
+  <div class="col-6 col-md-3">
+    <div class="border rounded p-2">
+      <div class="small text-muted">{{ 'Ratings' | t }}</div>
+      <strong>{{ summary.count }}</strong>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="border rounded p-2">
+      <div class="small text-muted">{{ 'Average order rating' | t }}</div>
+      <strong>{{ summary.averageRating }} / 5</strong>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="border rounded p-2">
+      <div class="small text-muted">{{ 'Average delivery rating' | t }}</div>
+      <strong>{{ summary.averageDelivery }} / 5</strong>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="border rounded p-2">
+      <div class="small text-muted">{{ 'Five stars' | t }}</div>
+      <strong>{{ summary.fiveStars }}</strong>
+    </div>
+  </div>
+</div>
+@for(row of rows; track row._id){
+<div class="border rounded p-3 mb-2">
+  <strong>{{ who(row) }}</strong>
+  @if(row.code){
+  <span class="badge bg-secondary">{{ 'Order' | t }} {{ row.code }}</span>
+  }
+  <span class="ms-2">{{ row.rating }} / 5</span>
+  @if(row.deliveryRating){
+  <span class="ms-2 text-muted"
+    >{{ 'Delivery' | t }} {{ row.deliveryRating }} / 5</span
+  >
+  }
+  <div class="small text-muted">{{ cairoDate(row.createdAt) }}</div>
+  @if(row.comment){
+  <p class="mb-0 mt-1">{{ row.comment }}</p>
+  }
+</div>
+} @if(rows.length == 0 && !loadError){
+<p class="text-muted">{{ 'No ratings yet.' | t }}</p>
+}
+<app-pager
+  [page]="page"
+  [pages]="pages"
+  (pageChange)="changePage($event)"
+></app-pager>

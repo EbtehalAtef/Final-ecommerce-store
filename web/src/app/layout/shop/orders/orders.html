@@ -306,6 +306,62 @@
         }}
       </div>
     </details>
+    } @if(orderFeedback[o._id]; as mine){
+    <div class="small text-success mt-2">
+      {{ 'You rated this order {n} of 5. Thank you.' | t: { n: mine.rating } }}
+      @if(mine.comment){ — {{ mine.comment }} }
+    </div>
+    } @else {
+    <div class="border rounded p-2 mt-2">
+      <div class="small mb-1">{{ 'How was the order?' | t }}</div>
+      <label class="small me-2" [attr.for]="'rate-' + o._id"
+        >{{ 'The order' | t }}</label
+      >
+      <select
+        class="form-select form-select-sm d-inline-block w-auto mb-1"
+        [id]="'rate-' + o._id"
+        [ngModel]="feedbackForm(o._id).rating"
+        (ngModelChange)="feedbackForm(o._id).rating = $event"
+      >
+        @for(star of [5,4,3,2,1]; track star){
+        <option [ngValue]="star">{{ star }}</option>
+        }
+      </select>
+      <label class="small ms-2 me-2" [attr.for]="'delivery-' + o._id"
+        >{{ 'The delivery' | t }}</label
+      >
+      <select
+        class="form-select form-select-sm d-inline-block w-auto mb-1"
+        [id]="'delivery-' + o._id"
+        [ngModel]="feedbackForm(o._id).deliveryRating"
+        (ngModelChange)="feedbackForm(o._id).deliveryRating = $event"
+      >
+        <option [ngValue]="0">{{ 'Skip' | t }}</option>
+        @for(star of [5,4,3,2,1]; track star){
+        <option [ngValue]="star">{{ star }}</option>
+        }
+      </select>
+      <input
+        class="form-control form-control-sm mb-1"
+        maxlength="500"
+        [value]="feedbackForm(o._id).comment"
+        (input)="feedbackForm(o._id).comment = asValue($event)"
+        [attr.placeholder]="'Say a word about the order (optional)' | t"
+        [attr.aria-label]="'Say a word about the order (optional)' | t"
+      />
+      <button
+        class="btn btn-sm btn-outline-primary"
+        type="button"
+        [disabled]="feedbackForm(o._id).submitting"
+        (click)="sendFeedback(o)"
+      >
+        {{ (feedbackForm(o._id).submitting ? 'Sending...' : 'Send the rating') |
+        t }}
+      </button>
+      @if(feedbackError[o._id]){
+      <div class="small text-danger mt-1">{{ feedbackError[o._id] }}</div>
+      }
+    </div>
     } @if(form(o._id).message){
     <div class="small mt-2">{{form(o._id).message}}</div>
     }

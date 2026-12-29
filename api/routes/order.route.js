@@ -12,6 +12,10 @@ const {
   updateShipping,
   updatePayment,
   guestCheckout,
+  rateMyOrder,
+  getMyOrderFeedback,
+  rateGuestOrder,
+  getAllFeedback,
 } = require("../controllers/order.controller");
 const express = require("express");
 const router = express.Router();
@@ -28,12 +32,26 @@ router.post("/", authenticate, authorize("user"), checkout);
 router.get("/mine", authenticate, authorize("user"), getMyOrders);
 router.get("/mine/:id", authenticate, authorize("user"), getMyOrder);
 router.put("/mine/:id/cancel", authenticate, authorize("user"), cancelMyOrder);
+router.post("/mine/:id/feedback", authenticate, authorize("user"), rateMyOrder);
+router.get(
+  "/mine/:id/feedback",
+  authenticate,
+  authorize("user"),
+  getMyOrderFeedback,
+);
 router.post(
   "/mine/:id/change-request",
   authenticate,
   authorize("user"),
   requestChange,
 );
+router.get(
+  "/feedback/all",
+  authenticate,
+  requirePermission("orders"),
+  getAllFeedback,
+);
+router.post("/feedback", rateGuestOrder);
 router.get("/", authenticate, requirePermission("orders"), getAllOrders);
 router.get("/:id", authenticate, requirePermission("orders"), getOneOrder);
 router.put(

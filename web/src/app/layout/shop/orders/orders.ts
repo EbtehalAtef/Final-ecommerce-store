@@ -54,6 +54,81 @@ export class Orders implements OnInit {
   pages = 1;
   cairoDate = cairoDate;
   payingId = "";
+  orderFeedback: {
+    [orderId: string]: { rating: number; comment: string } | null;
+  } = {};
+  feedbackForms: {
+    [orderId: string]: {
+      rating: number;
+      deliveryRating: number;
+      comment: string;
+      submitting: boolean;
+    };
+  } = {};
+  feedbackError: { [orderId: string]: string } = {};
+
+  feedbackForm(orderId: string) {
+    if (!this.feedbackForms[orderId]) {
+      this.feedbackForms[orderId] = {
+        rating: 5,
+        deliveryRating: 0,
+        comment: "",
+        submitting: false,
+      };
+    }
+    return this.feedbackForms[orderId];
+  }
+
+  loadFeedback(orders: IOrder[]) {
+    for (const o of orders) {
+      if (o.status != "Delivered") {
+        continue;
+      }
+      this._http
+        .get<{
+          data: { rating: number; comment: string } | null;
+        }>(environment.apiURL + "/order/mine/" + o._id + "/feedback")
+        .subscribe({
+          next: (res) => {
+            this.orderFeedback[o._id] = res.data;
+            this._cdr.detectChanges();
+          },
+          error: () => {
+            this.orderFeedback[o._id] = null;
+          },
+        });
+    }
+  }
+
+  sendFeedback(o: IOrder) {
+    const form = this.feedbackForm(o._id);
+    if (form.submitting) {
+      return;
+    }
+    form.submitting = true;
+    this.feedbackError[o._id] = "";
+    this._http
+      .post<{
+        data: { rating: number; comment: string };
+      }>(environment.apiURL + "/order/mine/" + o._id + "/feedback", {
+        rating: form.rating,
+        deliveryRating: form.deliveryRating,
+        comment: form.comment,
+      })
+      .subscribe({
+        next: (res) => {
+          form.submitting = false;
+          this.orderFeedback[o._id] = res.data;
+          this._cdr.detectChanges();
+        },
+        error: (err) => {
+          form.submitting = false;
+          this.feedbackError[o._id] =
+            err.error?.error || "could not send the rating now";
+          this._cdr.detectChanges();
+        },
+      });
+  }
 
   paymentMethodText(payment: IPayment) {
     if (payment.method == "card") {
@@ -357,6 +432,7 @@ export class Orders implements OnInit {
         this.pages = res.pages ?? 1;
         this.ordersState = "ready";
         this.restoreForms();
+        this.loadFeedback(res.data || []);
         if (this.page > this.pages) {
           this.page = this.pages;
           this.load();
