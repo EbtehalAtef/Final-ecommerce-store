@@ -223,6 +223,57 @@
       }
     </ul>
   </details>
+  @if(o.note || o.giftMessage){
+  <div class="small mt-2">
+    @if(o.note){
+    <div>{{ 'Note from the customer' | t }}: {{ o.note }}</div>
+    } @if(o.giftMessage){
+    <div>{{ 'Gift message' | t }}: {{ o.giftMessage }}</div>
+    }
+  </div>
+  } @if(o.changeRequests?.length){
+  <div class="mt-2">
+    <p class="small text-muted mb-1">{{ 'Change requests' | t }}</p>
+    @for(r of o.changeRequests; track $index){
+    <div class="border rounded p-2 mb-1 small">
+      <strong>{{ r.kind | t }}</strong>: {{ r.text }}
+      <span class="text-muted">— {{ cairoDate(r.at || "") }}</span>
+      @if(r.status == 'pending'){
+      <div class="mt-1">
+        <button
+          class="btn btn-sm btn-outline-success me-1"
+          type="button"
+          (click)="answerChange(o, r, 'accepted')"
+        >
+          {{ 'Agree' | t }}
+        </button>
+        <button
+          class="btn btn-sm btn-outline-danger"
+          type="button"
+          (click)="answerChange(o, r, 'refused')"
+        >
+          {{ 'Refuse' | t }}
+        </button>
+      </div>
+      } @else {
+      <span class="badge text-bg-light">{{ r.status | t }}</span>
+      @if(r.answer){ — {{ r.answer }} } }
+    </div>
+    }
+  </div>
+  }
+  <div class="mt-2">
+    <a
+      class="btn btn-sm btn-outline-secondary me-1"
+      [routerLink]="['/admin/orders', o._id, 'packing']"
+      >{{ 'Packing list' | t }}</a
+    >
+    <a
+      class="btn btn-sm btn-outline-secondary"
+      [routerLink]="['/admin/orders', o._id, 'label']"
+      >{{ 'Delivery label' | t }}</a
+    >
+  </div>
 </div>
 }
 <app-pager

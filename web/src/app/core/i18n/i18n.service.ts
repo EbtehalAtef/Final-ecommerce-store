@@ -49,9 +49,7 @@ export class I18nService {
       try {
         localStorage.setItem(LANG_STORAGE_KEY, lang);
       } catch {}
-      window.dispatchEvent(
-        new CustomEvent(LANG_EVENT, { detail: lang }),
-      );
+      window.dispatchEvent(new CustomEvent(LANG_EVENT, { detail: lang }));
     }
   }
 }

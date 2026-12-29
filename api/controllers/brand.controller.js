@@ -33,15 +33,13 @@ exports.getAllBrands = asyncError(async (req, res) => {
     { $group: { _id: "$brandId", products: { $sum: 1 } } },
   ]);
   const byId = new Map(counts.map((c) => [String(c._id), c.products]));
-  res
-    .status(200)
-    .json({
-      message: "brands",
-      data: brands.map((b) => ({
-        ...b.toObject(),
-        products: byId.get(String(b._id)) || 0,
-      })),
-    });
+  res.status(200).json({
+    message: "brands",
+    data: brands.map((b) => ({
+      ...b.toObject(),
+      products: byId.get(String(b._id)) || 0,
+    })),
+  });
 });
 
 exports.addBrand = asyncError(async (req, res) => {

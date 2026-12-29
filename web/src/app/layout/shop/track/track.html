@@ -1,0 +1,84 @@
+<div class="container py-4" style="max-width: 620px">
+  <h3 class="mb-3">{{ 'Track my order' | t }}</h3>
+  <p class="text-muted">
+    {{ 'Write the order number from the confirmation and the phone you ordered
+    with.' | t }}
+  </p>
+  <div class="mb-2">
+    <label class="form-label small" for="track-code"
+      >{{ 'Order number' | t }}</label
+    >
+    <input
+      id="track-code"
+      class="form-control"
+      dir="ltr"
+      maxlength="30"
+      [(ngModel)]="code"
+      (keyup.enter)="look()"
+    />
+  </div>
+  <div class="mb-3">
+    <label class="form-label small" for="track-phone"
+      >{{ 'Phone number' | t }}</label
+    >
+    <input
+      id="track-phone"
+      class="form-control"
+      dir="ltr"
+      maxlength="20"
+      [(ngModel)]="phone"
+      (keyup.enter)="look()"
+    />
+  </div>
+  <button
+    class="btn btn-primary"
+    type="button"
+    [disabled]="busy"
+    (click)="look()"
+  >
+    {{ (busy ? 'Looking...' : 'Show my order') | t }}
+  </button>
+
+  @if(error){
+  <div class="alert alert-danger mt-3" role="alert">{{ error }}</div>
+  } @if(order){
+  <div class="panel mt-3">
+    <p class="mb-1">
+      <strong>{{ 'Order' | t }} #{{ order.code }}</strong>
+    </p>
+    <p class="mb-1">
+      {{ 'State' | t }}: <strong>{{ order.status | t }}</strong>
+    </p>
+    <p class="mb-1">
+      {{ 'Pieces' | t }}: {{ order.itemsCount }} — {{ 'Total' | t }}:
+      <span dir="ltr">{{ order.total }} {{ 'EGP' | t }}</span>
+    </p>
+    <p class="mb-1">
+      {{ 'Payment' | t }}: {{ (order.payment.method == 'wallet' ? 'Wallet
+      transfer' : (order.payment.method == 'card' ? 'Card' : 'Cash on
+      delivery')) | t }}
+    </p>
+    @if(order.shipping.trackingNumber){
+    <p class="mb-1">
+      {{ 'Tracking number' | t }}:
+      <span dir="ltr">{{ order.shipping.trackingNumber }}</span>
+      @if(order.shipping.company){ — {{ order.shipping.company }} }
+    </p>
+    } @if(order.estimatedDeliveryFrom){
+    <p class="mb-1">
+      {{ 'Expected delivery' | t }}:
+      <span dir="ltr"
+        >{{ date(order.estimatedDeliveryFrom) }} – {{
+        date(order.estimatedDeliveryTo) }}</span
+      >
+    </p>
+    }
+    <h6 class="mt-3">{{ 'What happened so far' | t }}</h6>
+    <ul class="list-unstyled small">
+      @for(row of order.history; track row.at){
+      <li>{{ date(row.at) }} — {{ row.status | t }}</li>
+      }
+    </ul>
+  </div>
+  }
+</div>

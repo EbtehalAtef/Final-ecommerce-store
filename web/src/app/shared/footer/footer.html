@@ -12,20 +12,24 @@
       </p>
       } @if(store().contactPhone){
       <p class="small mb-0">
-        <a dir="ltr" [href]="'tel:' + store().contactPhone">{{
-          store().contactPhone
-        }}</a>
+        <a dir="ltr" [href]="'tel:' + store().contactPhone"
+          >{{ store().contactPhone }}</a
+        >
       </p>
       }
     </div>
     <div>
       <h6>{{ 'Help' | t }}</h6>
-      <p class="mb-1"><a routerLink="/faq">{{ 'Questions and answers' | t }}</a></p>
+      <p class="mb-1">
+        <a routerLink="/faq">{{ 'Questions and answers' | t }}</a>
+      </p>
       <p class="mb-1"><a routerLink="/contact">{{ 'Contact us' | t }}</a></p>
       <p class="mb-1">
         <a routerLink="/page/terms">{{ 'Terms & Conditions' | t }}</a>
       </p>
-      <p class="mb-0"><a routerLink="/page/privacy">{{ 'Privacy Policy' | t }}</a></p>
+      <p class="mb-0">
+        <a routerLink="/page/privacy">{{ 'Privacy Policy' | t }}</a>
+      </p>
     </div>
     <div>
       <h6>{{ 'Follow' | t }}</h6>
@@ -36,12 +40,15 @@
         >
       </p>
       }
-      <p class="mb-0"><a routerLink="/page/copyrights">{{ 'Copyrights' | t }}</a></p>
+      <p class="mb-0">
+        <a routerLink="/page/copyrights">{{ 'Copyrights' | t }}</a>
+      </p>
     </div>
   </div>
   <div class="footer-bottom">
     <span
-      >{{ '{name} - all rights reserved' | t: { name: store().storeName || 'Store' } }}</span
+      >{{ '{name} - all rights reserved' | t: { name: store().storeName ||
+      'Store' } }}</span
     >
   </div>
 </footer>

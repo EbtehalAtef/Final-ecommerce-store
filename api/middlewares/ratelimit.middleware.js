@@ -20,6 +20,15 @@ const signupLimiter = make(false);
 const forgotLimiter = make(false);
 const resetLimiter = make(false);
 const refreshLimiter = make(true);
+const trackLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: skipInTests,
+  handler: (req, res, next) =>
+    next(new AppError("too many tries, please wait a minute", 429)),
+});
 
 const apiLimiter = rateLimit({
   windowMs: 60 * 1000,
@@ -57,6 +66,7 @@ const alertLimiter = rateLimit({
 });
 
 module.exports = {
+  trackLimiter,
   loginLimiter,
   refreshLimiter,
   signupLimiter,

@@ -11,7 +11,8 @@
     <div><strong>{{r.title}}</strong></div>
     <div class="small text-muted">{{ 'Slug:{a}' | t: { a: r.slug } }}</div>
     <div class="small text-muted">
-      {{ 'Order on the home page' | t }}: {{r.sortOrder ?? 0}} | {{ 'Visible' | t }}: {{ (r.isVisible ? 'yes' : 'no') | t }}
+      {{ 'Order on the home page' | t }}: {{r.sortOrder ?? 0}} | {{ 'Visible' |
+      t }}: {{ (r.isVisible ? 'yes' : 'no') | t }}
     </div>
     <div class="small text-muted">
       {{ 'Products in the section:{a}(the products themselves are not deleted)'

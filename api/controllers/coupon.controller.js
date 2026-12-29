@@ -122,16 +122,14 @@ exports.getAllCoupons = asyncError(async (req, res) => {
     .sort("-createdAt")
     .skip((page - 1) * limit)
     .limit(limit);
-  res
-    .status(200)
-    .json({
-      message: "coupons",
-      count: coupons.length,
-      data: coupons,
-      page,
-      pages,
-      total,
-    });
+  res.status(200).json({
+    message: "coupons",
+    count: coupons.length,
+    data: coupons,
+    page,
+    pages,
+    total,
+  });
 });
 
 exports.addCoupon = asyncError(async (req, res) => {
@@ -302,16 +300,14 @@ exports.getAllPromotions = asyncError(async (req, res) => {
     .sort({ priority: -1, createdAt: 1 })
     .skip((page - 1) * limit)
     .limit(limit);
-  res
-    .status(200)
-    .json({
-      message: "promotions",
-      count: promotions.length,
-      data: promotions,
-      page,
-      pages,
-      total,
-    });
+  res.status(200).json({
+    message: "promotions",
+    count: promotions.length,
+    data: promotions,
+    page,
+    pages,
+    total,
+  });
 });
 
 exports.addPromotion = asyncError(async (req, res) => {
@@ -349,10 +345,8 @@ exports.deletePromotion = asyncError(async (req, res) => {
   }
   promotion.isDeleted = true;
   await promotion.save();
-  res
-    .status(200)
-    .json({
-      message: "promotion deleted",
-      data: { _id: String(promotion._id) },
-    });
+  res.status(200).json({
+    message: "promotion deleted",
+    data: { _id: String(promotion._id) },
+  });
 });

@@ -13,18 +13,18 @@ import { TPipe } from "../../core/i18n/t.pipe";
           (click)="go(page - 1)"
           [attr.aria-label]="'Previous page' | t"
         >
-          {{ 'Previous' | t }}
+          {{ "Previous" | t }}
         </button>
         <span aria-live="polite">{{
-            'Page {page} of {pages}' | t: { page: page, pages: pages }
-          }}</span>
+          "Page {page} of {pages}" | t: { page: page, pages: pages }
+        }}</span>
         <button
           class="btn btn-sm btn-outline-secondary"
           [disabled]="page >= pages"
           (click)="go(page + 1)"
           [attr.aria-label]="'Next page' | t"
         >
-          {{ 'Next' | t }}
+          {{ "Next" | t }}
         </button>
       </div>
     }

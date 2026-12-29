@@ -5,19 +5,21 @@
     @if(store.contactEmail){
     <p class="mb-1">
       {{ 'Email' | t }}:
-      <a dir="ltr" [href]="'mailto:' + store.contactEmail">{{
-        store.contactEmail
-      }}</a>
+      <a dir="ltr" [href]="'mailto:' + store.contactEmail"
+        >{{ store.contactEmail }}</a
+      >
     </p>
     } @if(store.contactPhone){
     <p class="mb-1">
       {{ 'Phone' | t }}:
-      <a dir="ltr" [href]="'tel:' + store.contactPhone">{{
-        store.contactPhone
-      }}</a>
+      <a dir="ltr" [href]="'tel:' + store.contactPhone"
+        >{{ store.contactPhone }}</a
+      >
     </p>
     } @if(store.contactAddress){
-    <p class="mb-0">{{ 'Address' | t }}: <span dir="auto">{{ store.contactAddress }}</span></p>
+    <p class="mb-0">
+      {{ 'Address' | t }}: <span dir="auto">{{ store.contactAddress }}</span>
+    </p>
     }
   </div>
   } @if(!auth.isLoggedIn){
@@ -27,10 +29,9 @@
   </p>
   } @else if(auth.isAdmin){
   <div class="alert alert-info">
-    {{
-      'Sending a message from this form is for customers only. You are logged in as an admin: the customer messages are in the admin panel under Messages.'
-        | t
-    }}
+    {{ 'Sending a message from this form is for customers only. You are logged
+    in as an admin: the customer messages are in the admin panel under
+    Messages.' | t }}
   </div>
   <p>
     <a routerLink="/admin/messages">{{ 'Open the messages' | t }}</a>
@@ -49,10 +50,8 @@
       <option value="">{{ 'Not about an order' | t }}</option>
       @for(o of ordersList; track o._id){
       <option [value]="o._id">
-        {{
-          'Order {code} - {status} - {total} EGP'
-            | t: { code: o._id.slice(-6), status: o.status, total: o.total }
-        }}
+        {{ 'Order {code} - {status} - {total} EGP' | t: { code: o._id.slice(-6),
+        status: o.status, total: o.total } }}
       </option>
       }
     </select>

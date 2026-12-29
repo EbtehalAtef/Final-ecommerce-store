@@ -7,11 +7,9 @@ module.exports = (req, res, next) => {
   }
   const timer = setTimeout(() => {
     if (!res.headersSent) {
-      res
-        .status(503)
-        .json({
-          error: "this page took too long to load. Reload it in a moment.",
-        });
+      res.status(503).json({
+        error: "this page took too long to load. Reload it in a moment.",
+      });
     }
   }, LIMIT_MS);
   if (timer.unref) {

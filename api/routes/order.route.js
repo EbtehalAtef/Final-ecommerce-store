@@ -1,5 +1,9 @@
 const {
   checkout,
+  trackOrder,
+  requestChange,
+  answerChange,
+  getOneOrder,
   getMyOrders,
   getMyOrder,
   cancelMyOrder,
@@ -16,13 +20,22 @@ const {
   authorize,
   requirePermission,
 } = require("../middlewares/role.middleware");
+const { trackLimiter } = require("../middlewares/ratelimit.middleware");
 
+router.get("/track", trackLimiter, trackOrder);
 router.post("/guest", guestCheckout);
 router.post("/", authenticate, authorize("user"), checkout);
 router.get("/mine", authenticate, authorize("user"), getMyOrders);
 router.get("/mine/:id", authenticate, authorize("user"), getMyOrder);
 router.put("/mine/:id/cancel", authenticate, authorize("user"), cancelMyOrder);
+router.post(
+  "/mine/:id/change-request",
+  authenticate,
+  authorize("user"),
+  requestChange,
+);
 router.get("/", authenticate, requirePermission("orders"), getAllOrders);
+router.get("/:id", authenticate, requirePermission("orders"), getOneOrder);
 router.put(
   "/:id/status",
   authenticate,
@@ -40,5 +53,11 @@ router.put(
   authenticate,
   requirePermission("orders"),
   updatePayment,
+);
+router.put(
+  "/:id/change-request/:requestId",
+  authenticate,
+  requirePermission("orders"),
+  answerChange,
 );
 module.exports = router;

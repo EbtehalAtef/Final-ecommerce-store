@@ -87,6 +87,12 @@ export const routes: Routes = [
         title: "Confirm your email - Store",
       },
       {
+        path: "track",
+        loadComponent: () =>
+          import("./layout/shop/track/track").then((m) => m.Track),
+        title: "Track my order - Store",
+      },
+      {
         path: "login",
         loadComponent: () =>
           import("./layout/auth/login/login").then((m) => m.Login),
@@ -300,6 +306,26 @@ export const routes: Routes = [
                 (m) => m.AdminInventory,
               ),
             title: "Inventory - Admin",
+          },
+          {
+            path: "orders/:id/packing",
+            loadComponent: () =>
+              import("./layout/admin/admin-order-print/admin-order-print").then(
+                (m) => m.AdminOrderPrint,
+              ),
+            canActivate: [permissionGuard("orders")],
+            data: { mode: "packing" },
+            title: "Packing list - Admin",
+          },
+          {
+            path: "orders/:id/label",
+            loadComponent: () =>
+              import("./layout/admin/admin-order-print/admin-order-print").then(
+                (m) => m.AdminOrderPrint,
+              ),
+            canActivate: [permissionGuard("orders")],
+            data: { mode: "label" },
+            title: "Delivery label - Admin",
           },
           {
             path: "returns",

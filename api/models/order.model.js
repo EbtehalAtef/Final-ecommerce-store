@@ -17,6 +17,27 @@ const statuses = [
 const orderSchema = new mongoose.Schema(
   {
     user: { type: String, default: "" },
+    code: { type: String, default: "", uppercase: true, trim: true },
+    note: { type: String, default: "", trim: true, maxlength: 300 },
+    giftMessage: { type: String, default: "", trim: true, maxlength: 200 },
+    changeRequests: [
+      {
+        kind: {
+          type: String,
+          enum: ["address", "size", "other"],
+          default: "other",
+        },
+        text: { type: String, required: true, trim: true, maxlength: 300 },
+        status: {
+          type: String,
+          enum: ["pending", "accepted", "refused"],
+          default: "pending",
+        },
+        answer: { type: String, default: "", trim: true, maxlength: 200 },
+        at: { type: Date, default: Date.now },
+        answeredAt: Date,
+      },
+    ],
     guestName: { type: String, default: "", trim: true, maxlength: 60 },
     guestEmail: {
       type: String,
@@ -140,6 +161,10 @@ orderSchema.virtual("allowedNext").get(function () {
   return allowedNext(this.status);
 });
 orderSchema.index({ user: 1, createdAt: -1 });
+orderSchema.index(
+  { code: 1 },
+  { unique: true, partialFilterExpression: { code: { $gt: "" } } },
+);
 orderSchema.index({ status: 1, createdAt: -1 });
 orderSchema.index(
   { user: 1, idempotencyKey: 1 },

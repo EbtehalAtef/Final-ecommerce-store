@@ -1,6 +1,11 @@
 import { environment } from "../../../environments/environment";
 import { ChangeDetectorRef, Component, inject, OnInit } from "@angular/core";
-import { FormControl, FormGroup, ReactiveFormsModule } from "@angular/forms";
+import {
+  FormControl,
+  FormGroup,
+  FormsModule,
+  ReactiveFormsModule,
+} from "@angular/forms";
 import { RouterLink } from "@angular/router";
 import { ProductAPIService } from "../../core/services/product-apiservice";
 import { GuestCartService } from "../../core/services/guest-cart-service";
@@ -12,7 +17,7 @@ import { phoneProblem } from "../../core/validators/phone";
 import { TPipe } from "../../core/i18n/t.pipe";
 
 @Component({
-  imports: [TPipe, RouterLink, ReactiveFormsModule],
+  imports: [TPipe, RouterLink, ReactiveFormsModule, FormsModule],
   selector: "app-cart",
   styleUrl: "./cart.css",
   templateUrl: "./cart.html",
@@ -59,6 +64,8 @@ export class Cart implements OnInit {
   } | null = null;
   paymentChoice = "cod";
 
+  orderNote = "";
+  giftMessage = "";
   guestForm = new FormGroup({
     name: new FormControl(""),
     email: new FormControl(""),
@@ -380,6 +387,8 @@ export class Cart implements OnInit {
         walletReference: String(this.checkoutForm.value.walletReference || ""),
         couponCode: this.appliedCode || "",
         giftCardCode: this.giftCardCode || undefined,
+        note: this.orderNote || undefined,
+        giftMessage: this.giftMessage || undefined,
       })
       .subscribe({
         next: (res) => {
@@ -837,6 +846,12 @@ export class Cart implements OnInit {
           walletReference: String(
             this.checkoutForm.value.walletReference || "",
           ),
+        },
+        this.pointsToUse,
+        {
+          note: this.orderNote,
+          giftMessage: this.giftMessage,
+          giftCardCode: this.giftCardCode,
         },
       )
       .subscribe({

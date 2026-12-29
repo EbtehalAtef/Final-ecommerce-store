@@ -22,15 +22,13 @@ exports.getAllRefunds = asyncError(async (req, res) => {
     .sort("-createdAt _id")
     .skip(paging.skip)
     .limit(paging.limit);
-  res
-    .status(200)
-    .json({
-      message: "all refunds",
-      data: myRefunds,
-      page: paging.page,
-      pages: Math.max(1, Math.ceil(total / paging.limit)),
-      total,
-    });
+  res.status(200).json({
+    message: "all refunds",
+    data: myRefunds,
+    page: paging.page,
+    pages: Math.max(1, Math.ceil(total / paging.limit)),
+    total,
+  });
 });
 
 exports.getOverdueRefunds = asyncError(async (req, res) => {
@@ -48,15 +46,13 @@ exports.getMyRefunds = asyncError(async (req, res) => {
     .sort("-createdAt _id")
     .skip(paging.skip)
     .limit(paging.limit);
-  res
-    .status(200)
-    .json({
-      message: "my refunds",
-      data: myRefunds,
-      page: paging.page,
-      pages: Math.max(1, Math.ceil(total / paging.limit)),
-      total,
-    });
+  res.status(200).json({
+    message: "my refunds",
+    data: myRefunds,
+    page: paging.page,
+    pages: Math.max(1, Math.ceil(total / paging.limit)),
+    total,
+  });
 });
 
 const refundMoves = { Pending: ["Paid", "Failed"], Failed: ["Paid"], Paid: [] };

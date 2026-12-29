@@ -48,12 +48,10 @@ exports.getCategoryBySlug = asyncError(async (req, res) => {
     subFilter._id = { $nin: await hiddenCategoryIds() };
   }
   const subcategories = await Category.find(subFilter);
-  res
-    .status(200)
-    .json({
-      message: "category",
-      data: { category: myCategory, subcategories },
-    });
+  res.status(200).json({
+    message: "category",
+    data: { category: myCategory, subcategories },
+  });
 });
 
 exports.addCategory = asyncError(async (req, res) => {

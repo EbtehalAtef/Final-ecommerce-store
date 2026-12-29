@@ -7,9 +7,12 @@ import { IReturn, IRefund } from "../../../core/models/return.model";
 import { cairoDate } from "../../../core/date";
 import { Pager } from "../../../shared/pager/pager";
 import { TPipe } from "../../../core/i18n/t.pipe";
+import { HttpClient } from "@angular/common/http";
+import { FormsModule } from "@angular/forms";
+import { environment } from "../../../../environments/environment";
 
 @Component({
-  imports: [TPipe, RouterLink, Pager],
+  imports: [TPipe, RouterLink, Pager, FormsModule],
   selector: "app-orders",
   styleUrl: "./orders.css",
   templateUrl: "./orders.html",
@@ -38,6 +41,11 @@ export class Orders implements OnInit {
   private returnKeys: { [orderId: string]: string } = {};
   error = "";
   cancelError = "";
+  changeFor = "";
+  changeKind = "size";
+  changeText = "";
+  changeBusy = false;
+  changeMsg: { [orderId: string]: string } = {};
   cancelConfirmId = "";
   cancelling: { [orderId: string]: boolean } = {};
   ordersState: "loading" | "ready" | "failed" = "loading";
@@ -95,6 +103,7 @@ export class Orders implements OnInit {
   auth = inject(AuthService);
   private _shop = inject(ShopService);
   private _cdr = inject(ChangeDetectorRef);
+  private _http = inject(HttpClient);
 
   ngOnInit(): void {
     this.load();
@@ -426,5 +435,43 @@ export class Orders implements OnInit {
         this._cdr.detectChanges();
       },
     });
+  }
+
+  askChange(o: IOrder) {
+    this.changeFor = this.changeFor == o._id ? "" : o._id;
+    this.changeKind = "size";
+    this.changeText = "";
+  }
+
+  sendChange(o: IOrder) {
+    if (this.changeBusy) {
+      return;
+    }
+    if (this.changeText.trim().length < 3) {
+      this.changeMsg[o._id] = "Write what you want changed first.";
+      return;
+    }
+    this.changeBusy = true;
+    this.changeMsg[o._id] = "";
+    this._http
+      .post<{ message: string }>(
+        environment.apiURL + "/order/mine/" + o._id + "/change-request",
+        { kind: this.changeKind, text: this.changeText },
+      )
+      .subscribe({
+        next: () => {
+          this.changeBusy = false;
+          this.changeFor = "";
+          this.changeText = "";
+          this.changeMsg[o._id] = "The store will look at it.";
+          this.load();
+        },
+        error: (err) => {
+          this.changeBusy = false;
+          this.changeMsg[o._id] =
+            err.error?.error || "could not send the request";
+          this._cdr.detectChanges();
+        },
+      });
   }
 }

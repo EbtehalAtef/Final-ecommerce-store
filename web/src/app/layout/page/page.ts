@@ -13,7 +13,7 @@ import { IPage } from "../../core/models/content.model";
 import { TPipe } from "../../core/i18n/t.pipe";
 
 @Component({
-  imports: [TPipe, ],
+  imports: [TPipe],
   selector: "app-page",
   styleUrl: "./page.css",
   templateUrl: "./page.html",

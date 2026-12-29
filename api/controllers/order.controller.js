@@ -86,3 +86,35 @@ exports.guestCheckout = asyncError(async (req, res) => {
   });
   res.status(201).json({ message: "order created", data: myOrder });
 });
+
+exports.trackOrder = asyncError(async (req, res) => {
+  const data = await service.trackOrder({
+    code: req.query.code || req.query.number || "",
+    phone: req.query.phone || "",
+  });
+  res.status(200).json({ message: "order status", data });
+});
+
+exports.requestChange = asyncError(async (req, res) => {
+  const data = await service.requestChange({
+    userId: req.user._id,
+    orderId: req.params.id,
+    body: req.body,
+  });
+  res.status(201).json({ message: "the store will look at it", data });
+});
+
+exports.answerChange = asyncError(async (req, res) => {
+  const data = await service.answerChange({
+    admin: { id: String(req.user._id), name: req.user.name },
+    orderId: req.params.id,
+    requestId: req.params.requestId,
+    body: req.body,
+  });
+  res.status(200).json({ message: "request answered", data });
+});
+
+exports.getOneOrder = asyncError(async (req, res) => {
+  const data = await service.oneOrderForStaff({ orderId: req.params.id });
+  res.status(200).json({ message: "order", data });
+});

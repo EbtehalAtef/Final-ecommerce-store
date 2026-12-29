@@ -77,15 +77,13 @@ exports.getAllMessages = asyncError(async (req, res) => {
         : null,
     };
   });
-  res
-    .status(200)
-    .json({
-      message: "all messages",
-      data,
-      page: paging.page,
-      pages: Math.max(1, Math.ceil(total / paging.limit)),
-      total,
-    });
+  res.status(200).json({
+    message: "all messages",
+    data,
+    page: paging.page,
+    pages: Math.max(1, Math.ceil(total / paging.limit)),
+    total,
+  });
 });
 
 exports.getMessage = asyncError(async (req, res) => {

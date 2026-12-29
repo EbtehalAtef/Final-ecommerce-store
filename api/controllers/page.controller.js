@@ -15,16 +15,14 @@ exports.getPage = asyncError(async (req, res) => {
     if (!defaultTitles[req.params.slug]) {
       throw new AppError("page not found", 404);
     }
-    return res
-      .status(200)
-      .json({
-        message: "page",
-        data: {
-          slug: req.params.slug,
-          title: defaultTitles[req.params.slug],
-          content: "",
-        },
-      });
+    return res.status(200).json({
+      message: "page",
+      data: {
+        slug: req.params.slug,
+        title: defaultTitles[req.params.slug],
+        content: "",
+      },
+    });
   }
   res.status(200).json({ message: "page", data: myPage });
 });

@@ -486,6 +486,32 @@
             </p>
             }
           </div>
+          <div class="mb-2">
+            <label class="form-label small" for="order-note"
+              >{{ 'A note for the store (optional)' | t }}</label
+            >
+            <input
+              id="order-note"
+              class="form-control"
+              maxlength="300"
+              [(ngModel)]="orderNote"
+              [ngModelOptions]="{standalone:true}"
+              [attr.placeholder]="'For example: call before you come' | t"
+            />
+          </div>
+          <div class="mb-2">
+            <label class="form-label small" for="gift-message"
+              >{{ 'A gift message (optional)' | t }}</label
+            >
+            <input
+              id="gift-message"
+              class="form-control"
+              maxlength="200"
+              [(ngModel)]="giftMessage"
+              [ngModelOptions]="{standalone:true}"
+              [attr.placeholder]="'It goes on a small card with the parcel' | t"
+            />
+          </div>
           <button
             class="btn btn-primary"
             type="submit"
@@ -630,6 +656,32 @@
           @if(guestError){
           <div class="alert alert-danger" role="alert">{{ guestError }}</div>
           }
+          <div class="mb-2">
+            <label class="form-label small" for="guest-note"
+              >{{ 'A note for the store (optional)' | t }}</label
+            >
+            <input
+              id="guest-note"
+              class="form-control"
+              maxlength="300"
+              [(ngModel)]="orderNote"
+              [ngModelOptions]="{standalone:true}"
+              [attr.placeholder]="'For example: call before you come' | t"
+            />
+          </div>
+          <div class="mb-2">
+            <label class="form-label small" for="guest-gift"
+              >{{ 'A gift message (optional)' | t }}</label
+            >
+            <input
+              id="guest-gift"
+              class="form-control"
+              maxlength="200"
+              [(ngModel)]="giftMessage"
+              [ngModelOptions]="{standalone:true}"
+              [attr.placeholder]="'It goes on a small card with the parcel' | t"
+            />
+          </div>
           <button
             class="btn btn-primary w-100"
             type="submit"

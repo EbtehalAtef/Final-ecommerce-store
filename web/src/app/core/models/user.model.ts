@@ -87,8 +87,22 @@ export interface IShipping {
   history: IShippingStep[];
 }
 
+export interface IOrderChangeRequest {
+  _id?: string;
+  kind: string;
+  text: string;
+  status: string;
+  answer?: string;
+  at?: string;
+}
+
 export interface IOrder {
   _id: string;
+  code?: string;
+  note?: string;
+  giftMessage?: string;
+  changeRequests?: IOrderChangeRequest[];
+  guestName?: string;
   items: IOrderLine[];
   addressLabel: string;
   addressText: string;

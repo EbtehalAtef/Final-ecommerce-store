@@ -1,0 +1,79 @@
+<div class="container py-3" style="max-width: 720px">
+  <div class="d-flex justify-content-between align-items-center mb-3 no-print">
+    <a class="btn btn-sm btn-outline-secondary" routerLink="/admin/orders"
+      >{{ 'Back to the orders' | t }}</a
+    >
+    <button class="btn btn-sm btn-primary" type="button" (click)="print()">
+      {{ 'Print' | t }}
+    </button>
+  </div>
+
+  @if(loading){
+  <p class="text-muted">{{ 'Loading...' | t }}</p>
+  } @else if(error){
+  <div class="alert alert-danger" role="alert">{{ error }}</div>
+  } @else if(order){ @if(mode == 'label'){
+  <div class="border rounded p-3">
+    <p class="mb-1 small text-muted">{{ 'Delivery label' | t }}</p>
+    <h4 class="mb-2">#{{ order.code || order._id.slice(-6) }}</h4>
+    <p class="mb-1">
+      <strong>{{ order.guestName || '' }}</strong>
+    </p>
+    <p class="mb-1" dir="ltr">{{ order.phoneSnapshot }}</p>
+    <p class="mb-2">{{ order.addressText }}</p>
+    <p class="mb-1">{{ 'Pieces' | t }}: <strong>{{ pieces() }}</strong></p>
+    <p class="mb-1">
+      {{ 'To collect' | t }}:
+      <strong dir="ltr">{{ order.total }} {{ 'EGP' | t }}</strong>
+      @if(order.payment?.method == 'wallet' && order.payment?.status == 'paid'){
+      <span class="badge text-bg-success ms-2">{{ 'Paid already' | t }}</span>
+      } @else {
+      <span class="badge text-bg-warning ms-2"
+        >{{ 'Cash on delivery' | t }}</span
+      >
+      }
+    </p>
+    @if(order.note){
+    <p class="mb-1 small">{{ 'Note' | t }}: {{ order.note }}</p>
+    } @if(order.giftMessage){
+    <p class="mb-0 small">{{ 'Gift message' | t }}: {{ order.giftMessage }}</p>
+    }
+  </div>
+  } @else{
+  <h4 class="mb-1">{{ 'Packing list' | t }}</h4>
+  <p class="mb-1">
+    {{ 'Order' | t }} #{{ order.code || order._id.slice(-6) }} — {{
+    date(order.createdAt) }}
+  </p>
+  <p class="mb-3 small text-muted">
+    {{ order.addressLabel }} — {{ order.phoneSnapshot }}
+  </p>
+  <table class="table table-sm">
+    <thead>
+      <tr>
+        <th>{{ 'Piece' | t }}</th>
+        <th>{{ 'Size' | t }}</th>
+        <th>{{ 'Colour' | t }}</th>
+        <th class="text-end">{{ 'How many' | t }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for(item of order.items; track $index){
+      <tr>
+        <td>{{ item.name }}</td>
+        <td>{{ item.size || '-' }}</td>
+        <td>{{ item.color || '-' }}</td>
+        <td class="text-end">{{ item.quantity }}</td>
+      </tr>
+      }
+    </tbody>
+  </table>
+  <p class="mb-1">
+    {{ 'Pieces in total' | t }}: <strong>{{ pieces() }}</strong>
+  </p>
+  @if(order.note){
+  <p class="mb-1">{{ 'Note from the customer' | t }}: {{ order.note }}</p>
+  } @if(order.giftMessage){
+  <p class="mb-0">{{ 'Gift message' | t }}: {{ order.giftMessage }}</p>
+  } } }
+</div>

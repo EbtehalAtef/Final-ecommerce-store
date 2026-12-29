@@ -5,9 +5,10 @@ import { Pager } from "../../../shared/pager/pager";
 import { IAdminOrder } from "../../../core/models/order.model";
 import { EmptyState } from "../../../shared/empty-state/empty-state";
 import { TPipe } from "../../../core/i18n/t.pipe";
+import { RouterLink } from "@angular/router";
 
 @Component({
-  imports: [TPipe, Pager, EmptyState],
+  imports: [TPipe, Pager, EmptyState, RouterLink],
   selector: "app-admin-orders",
   templateUrl: "./admin-orders.html",
 })
@@ -242,6 +243,23 @@ export class AdminOrders implements OnInit {
         error: (err) => {
           this.message = err.error?.error || "could not change";
           this.load();
+          this._cdr.detectChanges();
+        },
+      });
+  }
+
+  answerChange(order: IAdminOrder, request: { _id?: string }, status: string) {
+    if (!request._id) {
+      return;
+    }
+    this._admin
+      .update("/order/" + order._id + "/change-request/" + request._id, {
+        status,
+      })
+      .subscribe({
+        next: () => this.load(),
+        error: (err) => {
+          this.message = err.error?.error || "could not answer the request";
           this._cdr.detectChanges();
         },
       });

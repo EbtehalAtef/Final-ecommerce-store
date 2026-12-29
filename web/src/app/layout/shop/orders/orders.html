@@ -163,7 +163,63 @@
         }
       </ul>
     </details>
-    @if(o.status == 'Pending' || o.status == 'Preparing'){ @if(cancelConfirmId
+    @if(changeFor == o._id){
+    <div class="border rounded p-2 mt-2">
+      <label class="form-label small mb-1" for="change-kind"
+        >{{ 'What do you want changed?' | t }}</label
+      >
+      <select
+        id="change-kind"
+        class="form-select form-select-sm mb-2"
+        [(ngModel)]="changeKind"
+      >
+        <option value="size">{{ 'The size' | t }}</option>
+        <option value="address">{{ 'The address' | t }}</option>
+        <option value="other">{{ 'Something else' | t }}</option>
+      </select>
+      <input
+        class="form-control form-control-sm mb-2"
+        maxlength="300"
+        [(ngModel)]="changeText"
+        [attr.placeholder]="'Write it here' | t"
+      />
+      <button
+        class="btn btn-sm btn-primary me-1"
+        type="button"
+        [disabled]="changeBusy"
+        (click)="sendChange(o)"
+      >
+        {{ (changeBusy ? 'Sending...' : 'Send the request') | t }}
+      </button>
+      <button
+        class="btn btn-sm btn-secondary"
+        type="button"
+        (click)="askChange(o)"
+      >
+        {{ 'Not now' | t }}
+      </button>
+    </div>
+    } @else{
+    <button
+      class="btn btn-sm btn-outline-secondary mt-2"
+      type="button"
+      (click)="askChange(o)"
+    >
+      {{ 'Ask to change something' | t }}
+    </button>
+    } @if(changeMsg[o._id]){
+    <p class="small text-muted mt-1 mb-0">{{ changeMsg[o._id] | t }}</p>
+    } @if(o.changeRequests?.length){
+    <div class="small mt-2">
+      @for(r of o.changeRequests; track $index){
+      <div>
+        {{ r.text }} —
+        <span class="badge text-bg-light">{{ r.status | t }}</span>
+        @if(r.answer){ — {{ r.answer }} }
+      </div>
+      }
+    </div>
+    } @if(o.status == 'Pending' || o.status == 'Preparing'){ @if(cancelConfirmId
     == o._id){
     <div class="mt-2">
       <span class="text-danger me-2">{{ 'Cancel this order?' | t }}</span>

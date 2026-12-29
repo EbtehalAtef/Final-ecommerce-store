@@ -50,15 +50,13 @@ exports.getWishlist = asyncError(async (req, res) => {
   const total = visible.length;
   const pageIds = visible.slice(paging.skip, paging.skip + paging.limit);
   const data = pageIds.map((id) => publicProduct(byId.get(id), season));
-  res
-    .status(200)
-    .json({
-      message: "my wishlist",
-      data,
-      page: paging.page,
-      pages: Math.max(1, Math.ceil(total / paging.limit)),
-      total,
-    });
+  res.status(200).json({
+    message: "my wishlist",
+    data,
+    page: paging.page,
+    pages: Math.max(1, Math.ceil(total / paging.limit)),
+    total,
+  });
 });
 
 exports.getWishlistIds = asyncError(async (req, res) => {
@@ -118,10 +116,8 @@ exports.removeFromWishlist = asyncError(async (req, res) => {
     user: String(req.user._id),
     productId: req.params.productId,
   });
-  res
-    .status(200)
-    .json({
-      message: "removed from the wishlist",
-      data: { productId: req.params.productId },
-    });
+  res.status(200).json({
+    message: "removed from the wishlist",
+    data: { productId: req.params.productId },
+  });
 });

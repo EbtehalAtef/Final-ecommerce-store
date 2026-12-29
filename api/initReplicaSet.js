@@ -20,14 +20,12 @@ const start = async (_) => {
     await mongoose.connect(
       "mongodb://" + theHost + ":" + thePort + "/?directConnection=true",
     );
-    await mongoose.connection.db
-      .admin()
-      .command({
-        replSetInitiate: {
-          _id: "rs0",
-          members: [{ _id: 0, host: theHost + ":" + thePort }],
-        },
-      });
+    await mongoose.connection.db.admin().command({
+      replSetInitiate: {
+        _id: "rs0",
+        members: [{ _id: 0, host: theHost + ":" + thePort }],
+      },
+    });
     console.log("replica set rs0 is ready on " + theHost + ":" + thePort);
   } catch (err) {
     console.log(err.message);

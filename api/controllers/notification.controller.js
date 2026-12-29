@@ -17,16 +17,14 @@ exports.getMyNotifications = asyncError(async (req, res) => {
     .skip(paging.skip)
     .limit(paging.limit);
   const unread = await Notification.countDocuments({ user, isRead: false });
-  res
-    .status(200)
-    .json({
-      message: "my notifications",
-      data,
-      page: paging.page,
-      pages: Math.max(1, Math.ceil(total / paging.limit)),
-      total,
-      unread,
-    });
+  res.status(200).json({
+    message: "my notifications",
+    data,
+    page: paging.page,
+    pages: Math.max(1, Math.ceil(total / paging.limit)),
+    total,
+    unread,
+  });
 });
 
 exports.getUnreadCount = asyncError(async (req, res) => {
@@ -60,29 +58,25 @@ exports.markAllRead = asyncError(async (req, res) => {
     { user: String(req.user._id), isRead: false },
     { isRead: true },
   );
-  res
-    .status(200)
-    .json({
-      message: "all notifications read",
-      data: { changed: done.modifiedCount },
-    });
+  res.status(200).json({
+    message: "all notifications read",
+    data: { changed: done.modifiedCount },
+  });
 });
 
 exports.getPreferences = asyncError(async (req, res) => {
   const row = await Preference.findOne({ user: String(req.user._id) });
-  res
-    .status(200)
-    .json({
-      message: "notification preferences",
-      data: row
-        ? {
-            inApp: row.inApp,
-            email: row.email,
-            orderUpdates: row.orderUpdates,
-            promotions: row.promotions,
-          }
-        : { inApp: true, email: true, orderUpdates: true, promotions: false },
-    });
+  res.status(200).json({
+    message: "notification preferences",
+    data: row
+      ? {
+          inApp: row.inApp,
+          email: row.email,
+          orderUpdates: row.orderUpdates,
+          promotions: row.promotions,
+        }
+      : { inApp: true, email: true, orderUpdates: true, promotions: false },
+  });
 });
 
 exports.setPreferences = asyncError(async (req, res) => {
@@ -105,15 +99,13 @@ exports.setPreferences = asyncError(async (req, res) => {
     { $set: changes },
     { upsert: true, new: true, setDefaultsOnInsert: true },
   );
-  res
-    .status(200)
-    .json({
-      message: "preferences saved",
-      data: {
-        inApp: row.inApp,
-        email: row.email,
-        orderUpdates: row.orderUpdates,
-        promotions: row.promotions,
-      },
-    });
+  res.status(200).json({
+    message: "preferences saved",
+    data: {
+      inApp: row.inApp,
+      email: row.email,
+      orderUpdates: row.orderUpdates,
+      promotions: row.promotions,
+    },
+  });
 });

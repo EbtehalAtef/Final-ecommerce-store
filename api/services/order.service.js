@@ -76,6 +76,29 @@ const fingerprintOf = (rows, address, phoneNumber, total) => {
     .digest("hex");
 };
 
+const readNote = (body) => {
+  const note = String((body && body.note) || "")
+    .trim()
+    .replace(/\s+/g, " ");
+  if (note.length > 300) {
+    throw stopCheckout(400, "the note is too long, 300 letters at most");
+  }
+  return note;
+};
+
+const readGiftMessage = (body) => {
+  const text = String((body && body.giftMessage) || "")
+    .trim()
+    .replace(/\s+/g, " ");
+  if (text.length > 200) {
+    throw stopCheckout(
+      400,
+      "the gift message is too long, 200 letters at most",
+    );
+  }
+  return text;
+};
+
 const readCheckout = (body, rawKey) => {
   const { addressId, phone, expectedTotal } = body;
   const paymentMethod =
@@ -191,6 +214,178 @@ const sendOrderCreatedMail = async (myOrder, customer) => {
   } catch (err) {
     logger.error(`order confirmation email failed: ${err.message}`);
   }
+};
+
+// A guest has no account, so the order number and the phone on the order are
+// the only things they can give us. Nothing private comes back.
+const digitsOf = (value) => String(value || "").replace(/\D/g, "");
+
+const oneOrderForStaff = async ({ orderId }) => {
+  if (!mongoose.isValidObjectId(orderId)) {
+    throw new AppError("order not found", 404);
+  }
+  const myOrder = await Order.findById(orderId);
+  if (!myOrder) {
+    throw new AppError("order not found", 404);
+  }
+  return myOrder;
+};
+
+const trackOrder = async ({ code, phone }) => {
+  const cleanCode = String(code || "")
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "");
+  const cleanPhone = digitsOf(phone);
+  if (cleanCode.length < 4) {
+    throw new AppError("write the order number", 400);
+  }
+  if (cleanPhone.length < 6) {
+    throw new AppError("write the phone number you ordered with", 400);
+  }
+  const found = await Order.findOne({
+    $or: [
+      { code: cleanCode },
+      ...(/^[a-fA-F0-9]{24}$/.test(cleanCode)
+        ? [{ _id: cleanCode.toLowerCase() }]
+        : []),
+    ],
+  });
+  if (!found || digitsOf(found.phoneSnapshot) !== cleanPhone) {
+    throw new AppError(
+      "no order with this number and this phone. Check them and try again",
+      404,
+    );
+  }
+  return {
+    code: found.code || shortId(found._id),
+    status: found.status,
+    createdAt: found.createdAt,
+    itemsCount: (found.items || []).reduce(
+      (sum, item) => sum + Number(item.quantity || 0),
+      0,
+    ),
+    total: found.total,
+    payment: {
+      method: found.payment ? found.payment.method : "cod",
+      status: found.payment ? found.payment.status : "cod",
+    },
+    shipping: {
+      company: found.shipping ? found.shipping.company : "",
+      trackingNumber: found.shipping ? found.shipping.trackingNumber : "",
+      status: found.shipping ? found.shipping.status : "",
+    },
+    estimatedDeliveryFrom: found.estimatedDeliveryFrom || null,
+    estimatedDeliveryTo: found.estimatedDeliveryTo || null,
+    history: (found.statusHistory || []).map((row) => ({
+      status: row.to,
+      at: row.at,
+    })),
+  };
+};
+
+// "please change the size / the address" before the parcel leaves.
+const requestChange = async ({ userId, orderId, body }) => {
+  if (!mongoose.isValidObjectId(orderId)) {
+    throw new AppError("order not found", 404);
+  }
+  const kind = String((body && body.kind) || "other")
+    .trim()
+    .toLowerCase();
+  if (!["address", "size", "other"].includes(kind)) {
+    throw new AppError("kind must be address, size or other", 400);
+  }
+  const text = String((body && body.text) || "")
+    .trim()
+    .replace(/\s+/g, " ");
+  if (text.length < 3 || text.length > 300) {
+    throw new AppError("write what you want changed (3 to 300 letters)", 400);
+  }
+  const myOrder = await Order.findOne({ _id: orderId, user: String(userId) });
+  if (!myOrder) {
+    throw new AppError("order not found", 404);
+  }
+  if (
+    myOrder.everShipped ||
+    ["Shipped", "Delivered"].includes(myOrder.status)
+  ) {
+    throw new AppError(
+      "this order already left the store, so it can not be changed. Contact the store",
+      400,
+    );
+  }
+  const waiting = (myOrder.changeRequests || []).filter(
+    (row) => row.status === "pending",
+  );
+  if (waiting.length >= 3) {
+    throw new AppError(
+      "there are already requests waiting for the store on this order",
+      400,
+    );
+  }
+  myOrder.changeRequests.push({ kind, text });
+  await myOrder.save();
+  notifyAdmins({
+    type: "ORDER_CHANGE",
+    title: `Change request on order ${shortId(myOrder._id)}`,
+    link: "/admin/orders",
+  }).catch(() => {});
+  return myOrder;
+};
+
+const answerChange = async ({ admin, orderId, requestId, body }) => {
+  if (
+    !mongoose.isValidObjectId(orderId) ||
+    !mongoose.isValidObjectId(requestId)
+  ) {
+    throw new AppError("order not found", 404);
+  }
+  const myOrder = await Order.findById(orderId);
+  if (!myOrder) {
+    throw new AppError("order not found", 404);
+  }
+  const request = (myOrder.changeRequests || []).find(
+    (row) => String(row._id) === String(requestId),
+  );
+  if (!request) {
+    throw new AppError("no such request on this order", 404);
+  }
+  if (request.status !== "pending") {
+    throw new AppError("this request was already answered", 400);
+  }
+  const status = String((body && body.status) || "").toLowerCase();
+  if (!["accepted", "refused"].includes(status)) {
+    throw new AppError("status must be accepted or refused", 400);
+  }
+  const answer = String((body && body.answer) || "")
+    .trim()
+    .slice(0, 200);
+  request.status = status;
+  request.answer = answer;
+  request.answeredAt = new Date();
+  await myOrder.save();
+  if (myOrder.user) {
+    notifyUser(myOrder.user, {
+      type: "ORDER_STATUS",
+      title:
+        status === "accepted"
+          ? `Your change on order ${shortId(myOrder._id)} is agreed`
+          : `The store could not do the change on order ${shortId(myOrder._id)}`,
+      link: "/orders",
+    }).catch(() => {});
+  }
+  await record(
+    { id: admin.id, name: admin.name },
+    {
+      action: "ORDER_CHANGE_ANSWERED",
+      entity: "Order",
+      entityId: myOrder._id,
+      entityName: shortId(myOrder._id),
+      to: status,
+      note: answer,
+    },
+  );
+  return myOrder;
 };
 
 const checkout = async ({ user, body, key }) => {
@@ -536,7 +731,10 @@ const checkout = async ({ user, body, key }) => {
         [
           {
             _id: orderId,
+            code: shortId(orderId),
             user: userId,
+            note: readNote(body),
+            giftMessage: readGiftMessage(body),
             items: snapshot,
             addressId: String(myAddress._id),
             addressLabel: myAddress.label,
@@ -1128,6 +1326,10 @@ const allOrders = async (query) => {
 
 module.exports = {
   checkout,
+  trackOrder,
+  oneOrderForStaff,
+  requestChange,
+  answerChange,
   changeStatus,
   myOrders,
   myOrder,
@@ -1587,7 +1789,10 @@ const guestCheckout = async ({ body, key }) => {
       [
         {
           _id: orderId,
+          code: shortId(orderId),
           user: "",
+          note: readNote(body),
+          giftMessage: readGiftMessage(body),
           guestName: name,
           guestEmail: email,
           items: snapshot,

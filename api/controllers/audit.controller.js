@@ -29,14 +29,12 @@ exports.getAuditLog = asyncError(async (req, res) => {
     .sort("-createdAt -_id")
     .skip(paging.skip)
     .limit(paging.limit);
-  res
-    .status(200)
-    .json({
-      message: "audit log",
-      data,
-      page: paging.page,
-      pages: Math.max(1, Math.ceil(total / paging.limit)),
-      total,
-      actions: AuditLog.actions,
-    });
+  res.status(200).json({
+    message: "audit log",
+    data,
+    page: paging.page,
+    pages: Math.max(1, Math.ceil(total / paging.limit)),
+    total,
+    actions: AuditLog.actions,
+  });
 });

@@ -1,18 +1,16 @@
 <div class="container py-4">
   <div class="account-nav">
-    <a routerLink="/profile" routerLinkActive="active">{{
-      'My profile' | t
-    }}</a>
+    <a routerLink="/profile" routerLinkActive="active"
+      >{{ 'My profile' | t }}</a
+    >
     <a routerLink="/orders" routerLinkActive="active">{{ 'My orders' | t }}</a>
-    <a routerLink="/wishlist" routerLinkActive="active">{{
-      'Wishlist' | t
-    }}</a>
-    <a routerLink="/addresses" routerLinkActive="active">{{
-      'Addresses' | t
-    }}</a>
-    <a routerLink="/notifications" routerLinkActive="active">{{
-      'Notifications' | t
-    }}</a>
+    <a routerLink="/wishlist" routerLinkActive="active">{{ 'Wishlist' | t }}</a>
+    <a routerLink="/addresses" routerLinkActive="active"
+      >{{ 'Addresses' | t }}</a
+    >
+    <a routerLink="/notifications" routerLinkActive="active"
+      >{{ 'Notifications' | t }}</a
+    >
   </div>
   <div class="page-head"><h1>{{ 'Notifications' | t }}</h1></div>
   @if(message){

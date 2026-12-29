@@ -5,7 +5,7 @@ import { ContentService } from "../../core/services/content-service";
 import { TPipe } from "../../core/i18n/t.pipe";
 
 @Component({
-  imports: [TPipe, ],
+  imports: [TPipe],
   selector: "app-faq",
   styleUrl: "./faq.css",
   templateUrl: "./faq.html",

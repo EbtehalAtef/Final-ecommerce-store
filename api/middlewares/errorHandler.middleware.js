@@ -29,14 +29,12 @@ module.exports = (err, req, res, next) => {
     return res.status(400).json({ error: "the image is bigger than 2MB" });
   }
   if (err.name === "MulterError" || err.message === "only images allowed") {
-    return res
-      .status(400)
-      .json({
-        error:
-          err.message === "only images allowed"
-            ? "only images allowed (jpg, jpeg, png, webp)"
-            : "the image could not be uploaded",
-      });
+    return res.status(400).json({
+      error:
+        err.message === "only images allowed"
+          ? "only images allowed (jpg, jpeg, png, webp)"
+          : "the image could not be uploaded",
+    });
   }
   if (err.type === "entity.too.large") {
     return res.status(413).json({ error: "the data sent is too big" });

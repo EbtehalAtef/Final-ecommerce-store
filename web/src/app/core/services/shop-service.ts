@@ -189,6 +189,7 @@ export class ShopService {
     paymentMethod: string,
     wallet?: { walletType: string; walletReference: string },
     pointsToUse?: number,
+    extra?: { note?: string; giftMessage?: string; giftCardCode?: string },
   ) {
     return this._http.post<{ message: string; data: IOrder }>(
       this.apiURL + "/order",
@@ -201,6 +202,9 @@ export class ShopService {
         walletType: wallet?.walletType || "",
         walletReference: wallet?.walletReference || "",
         pointsToUse: pointsToUse || 0,
+        note: extra?.note || "",
+        giftMessage: extra?.giftMessage || "",
+        giftCardCode: extra?.giftCardCode || "",
       },
       {
         headers: new HttpHeaders({ "Idempotency-Key": key }),
@@ -223,6 +227,8 @@ export class ShopService {
     walletReference?: string;
     couponCode?: string;
     giftCardCode?: string;
+    note?: string;
+    giftMessage?: string;
   }) {
     return this._http.post<{ message: string; data: IOrder }>(
       this.apiURL + "/order/guest",

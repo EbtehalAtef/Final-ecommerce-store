@@ -566,3 +566,124 @@ test("the sales report still works when a guest order is in the range", async ()
     "the guest order should show up as a guest row",
   );
 });
+
+test("a note and a gift message ride along with the order", async () => {
+  const token = await login("customer@test.local");
+  await fillCart(token, 1);
+  const address = await api("GET", "/address", undefined, token);
+  const addressId = address.body.data[0]._id;
+  const probe = await api(
+    "POST",
+    "/order",
+    { addressId, expectedTotal: 0, paymentMethod: "cod" },
+    token,
+  );
+  const made = await api(
+    "POST",
+    "/order",
+    {
+      addressId,
+      expectedTotal: probe.body.data.currentTotal,
+      paymentMethod: "cod",
+      note: "please call before you come",
+      giftMessage: "happy birthday",
+    },
+    token,
+  );
+  assert.equal(made.status, 201, JSON.stringify(made.body));
+  assert.equal(made.body.data.note, "please call before you come");
+  assert.equal(made.body.data.giftMessage, "happy birthday");
+  assert.equal(
+    made.body.data.code,
+    String(made.body.data._id).slice(-6).toUpperCase(),
+  );
+});
+
+test("a guest tracks the order with the number and the phone, and nothing else opens it", async () => {
+  const product = fixtures.product;
+  const order = await api("POST", "/order/guest", {
+    name: "Guest Person",
+    email: "guest@test.local",
+    phone: "01099990000",
+    governorate: "Cairo",
+    area: "Maadi",
+    street: "5 Street",
+    paymentMethod: "cod",
+    expectedTotal: 0,
+    items: [{ productId: String(product._id), quantity: 1 }],
+  });
+  const realTotal = order.body.data.currentTotal;
+  const made = await api("POST", "/order/guest", {
+    name: "Guest Person",
+    email: "guest@test.local",
+    phone: "01099990000",
+    governorate: "Cairo",
+    area: "Maadi",
+    street: "5 Street",
+    paymentMethod: "cod",
+    expectedTotal: realTotal,
+    items: [{ productId: String(product._id), quantity: 1 }],
+  });
+  assert.equal(made.status, 201, JSON.stringify(made.body));
+  const code = made.body.data.code;
+
+  const good = await api(
+    "GET",
+    "/order/track?code=" + code + "&phone=01099990000",
+  );
+  assert.equal(good.status, 200, JSON.stringify(good.body));
+  assert.equal(good.body.data.code, code);
+  assert.ok(good.body.data.status);
+  assert.equal(good.body.data.phoneSnapshot, undefined, "no private fields");
+
+  const wrongPhone = await api(
+    "GET",
+    "/order/track?code=" + code + "&phone=01011112222",
+  );
+  assert.equal(wrongPhone.status, 404);
+
+  const shortCode = await api("GET", "/order/track?code=" + code + "&phone=1");
+  assert.equal(shortCode.status, 400);
+});
+
+test("a customer asks for a change before shipping and the admin answers it", async () => {
+  const token = await login("customer@test.local");
+  const mine = await api("GET", "/order/mine", undefined, token);
+  const open = mine.body.data.find((o) => o.status === "Pending");
+  assert.ok(open, "a pending order should exist");
+
+  const asked = await api(
+    "POST",
+    "/order/mine/" + open._id + "/change-request",
+    { kind: "size", text: "please make it a medium instead of small" },
+    token,
+  );
+  assert.equal(asked.status, 201, JSON.stringify(asked.body));
+  const request = asked.body.data.changeRequests.find(
+    (row) => row.status === "pending",
+  );
+  assert.ok(request);
+
+  const adminToken = await login("admin@test.local");
+  const answered = await api(
+    "PUT",
+    "/order/" + open._id + "/change-request/" + request._id,
+    { status: "accepted", answer: "done" },
+    adminToken,
+  );
+  assert.equal(answered.status, 200);
+  assert.equal(
+    answered.body.data.changeRequests.find(
+      (row) => String(row._id) === String(request._id),
+    ).status,
+    "accepted",
+  );
+
+  const twice = await api(
+    "PUT",
+    "/order/" + open._id + "/change-request/" + request._id,
+    { status: "refused" },
+    adminToken,
+  );
+  assert.equal(twice.status, 400);
+});

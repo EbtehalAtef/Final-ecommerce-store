@@ -2,17 +2,22 @@
   <p class="eyebrow">{{ 'Style assistant' | t }}</p>
   <h1>{{ 'Put a look together' | t }}</h1>
   <p class="lead">
-    {{
-      'Tell us the occasion, the season and the budget, and we build a look from the products that are in the store right now. These are fixed rules on the catalogue, not AI.'
-        | t
-    }}
+    {{ 'Tell us the occasion, the season and the budget, and we build a look
+    from the products that are in the store right now. These are fixed rules on
+    the catalogue, not AI.' | t }}
   </p>
 
   <form [formGroup]="form" (ngSubmit)="suggest()" class="panel">
     <div class="row g-3">
       <div class="col-md-4">
-        <label class="form-label" for="sty-occasion">{{ 'Occasion' | t }}</label>
-        <select id="sty-occasion" class="form-select" formControlName="occasion">
+        <label class="form-label" for="sty-occasion"
+          >{{ 'Occasion' | t }}</label
+        >
+        <select
+          id="sty-occasion"
+          class="form-select"
+          formControlName="occasion"
+        >
           <option value="casual">{{ 'Everyday' | t }}</option>
           <option value="work">{{ 'Work' | t }}</option>
           <option value="evening">{{ 'Evening' | t }}</option>
@@ -28,7 +33,9 @@
         </select>
       </div>
       <div class="col-md-4">
-        <label class="form-label" for="sty-budget">{{ 'Budget (EGP)' | t }}</label>
+        <label class="form-label" for="sty-budget"
+          >{{ 'Budget (EGP)' | t }}</label
+        >
         <input
           id="sty-budget"
           class="form-control"
@@ -38,8 +45,14 @@
         />
       </div>
       <div class="col-md-4">
-        <label class="form-label" for="sty-category">{{ 'Category' | t }}</label>
-        <select id="sty-category" class="form-select" formControlName="category">
+        <label class="form-label" for="sty-category"
+          >{{ 'Category' | t }}</label
+        >
+        <select
+          id="sty-category"
+          class="form-select"
+          formControlName="category"
+        >
           <option value="">{{ 'Any category' | t }}</option>
           @for(c of categoriesList; track c._id){
           <option [value]="c.slug">{{c.name}}</option>
@@ -56,7 +69,11 @@
         />
       </div>
       <div class="col-md-4 d-flex align-items-end">
-        <button class="btn btn-primary w-100" type="submit" [disabled]="loading">
+        <button
+          class="btn btn-primary w-100"
+          type="submit"
+          [disabled]="loading"
+        >
           {{ (loading ? 'Building the look...' : 'Build the look') | t }}
         </button>
       </div>
@@ -69,16 +86,22 @@
   <section class="mt-4">
     <h2>{{ 'Your look' | t }}</h2>
     <p class="text-muted">
-      {{ 'Total {total} EGP out of {budget} EGP, {left} EGP left.' | t: { total: outfit.total, budget: outfit.budget, left: outfit.left } }}
+      {{ 'Total {total} EGP out of {budget} EGP, {left} EGP left.' | t: { total:
+      outfit.total, budget: outfit.budget, left: outfit.left } }}
     </p>
     @if(outfit.pieces.length == 0){
-    <div class="alert alert-info">{{ 'No product in the store fits these choices right now.' | t }}</div>
+    <div class="alert alert-info">
+      {{ 'No product in the store fits these choices right now.' | t }}
+    </div>
     } @else{
     <div class="outfit-grid">
       @for(piece of outfit.pieces; track piece.product._id){
       <article class="outfit-piece">
         <a [routerLink]="['/product', piece.product.slug]">
-          <img [src]="staticURL + piece.product.imgURL" [alt]="piece.product.name" />
+          <img
+            [src]="staticURL + piece.product.imgURL"
+            [alt]="piece.product.name"
+          />
         </a>
         <p class="eyebrow">{{ piece.role | t }}</p>
         <h3 dir="auto">{{ piece.product.name }}</h3>
@@ -96,7 +119,8 @@
         }
       </ul>
       <p class="small text-muted mb-0 mt-2">
-        {{ 'This is not AI: the look comes from fixed rules on the products you sell.' | t }}
+        {{ 'This is not AI: the look comes from fixed rules on the products you
+        sell.' | t }}
       </p>
     </div>
   </section>
