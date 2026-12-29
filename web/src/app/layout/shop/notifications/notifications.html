@@ -13,7 +13,32 @@
     >
   </div>
   <div class="page-head"><h1>{{ 'Notifications' | t }}</h1></div>
-  @if(message){
+  @if(auth.isLoggedIn && browserNotes != 'unsupported'){
+  <div class="panel mb-3">
+    <div class="small mb-2">
+      {{ 'Let the browser show the new notifications while the store is open.' |
+      t }}
+    </div>
+    @if(browserNotes == 'granted'){
+    <span class="badge bg-success"
+      >{{ 'Browser notifications are on' | t }}</span
+    >
+    } @else if(browserNotes == 'denied'){
+    <span class="badge bg-secondary"
+      >{{ 'The browser is blocking the notifications. You can allow them from
+      the browser settings.' | t }}</span
+    >
+    } @else {
+    <button
+      class="btn btn-sm btn-outline-primary"
+      type="button"
+      (click)="askBrowserNotes()"
+    >
+      {{ 'Turn on browser notifications' | t }}
+    </button>
+    }
+  </div>
+  } @if(message){
   <div class="alert alert-danger" role="alert">{{message}}</div>
   } @if(!auth.isLoggedIn){
   <p>

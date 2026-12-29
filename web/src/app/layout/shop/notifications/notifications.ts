@@ -5,6 +5,7 @@ import { AuthService } from "../../../core/services/auth-service";
 import { NotificationService } from "../../../core/services/notification-service";
 import { Pager } from "../../../shared/pager/pager";
 import { TPipe } from "../../../core/i18n/t.pipe";
+import { BrowserNotifications } from "../../../core/browser-notifications";
 
 @Component({
   imports: [TPipe, RouterLink, Pager],
@@ -21,9 +22,23 @@ export class Notifications implements OnInit {
   private _service = inject(NotificationService);
   private _router = inject(Router);
   private _cdr = inject(ChangeDetectorRef);
+  private _browser = inject(BrowserNotifications);
+  browserNotes: NotificationPermission | "unsupported" = "default";
 
   ngOnInit(): void {
+    this.browserNotes = this._browser.permission();
     this.load();
+  }
+
+  askBrowserNotes() {
+    this._browser.ask().then((answer) => {
+      this.browserNotes = answer;
+      if (answer === "granted") {
+        this._browser.start();
+        this._browser.check();
+      }
+      this._cdr.detectChanges();
+    });
   }
 
   load() {

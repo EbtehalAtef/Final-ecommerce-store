@@ -108,6 +108,14 @@ export const DICTIONARY: Record<string, Entry> = {
   "Search Console verification code": { ar: "كود تأكيد Search Console" },
   "Save the codes": { ar: "احفظ الأكواد" },
   "The tracking codes are saved.": { ar: "أكواد التتبع اتحفظت." },
+  // ---- browser notifications ----
+  "Let the browser show the new notifications while the store is open.": {
+    ar: "خلي المتصفح يوريك الإشعارات الجديدة وهو فاتح المتجر.",
+  },
+  "Browser notifications are on": { ar: "إشعارات المتصفح شغالة" },
+  "The browser is blocking the notifications. You can allow them from the browser settings.":
+    { ar: "المتصفح مانع الإشعارات. تقدر تسمح بيها من إعدادات المتصفح." },
+  "Turn on browser notifications": { ar: "فعّل إشعارات المتصفح" },
   // ---- shell / header ----
   "Skip to the content": { ar: "تخطَّ إلى المحتوى" },
   Dismiss: { ar: "إغلاق" },
