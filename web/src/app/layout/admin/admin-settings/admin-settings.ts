@@ -72,6 +72,12 @@ export class AdminSettings implements OnInit {
   }[] = [];
   shippingFallback = { fee: 0, etaFrom: 0, etaTo: 0 };
   shippingFreeOver = 0;
+  shippingWeight = {
+    isActive: false,
+    includedKg: 0,
+    perKg: 0,
+    maxFee: 0,
+  };
   minOrderAmount = 0;
   minOrderSaving = false;
   minOrderSaved = "";
@@ -347,12 +353,24 @@ export class AdminSettings implements OnInit {
         }[];
         fallback: { fee: number; etaFrom: number; etaTo: number };
         freeOver: number;
+        weight?: {
+          isActive: boolean;
+          includedKg: number;
+          perKg: number;
+          maxFee: number;
+        };
       }>("/setting/shipping")
       .subscribe({
         next: (res) => {
           this.shippingZones = res.data.zones;
           this.shippingFallback = res.data.fallback;
           this.shippingFreeOver = res.data.freeOver;
+          this.shippingWeight = res.data.weight || {
+            isActive: false,
+            includedKg: 0,
+            perKg: 0,
+            maxFee: 0,
+          };
           this.shippingLoading = false;
           this._cdr.detectChanges();
         },
@@ -416,6 +434,7 @@ export class AdminSettings implements OnInit {
         zones: this.shippingZones,
         fallback: this.shippingFallback,
         freeOver: this.shippingFreeOver,
+        weight: this.shippingWeight,
       })
       .subscribe({
         next: () => {

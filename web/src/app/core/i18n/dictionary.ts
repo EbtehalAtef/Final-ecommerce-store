@@ -9,13 +9,30 @@ export type Entry = { ar: string };
 export const DICTIONARY: Record<string, Entry> = {
   // ---- admin: import products from a file ----
   "Add many products from a file": { ar: "ضيف منتجات كتير من ملف" },
-  "A CSV file with this first line: name,price,stock,category,img,desc,brand,available. The pictures must be uploaded first.": {
-    ar: "ملف CSV أول سطر فيه: name,price,stock,category,img,desc,brand,available. الصور لازم تكون مرفوعة الأول.",
-  },
+  "A CSV file with this first line: name,price,stock,category,img,weight,desc,brand,available. The pictures must be uploaded first.":
+    {
+      ar: "ملف CSV أول سطر فيه: name,price,stock,category,img,weight,desc,brand,available. الصور لازم تكون مرفوعة الأول.",
+    },
   "Choose the CSV file": { ar: "اختار ملف CSV" },
   "Reading the file...": { ar: "بقرا الملف..." },
   "Added {n} products, skipped {s}.": { ar: "اتضاف {n} منتج، واتخطى {s}." },
   "Line {n}": { ar: "السطر {n}" },
+  // ---- shipping by weight ----
+  "Weight in grams (for the shipping)": { ar: "الوزن بالجرام (للشحن)" },
+  "The shipping price goes up with the weight": {
+    ar: "سعر الشحن يزيد مع الوزن",
+  },
+  "Kilos included": { ar: "كيلوهات داخلة في السعر" },
+  "Price of every extra kilo": { ar: "سعر كل كيلو زيادة" },
+  "Most the weight can add": { ar: "أقصى حاجة الوزن يزودها" },
+  "0 means no limit": { ar: "٠ معناها من غير حد" },
+  "Every kilo or part of a kilo above the included weight adds this price to the shipping. Put the weight of every product in grams on its page.":
+    {
+      ar: "كل كيلو أو جزء كيلو فوق الوزن الداخل في السعر بيزود السعر ده على الشحن. حط وزن كل منتج بالجرام في صفحته.",
+    },
+  "The weight adds {n} EGP for {kg} kg": {
+    ar: "الوزن بيزود {n} ج.م على {kg} كيلو",
+  },
   // ---- shell / header ----
   "Skip to the content": { ar: "تخطَّ إلى المحتوى" },
   Dismiss: { ar: "إغلاق" },

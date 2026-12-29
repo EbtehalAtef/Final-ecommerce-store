@@ -485,6 +485,7 @@ const checkout = async ({ user, body, key }) => {
       }
       const items = [];
       let total = 0;
+      let weightGrams = 0;
       const currentSeason = await getCurrentSeason(session);
       const hiddenIds = await hiddenCategoryIds(session);
       const cartIds = activeItems
@@ -538,6 +539,7 @@ const checkout = async ({ user, body, key }) => {
             { productId: item.productId, stock: left },
           );
         }
+        weightGrams += Number(myProduct.weight || 0) * item.quantity;
         const taken = variant
           ? await Product.findOneAndUpdate(
               {
@@ -633,6 +635,7 @@ const checkout = async ({ user, body, key }) => {
         await shippingConfig.getShipping(session),
         myAddress.governorate,
         price.subtotal,
+        round2(weightGrams / 1000),
       );
       const shippingFee = shipQuote.fee;
       const loyalty = await loyaltyConfig.getLoyalty(session);
@@ -758,6 +761,7 @@ const checkout = async ({ user, body, key }) => {
             bundleSaving,
             total: finalTotal,
             shippingFee,
+            shippingWeightKg: round2(weightGrams / 1000),
             shippingZone: shipQuote.zone,
             estimatedDeliveryFrom: etaDate(shipQuote.etaFrom),
             estimatedDeliveryTo: etaDate(shipQuote.etaTo),
@@ -1616,6 +1620,7 @@ const guestCheckout = async ({ body, key }) => {
     const items = [];
     const sales = [];
     let subtotal = 0;
+    let weightGrams = 0;
     for (const row of wanted) {
       const myProduct = byId.get(row.productId);
       if (!myProduct || myProduct.isDeleted) {
@@ -1713,6 +1718,7 @@ const guestCheckout = async ({ body, key }) => {
             : Number(myProduct.costPrice),
       });
       subtotal = round2(subtotal + myProduct.price * row.quantity);
+      weightGrams += Number(myProduct.weight || 0) * row.quantity;
     }
     const price = calcPrice(subtotal, await getTaxRate(session));
     const minOrderGuest = await minOrderConfig.getMinOrder(session);
@@ -1723,6 +1729,7 @@ const guestCheckout = async ({ body, key }) => {
       await shippingConfig.getShipping(session),
       governorate,
       price.subtotal,
+      round2(weightGrams / 1000),
     );
     const itemsForOffers = items.map((i) => ({
       ...i,
@@ -1827,6 +1834,7 @@ const guestCheckout = async ({ body, key }) => {
           bundleSaving: 0,
           total: finalTotal,
           shippingFee: shipQuote.fee,
+          shippingWeightKg: round2(weightGrams / 1000),
           shippingZone: shipQuote.zone,
           estimatedDeliveryFrom: etaDate(shipQuote.etaFrom),
           estimatedDeliveryTo: etaDate(shipQuote.etaTo),

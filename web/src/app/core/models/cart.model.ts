@@ -17,6 +17,7 @@ export interface ICartRow {
   slug: string;
   imgURL: string;
   category?: string;
+  weight?: number;
   bundleSaving?: number;
   quantity: number;
   priceWhenAdded: number;

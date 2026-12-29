@@ -64,6 +64,17 @@
       <div class="col-md-4">
         <input
           class="form-control"
+          formControlName="weight"
+          type="number"
+          min="0"
+          step="1"
+          [attr.placeholder]="'Weight in grams (for the shipping)' | t"
+          [attr.aria-label]="'Weight in grams (for the shipping)' | t"
+        />
+      </div>
+      <div class="col-md-4">
+        <input
+          class="form-control"
           formControlName="brand"
           maxlength="60"
           [attr.placeholder]="'Brand (optional)' | t"

@@ -135,7 +135,7 @@ export class ShopService {
     }>(this.apiURL + "/setting/shipping");
   }
 
-  shippingQuote(governorate: string, subtotal: number) {
+  shippingQuote(governorate: string, subtotal: number, weightKg = 0) {
     return this._http.get<{
       message: string;
       data: {
@@ -145,11 +145,14 @@ export class ShopService {
         zone: string;
         known: boolean;
         free: boolean;
+        weightKg: number;
+        weightExtra: number;
       };
     }>(this.apiURL + "/setting/shipping/quote", {
       params: {
         governorate: governorate || "",
         subtotal: String(subtotal || 0),
+        weight: String(weightKg || 0),
       },
     });
   }

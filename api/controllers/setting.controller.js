@@ -311,18 +311,22 @@ exports.getShipping = asyncError(async (req, res) => {
 });
 
 exports.shippingQuote = asyncError(async (req, res) => {
-  const { governorate, subtotal } = req.query;
+  const { governorate, subtotal, weight } = req.query;
   if (
     subtotal !== undefined &&
     (isNaN(Number(subtotal)) || Number(subtotal) < 0)
   ) {
     throw new AppError("subtotal must be a number", 400);
   }
+  if (weight !== undefined && (isNaN(Number(weight)) || Number(weight) < 0)) {
+    throw new AppError("weight must be a number of kilos", 400);
+  }
   const config = await shippingConfig.getShipping();
   const answer = shippingConfig.quote(
     config,
     String(governorate || ""),
     Number(subtotal) || 0,
+    Number(weight) || 0,
   );
   res.status(200).json({ message: "shipping quote", data: answer });
 });

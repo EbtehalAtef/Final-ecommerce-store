@@ -31,6 +31,7 @@ export class AdminProductsAdd implements OnInit {
     costPrice: new FormControl(""),
     images: new FormControl(""),
     brand: new FormControl(""),
+    weight: new FormControl(0),
     stock: new FormControl(""),
     season: new FormControl("Summer"),
     attributes: new FormControl(""),

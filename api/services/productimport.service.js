@@ -142,6 +142,11 @@ const importCsv = async ({ admin, buffer }) => {
       const slug = await freeSlug(slugOf(slugColumn || name));
       const desc = at("desc") === -1 ? "" : cleanText(row[at("desc")], 2000);
       const brand = at("brand") === -1 ? "" : cleanText(row[at("brand")], 60);
+      const weightGrams =
+        at("weight") === -1 ? 0 : readNumber(row[at("weight")]);
+      if (weightGrams !== null && (weightGrams < 0 || weightGrams > 100000)) {
+        throw new Error("the weight must be from 0 to 100000 grams");
+      }
       const availableColumn =
         at("available") === -1
           ? ""
@@ -159,6 +164,7 @@ const importCsv = async ({ admin, buffer }) => {
         category,
         imgURL: img,
         isAvailable,
+        weight: weightGrams === null ? 0 : weightGrams,
         ...(brand ? { brand } : {}),
       });
       if (made.stock > 0) {

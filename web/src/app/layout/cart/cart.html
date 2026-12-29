@@ -226,6 +226,11 @@
         {{ 'Delivery in {from} to {to} days' | t: { from: shipping.etaFrom, to:
         shipping.etaTo } }}
       </p>
+      } @if(weightExtra > 0){
+      <p class="summary-note">
+        {{ 'The weight adds {n} EGP for {kg} kg' | t: { n: weightExtra, kg:
+        totalWeightKg } }}
+      </p>
       } } @if(auth.isLoggedIn && !shipping && addressesList.length > 0){
       <p class="summary-note">
         {{ 'The shipping is calculated after you choose the address' | t }}

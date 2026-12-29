@@ -168,6 +168,7 @@ const readExtras = (body) => {
     "costPrice",
     "brandId",
     "images",
+    "weight",
   ]) {
     const v = body[key];
     if (v === undefined) {
@@ -190,6 +191,14 @@ const readExtras = (body) => {
       out[key] = list
         .map((one) => String(one).trim())
         .filter((one) => one !== "");
+    } else if (key === "weight") {
+      if (typeof v !== "string" && typeof v !== "number") {
+        throw new AppError("weight must be a number of grams", 400);
+      }
+      if (isNaN(Number(v)) || Number(v) < 0) {
+        throw new AppError("weight must be a number of grams, 0 or more", 400);
+      }
+      out[key] = Number(v);
     } else if (key === "brandId") {
       if (!mongoose.isValidObjectId(v)) {
         throw new AppError("brandId is not valid", 400);
@@ -230,6 +239,7 @@ const publicProduct = (p, currentSeason) => ({
   price: p.price,
   sku: p.sku,
   brand: p.brand,
+  weight: Number(p.weight || 0),
   compareAtPrice: p.compareAtPrice,
   discountPercent:
     p.compareAtPrice > p.price

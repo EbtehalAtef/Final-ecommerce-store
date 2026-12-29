@@ -29,6 +29,12 @@ const productSchema = new mongoose.Schema(
       maxlength: [60, "brand is too long (60 at most)"],
     },
     brandId: { type: String, default: null },
+    weight: {
+      type: Number,
+      default: 0,
+      min: [0, "the weight can not be less than 0"],
+      max: [100000, "the weight is too big (100000 grams at most)"],
+    },
     ratingAvg: { type: Number, default: 0, min: 0, max: 5 },
     ratingCount: { type: Number, default: 0, min: 0 },
     costPrice: {

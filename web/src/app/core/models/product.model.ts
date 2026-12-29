@@ -38,6 +38,7 @@ export interface IAdminProduct {
   price: number;
   sku?: string | null;
   brand?: string | null;
+  weight?: number;
   compareAtPrice?: number | null;
   discountPercent?: number | null;
   imgURL: string;

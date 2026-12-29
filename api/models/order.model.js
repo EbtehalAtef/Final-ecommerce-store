@@ -97,6 +97,7 @@ const orderSchema = new mongoose.Schema(
     total: { type: Number, required: true, min: 0 },
     shippingFee: { type: Number, default: 0, min: 0 },
     shippingZone: { type: String, default: "", trim: true, maxlength: 60 },
+    shippingWeightKg: { type: Number, default: 0, min: 0 },
     estimatedDeliveryFrom: { type: Date, default: null },
     estimatedDeliveryTo: { type: Date, default: null },
     idempotencyKey: { type: String },

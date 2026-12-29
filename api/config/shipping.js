@@ -191,6 +191,7 @@ const DEFAULT_ZONES = [
 
 const DEFAULT_FALLBACK = { fee: 70, etaFrom: 4, etaTo: 7 };
 const DEFAULT_FREE_OVER = 0;
+const DEFAULT_WEIGHT = { isActive: false, includedKg: 0, perKg: 0, maxFee: 0 };
 
 const round2 = (n) => Math.round(n * 100) / 100;
 
@@ -266,7 +267,37 @@ const validate = (body) => {
     "freeOver",
     1000000,
   );
-  return { zones: cleanZones, fallback: cleanFallback, freeOver };
+  const weightBody = body.weight || {};
+  const cleanWeight = {
+    isActive: weightBody.isActive === true || weightBody.isActive === "true",
+    includedKg: cleanNumber(
+      weightBody.includedKg === undefined || weightBody.includedKg === ""
+        ? DEFAULT_WEIGHT.includedKg
+        : weightBody.includedKg,
+      "the weight included in the fee",
+      1000,
+    ),
+    perKg: cleanNumber(
+      weightBody.perKg === undefined || weightBody.perKg === ""
+        ? DEFAULT_WEIGHT.perKg
+        : weightBody.perKg,
+      "the price of every extra kilo",
+      100000,
+    ),
+    maxFee: cleanNumber(
+      weightBody.maxFee === undefined || weightBody.maxFee === ""
+        ? DEFAULT_WEIGHT.maxFee
+        : weightBody.maxFee,
+      "the most the weight can add",
+      100000,
+    ),
+  };
+  return {
+    zones: cleanZones,
+    fallback: cleanFallback,
+    freeOver,
+    weight: cleanWeight,
+  };
 };
 
 const getShipping = async (session) => {
@@ -276,6 +307,7 @@ const getShipping = async (session) => {
       zones: DEFAULT_ZONES,
       fallback: DEFAULT_FALLBACK,
       freeOver: DEFAULT_FREE_OVER,
+      weight: DEFAULT_WEIGHT,
     };
   }
   try {
@@ -286,6 +318,7 @@ const getShipping = async (session) => {
       zones: DEFAULT_ZONES,
       fallback: DEFAULT_FALLBACK,
       freeOver: DEFAULT_FREE_OVER,
+      weight: DEFAULT_WEIGHT,
     };
   }
 };
@@ -314,18 +347,37 @@ const findZone = (config, governorate) => {
   );
 };
 
-const quote = (config, governorate, subtotal) => {
+const quote = (config, governorate, subtotal, weightKg) => {
   const zone = findZone(config, governorate);
   const base = zone || config.fallback;
   const free =
     Number(config.freeOver) > 0 && round2(subtotal) >= Number(config.freeOver);
+  const rules = config.weight || DEFAULT_WEIGHT;
+  const kg = round2(Math.max(0, Number(weightKg) || 0));
+  const included = Number(rules.includedKg || 0);
+  let weightExtra = 0;
+  if (rules.isActive && kg > included) {
+    // every kilo or part of a kilo above the included weight costs perKg
+    weightExtra = round2(
+      Math.ceil(round2(kg - included)) * Number(rules.perKg || 0),
+    );
+    const cap = Number(rules.maxFee || 0);
+    if (cap > 0 && weightExtra > cap) {
+      weightExtra = round2(cap);
+    }
+  }
+  if (free) {
+    weightExtra = 0;
+  }
   return {
     zone: zone ? zone.governorate : "",
     known: !!zone,
-    fee: free ? 0 : round2(base.fee),
+    fee: free ? 0 : round2(Number(base.fee) + weightExtra),
     etaFrom: base.etaFrom,
     etaTo: base.etaTo,
     free,
+    weightKg: kg,
+    weightExtra,
   };
 };
 
@@ -334,6 +386,7 @@ module.exports = {
   DEFAULT_ZONES,
   DEFAULT_FALLBACK,
   DEFAULT_FREE_OVER,
+  DEFAULT_WEIGHT,
   getShipping,
   saveShipping,
   quote,

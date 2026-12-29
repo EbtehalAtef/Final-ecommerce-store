@@ -62,6 +62,8 @@ export class Cart implements OnInit {
     zone: string;
     known: boolean;
     free: boolean;
+    weightKg?: number;
+    weightExtra?: number;
   } | null = null;
   paymentChoice = "cod";
 
@@ -143,6 +145,21 @@ export class Cart implements OnInit {
     });
   }
 
+  // The kilos in the cart, so the shipping can grow with the weight.
+  get totalWeightKg() {
+    const grams = this.rowsList
+      .filter((r) => !r.isUnavailable)
+      .reduce(
+        (sum, r) => sum + Number(r.weight || 0) * Number(r.quantity || 0),
+        0,
+      );
+    return Math.round(grams / 100) / 10;
+  }
+
+  get weightExtra() {
+    return Number(this.shipping?.weightExtra || 0);
+  }
+
   loadShipping() {
     const chosen = this.addressesList.find(
       (a) => a._id == this.checkoutForm.value.addressId,
@@ -151,16 +168,18 @@ export class Cart implements OnInit {
       this.shipping = null;
       return;
     }
-    this._shop.shippingQuote(chosen.governorate, this.total).subscribe({
-      next: (res) => {
-        this.shipping = res.data;
-        this._cdr.detectChanges();
-      },
-      error: () => {
-        this.shipping = null;
-        this._cdr.detectChanges();
-      },
-    });
+    this._shop
+      .shippingQuote(chosen.governorate, this.total, this.totalWeightKg)
+      .subscribe({
+        next: (res) => {
+          this.shipping = res.data;
+          this._cdr.detectChanges();
+        },
+        error: () => {
+          this.shipping = null;
+          this._cdr.detectChanges();
+        },
+      });
   }
 
   get shippingFee() {

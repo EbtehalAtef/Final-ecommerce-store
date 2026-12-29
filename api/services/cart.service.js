@@ -104,6 +104,7 @@ const buildCart = async (cart) => {
       slug: myProduct.slug,
       imgURL: myProduct.imgURL,
       category: myProduct.category ? String(myProduct.category) : "",
+      weight: Number(myProduct.weight || 0),
       bundleSaving: round2(Number(item.bundleSaving || 0)),
       quantity: item.quantity,
       priceWhenAdded: item.price,
