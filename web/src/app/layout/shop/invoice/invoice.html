@@ -118,6 +118,15 @@
       </div>
     </div>
 
+    @if(order.note){
+    <p class="small mb-1">
+      <strong>{{ 'Your note' | t }}:</strong> {{ order.note }}
+    </p>
+    } @if(order.giftMessage){
+    <p class="small mb-1">
+      <strong>{{ 'Gift message' | t }}:</strong> {{ order.giftMessage }}
+    </p>
+    }
     <footer class="invoice-foot small">
       <p class="mb-0">{{ 'Thank you for shopping with us.' | t }}</p>
       @if(order.estimatedDeliveryTo){

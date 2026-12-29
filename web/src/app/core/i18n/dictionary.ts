@@ -116,6 +116,8 @@ export const DICTIONARY: Record<string, Entry> = {
   "The browser is blocking the notifications. You can allow them from the browser settings.":
     { ar: "المتصفح مانع الإشعارات. تقدر تسمح بيها من إعدادات المتصفح." },
   "Turn on browser notifications": { ar: "فعّل إشعارات المتصفح" },
+  // ---- invoice ----
+  "Your note": { ar: "ملاحظتك" },
   // ---- shell / header ----
   "Skip to the content": { ar: "تخطَّ إلى المحتوى" },
   Dismiss: { ar: "إغلاق" },
