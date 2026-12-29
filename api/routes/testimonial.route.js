@@ -1,5 +1,6 @@
 const {
   addTestimonial,
+  uploadPhoto,
   getAcceptedTestimonials,
   getAllTestimonials,
   updateStatus,
@@ -11,7 +12,18 @@ const {
   authorize,
   requirePermission,
 } = require("../middlewares/role.middleware");
+const { upload, checkImage } = require("../middlewares/upload.middleware");
+const { uploadLimiter } = require("../middlewares/ratelimit.middleware");
 
+router.post(
+  "/photo",
+  authenticate,
+  authorize("user"),
+  uploadLimiter,
+  upload.single("img"),
+  checkImage,
+  uploadPhoto,
+);
 router.post("/", authenticate, authorize("user"), addTestimonial);
 router.get("/", getAcceptedTestimonials);
 router.get(

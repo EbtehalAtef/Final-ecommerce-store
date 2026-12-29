@@ -82,6 +82,8 @@ export class ProductDetails implements OnInit, OnDestroy {
   reviewsMore = false;
   reviewsError = "";
   reviewMessage = "";
+  reviewPhotos: string[] = [];
+  photoBusy = false;
   sendingReview = false;
   auth = inject(AuthService);
   reviewForm = new FormGroup({
@@ -357,6 +359,38 @@ export class ProductDetails implements OnInit, OnDestroy {
     this._document.head.appendChild(script);
   }
 
+  onReviewPhoto(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files && input.files[0];
+    if (!file) {
+      return;
+    }
+    if (this.reviewPhotos.length >= 3) {
+      this.reviewMessage = "Three pictures at most.";
+      this._cdr.detectChanges();
+      return;
+    }
+    this.photoBusy = true;
+    this._shop.uploadReviewPhoto(file).subscribe({
+      next: (res) => {
+        this.photoBusy = false;
+        this.reviewPhotos.push(res.data.name);
+        this._cdr.detectChanges();
+      },
+      error: (err) => {
+        this.photoBusy = false;
+        this.reviewMessage = err.error?.error || "could not add the picture";
+        this._cdr.detectChanges();
+      },
+    });
+    input.value = "";
+  }
+
+  dropPhoto(name: string) {
+    this.reviewPhotos = this.reviewPhotos.filter((one) => one !== name);
+    this._cdr.detectChanges();
+  }
+
   sendReview() {
     if (this.sendingReview) {
       return;
@@ -374,12 +408,14 @@ export class ProductDetails implements OnInit, OnDestroy {
         Number(this.reviewForm.value.rank),
         this.reviewForm.value.message || "",
         this.myProduct._id,
+        this.reviewPhotos,
       )
       .subscribe({
         next: () => {
           this.reviewMessage =
             "Thank you. Your review will show after the admin accepts it.";
           this.reviewForm.reset({ rank: 5, message: "" });
+          this.reviewPhotos = [];
           this.sendingReview = false;
           this._cdr.detectChanges();
         },

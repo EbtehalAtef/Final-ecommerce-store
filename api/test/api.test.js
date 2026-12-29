@@ -735,3 +735,48 @@ test("the smallest order stops a small order, and 0 lets it through", async () =
   );
   assert.equal(made.status, 201);
 });
+
+test("a review can carry pictures, and they come back with the accepted reviews", async () => {
+  const token = await login("customer@test.local");
+  const asked = await api(
+    "POST",
+    "/testimonial",
+    {
+      rank: 5,
+      message: "lovely dress, the picture shows the colour",
+      productId: String(fixtures.product._id),
+      photos: ["picture-one.png", "not a picture.exe"],
+    },
+    token,
+  );
+  assert.equal(asked.status, 201, JSON.stringify(asked.body));
+  assert.deepEqual(asked.body.data.photos, ["picture-one.png"]);
+
+  const adminToken = await login("admin@test.local");
+  const pending = await api(
+    "GET",
+    "/testimonial/all?status=Pending&limit=50",
+    undefined,
+    adminToken,
+  );
+  const row = pending.body.data.find(
+    (one) => String(one._id) === String(asked.body.data._id),
+  );
+  assert.ok(row, "the review should be waiting for the admin");
+  await api(
+    "PUT",
+    "/testimonial/" + row._id + "/status",
+    { status: "Accepted" },
+    adminToken,
+  );
+
+  const shown = await api(
+    "GET",
+    "/testimonial?productId=" + String(fixtures.product._id),
+  );
+  const found = shown.body.data.find(
+    (one) => String(one._id) === String(row._id),
+  );
+  assert.ok(found, "the accepted review should be public");
+  assert.deepEqual(found.photos, ["picture-one.png"]);
+});

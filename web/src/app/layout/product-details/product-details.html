@@ -335,6 +335,22 @@
     <div class="review-list">
       @for(t of reviews; track t._id){
       <article class="review-item">
+        @if(t.photos && t.photos.length){
+        <div class="d-flex gap-2 mb-2 flex-wrap">
+          @for(one of t.photos; track one){
+          <img
+            [src]="staticURL + one"
+            alt=""
+            style="
+              width: 76px;
+              height: 76px;
+              object-fit: cover;
+              border-radius: 6px;
+            "
+          />
+          }
+        </div>
+        }
         <div class="review-item-head">
           <strong>{{t.name}}</strong>
           <span class="review-stars">
@@ -401,6 +417,44 @@
           {{ 'The stars and the review are both needed.' | t }}
         </p>
         }
+        <div class="mt-2 mb-2">
+          <label class="form-label small" for="review-photo"
+            >{{ 'Add a picture (up to 3)' | t }}</label
+          >
+          <input
+            id="review-photo"
+            class="form-control form-control-sm"
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            [disabled]="photoBusy"
+            (change)="onReviewPhoto($event)"
+          />
+          @if(reviewPhotos.length){
+          <div class="d-flex gap-2 mt-2 flex-wrap">
+            @for(one of reviewPhotos; track one){
+            <div class="position-relative">
+              <img
+                [src]="staticURL + one"
+                alt=""
+                style="
+                  width: 64px;
+                  height: 64px;
+                  object-fit: cover;
+                  border-radius: 6px;
+                "
+              />
+              <button
+                class="btn btn-sm btn-outline-danger mt-1"
+                type="button"
+                (click)="dropPhoto(one)"
+              >
+                {{ 'Remove' | t }}
+              </button>
+            </div>
+            }
+          </div>
+          }
+        </div>
         <button
           class="btn btn-primary"
           type="submit"

@@ -17,6 +17,7 @@ const testimonialSchema = new mongoose.Schema(
     user: { type: String },
     productId: { type: String },
     productName: String,
+    photos: { type: [String], default: [] },
     verifiedPurchase: { type: Boolean, default: false },
   },
   {

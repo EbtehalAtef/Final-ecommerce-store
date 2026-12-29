@@ -6,6 +6,7 @@ export interface ITestimonial {
   productId?: string;
   productName?: string;
   verifiedPurchase?: boolean;
+  photos?: string[];
   status?: string;
   createdAt?: string;
 }

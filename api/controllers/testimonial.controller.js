@@ -24,8 +24,15 @@ exports.addTestimonial = asyncError(async (req, res) => {
   ) {
     throw new AppError("rank must be a whole number from 1 to 5", 400);
   }
+  const photos = Array.isArray(req.body.photos)
+    ? req.body.photos
+        .map((one) => String(one || "").trim())
+        .filter((one) => /^[a-zA-Z0-9._-]+\.(jpg|jpeg|png|webp)$/i.test(one))
+        .slice(0, 3)
+    : [];
   const data = {
     name: name || req.user.name,
+    photos,
     rank,
     message: message.trim(),
     user: String(req.user._id),
@@ -74,6 +81,16 @@ exports.addTestimonial = asyncError(async (req, res) => {
   res.status(201).json({
     message: "testimonial sent, waiting for approval",
     data: myTestimonial,
+  });
+});
+
+exports.uploadPhoto = asyncError(async (req, res) => {
+  if (!req.file) {
+    throw new AppError("choose a picture first", 400);
+  }
+  res.status(201).json({
+    message: "picture added",
+    data: { name: req.file.filename },
   });
 });
 

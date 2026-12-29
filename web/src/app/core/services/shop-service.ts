@@ -298,10 +298,27 @@ export class ShopService {
     rank: number,
     message: string,
     productId?: string,
+    photos?: string[],
   ) {
     return this._http.post(
       this.apiURL + "/testimonial",
-      { name, rank, message, ...(productId ? { productId } : {}) },
+      {
+        name,
+        rank,
+        message,
+        ...(productId ? { productId } : {}),
+        ...(photos && photos.length ? { photos } : {}),
+      },
+      { context: customerOnly() },
+    );
+  }
+
+  uploadReviewPhoto(file: File) {
+    const body = new FormData();
+    body.append("img", file);
+    return this._http.post<{ data: { name: string } }>(
+      this.apiURL + "/testimonial/photo",
+      body,
       { context: customerOnly() },
     );
   }
