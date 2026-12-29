@@ -83,6 +83,31 @@ export const DICTIONARY: Record<string, Entry> = {
   "Take a copy now": { ar: "خد نسخة دلوقتي" },
   "The backup schedule is saved.": { ar: "مواعيد النسخ اتحفظت." },
   "The backup is ready.": { ar: "النسخة جاهزة." },
+  // ---- visits and search ----
+  "Visits and search": { ar: "الزيارات والبحث" },
+  "The store counts the visits itself, so the numbers are here even before you connect Google.":
+    {
+      ar: "المتجر بيعد الزيارات بنفسه، فالأرقام موجودة هنا حتى قبل ما توصل جوجل.",
+    },
+  Today: { ar: "النهاردة" },
+  "Last 7 days": { ar: "آخر ٧ أيام" },
+  "Last 30 days": { ar: "آخر ٣٠ يوم" },
+  "Pages seen": { ar: "صفحات اتفتحت" },
+  "The pages people opened most": { ar: "أكتر الصفحات اللي اتفتحت" },
+  Page: { ar: "الصفحة" },
+  Visits: { ar: "الزيارات" },
+  "No visits counted yet.": { ar: "مفيش زيارات لسه." },
+  "Google Analytics and Search Console": {
+    ar: "Google Analytics و Search Console",
+  },
+  "Put the codes from your Google account here and the store puts them on every page. Leave them empty if you do not have them.":
+    {
+      ar: "حط الأكواد من حساب جوجل هنا والمتجر بيحطها على كل صفحة. سيبها فاضية لو مش معاك.",
+    },
+  "Google Analytics id (G-...)": { ar: "معرّف Google Analytics (G-...)" },
+  "Search Console verification code": { ar: "كود تأكيد Search Console" },
+  "Save the codes": { ar: "احفظ الأكواد" },
+  "The tracking codes are saved.": { ar: "أكواد التتبع اتحفظت." },
   // ---- shell / header ----
   "Skip to the content": { ar: "تخطَّ إلى المحتوى" },
   Dismiss: { ar: "إغلاق" },

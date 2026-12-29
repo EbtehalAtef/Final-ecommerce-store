@@ -30,6 +30,12 @@ const domains = [
     controller: "../controllers/product.controller",
   },
   {
+    name: "analytics",
+    path: "/api/v1/analytics",
+    route: "../routes/analytics.route",
+    controller: "../controllers/analytics.controller",
+  },
+  {
     name: "brand",
     path: "/api/v1/brand",
     route: "../routes/brand.route",

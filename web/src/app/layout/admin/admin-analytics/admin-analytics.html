@@ -1,0 +1,102 @@
+@if(loadError){
+<div class="alert alert-warning" role="alert">
+  {{ loadError | t }}
+  <button class="btn btn-sm btn-link" type="button" (click)="load()">
+    {{ 'Try again' | t }}
+  </button>
+</div>
+}
+<h3>{{ 'Visits and search' | t }}</h3>
+<p class="text-muted small">
+  {{ 'The store counts the visits itself, so the numbers are here even before
+  you connect Google.' | t }}
+</p>
+<div class="row g-2 mb-3">
+  <div class="col-6 col-md-3">
+    <div class="border rounded p-2">
+      <div class="small text-muted">{{ 'Today' | t }}</div>
+      <strong>{{ summary.today }}</strong>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="border rounded p-2">
+      <div class="small text-muted">{{ 'Last 7 days' | t }}</div>
+      <strong>{{ summary.last7 }}</strong>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="border rounded p-2">
+      <div class="small text-muted">{{ 'Last 30 days' | t }}</div>
+      <strong>{{ summary.last30 }}</strong>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="border rounded p-2">
+      <div class="small text-muted">{{ 'Pages seen' | t }}</div>
+      <strong>{{ summary.topPages.length }}</strong>
+    </div>
+  </div>
+</div>
+<h5 class="h6">{{ 'The pages people opened most' | t }}</h5>
+@if(summary.topPages.length){
+<table class="table table-sm">
+  <thead>
+    <tr>
+      <th class="small">{{ 'Page' | t }}</th>
+      <th class="small">{{ 'Visits' | t }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for(row of summary.topPages; track row.path){
+    <tr>
+      <td class="small" dir="ltr">{{ row.path }}</td>
+      <td class="small">{{ row.views }}</td>
+    </tr>
+    }
+  </tbody>
+</table>
+} @else {
+<p class="text-muted">{{ 'No visits counted yet.' | t }}</p>
+}
+
+<div class="border rounded p-3 mt-3">
+  <h5 class="h6">{{ 'Google Analytics and Search Console' | t }}</h5>
+  <p class="small text-muted">
+    {{ 'Put the codes from your Google account here and the store puts them on
+    every page. Leave them empty if you do not have them.' | t }}
+  </p>
+  <label class="form-label small" for="ga-id"
+    >{{ 'Google Analytics id (G-...)' | t }}</label
+  >
+  <input
+    id="ga-id"
+    class="form-control form-control-sm mb-2"
+    dir="ltr"
+    maxlength="40"
+    [(ngModel)]="tracking.measurementId"
+    placeholder="G-XXXXXXXXXX"
+  />
+  <label class="form-label small" for="gsc-code"
+    >{{ 'Search Console verification code' | t }}</label
+  >
+  <input
+    id="gsc-code"
+    class="form-control form-control-sm mb-2"
+    dir="ltr"
+    maxlength="200"
+    [(ngModel)]="tracking.searchConsoleCode"
+  />
+  <button
+    class="btn btn-primary"
+    type="button"
+    [disabled]="saving"
+    (click)="saveTracking()"
+  >
+    {{ (saving ? 'Saving...' : 'Save the codes') | t }}
+  </button>
+  @if(saved){
+  <div class="alert alert-success mt-2 mb-0" role="status">{{ saved | t }}</div>
+  } @if(problem){
+  <div class="alert alert-danger mt-2 mb-0" role="status">{{ problem }}</div>
+  }
+</div>

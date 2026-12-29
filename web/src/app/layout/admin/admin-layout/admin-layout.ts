@@ -48,6 +48,7 @@ export class AdminLayout {
           { label: "Orders", link: "/admin/orders" },
           { label: "Returns", link: "/admin/returns" },
           { label: "Order feedback", link: "/admin/order-feedback" },
+          { label: "Visits", link: "/admin/analytics" },
           { label: "Gift cards", link: "/admin/gift-cards" },
         ],
       },

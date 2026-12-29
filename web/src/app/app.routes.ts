@@ -346,6 +346,15 @@ export const routes: Routes = [
             title: "Orders - Admin",
           },
           {
+            path: "analytics",
+            canActivate: [permissionGuard("settings")],
+            loadComponent: () =>
+              import("./layout/admin/admin-analytics/admin-analytics").then(
+                (m) => m.AdminAnalytics,
+              ),
+            title: "Visits - Admin",
+          },
+          {
             path: "order-feedback",
             canActivate: [permissionGuard("orders")],
             loadComponent: () =>
