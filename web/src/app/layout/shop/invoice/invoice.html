@@ -51,6 +51,9 @@
     <section class="invoice-people">
       <div>
         <h3 class="small-title">{{ 'Deliver to' | t }}</h3>
+        @if(order.customerName || order.guestName){
+        <p class="small mb-0">{{ order.customerName || order.guestName }}</p>
+        }
         <p class="small mb-0">{{ order.addressText }}</p>
         <p class="small mb-0" dir="ltr">{{ order.phoneSnapshot }}</p>
       </div>
@@ -85,7 +88,7 @@
           </td>
           <td>{{ line.quantity }}</td>
           <td dir="ltr">{{ line.price }} {{ 'EGP' | t }}</td>
-          <td dir="ltr">{{ line.lineTotal }} {{ 'EGP' | t }}</td>
+          <td dir="ltr">{{ lineTotal(line) }} {{ 'EGP' | t }}</td>
         </tr>
         }
       </tbody>

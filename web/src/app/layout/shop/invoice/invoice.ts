@@ -65,6 +65,14 @@ export class Invoice implements OnInit {
     return line.name;
   }
 
+  // The line total is the money for the pieces only: quantity x price.
+  // Tax and shipping stay in the summary at the bottom, so nothing is counted
+  // twice on the page.
+  lineTotal(line: IOrderLine) {
+    const pieces = Number(line.price || 0) * Number(line.quantity || 0);
+    return Math.round(pieces * 100) / 100;
+  }
+
   variantText(line: IOrderLine) {
     const parts = [line.size, line.color].filter((x) => !!x);
     return parts.join(" / ");

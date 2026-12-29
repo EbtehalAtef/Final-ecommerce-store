@@ -52,6 +52,7 @@ export interface IOrderLine {
   name: string;
   quantity: number;
   price: number;
+  lineSubtotal?: number;
   lineTotal?: number;
   returnable?: number;
 }
@@ -103,6 +104,7 @@ export interface IOrder {
   giftMessage?: string;
   changeRequests?: IOrderChangeRequest[];
   guestName?: string;
+  customerName?: string;
   items: IOrderLine[];
   addressLabel: string;
   addressText: string;

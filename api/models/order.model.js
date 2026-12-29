@@ -39,6 +39,7 @@ const orderSchema = new mongoose.Schema(
       },
     ],
     guestName: { type: String, default: "", trim: true, maxlength: 60 },
+    customerName: { type: String, default: "", trim: true, maxlength: 60 },
     guestEmail: {
       type: String,
       default: "",
