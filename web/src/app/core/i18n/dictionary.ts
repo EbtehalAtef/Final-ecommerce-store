@@ -7,6 +7,15 @@
 export type Entry = { ar: string };
 
 export const DICTIONARY: Record<string, Entry> = {
+  // ---- admin: import products from a file ----
+  "Add many products from a file": { ar: "ضيف منتجات كتير من ملف" },
+  "A CSV file with this first line: name,price,stock,category,img,desc,brand,available. The pictures must be uploaded first.": {
+    ar: "ملف CSV أول سطر فيه: name,price,stock,category,img,desc,brand,available. الصور لازم تكون مرفوعة الأول.",
+  },
+  "Choose the CSV file": { ar: "اختار ملف CSV" },
+  "Reading the file...": { ar: "بقرا الملف..." },
+  "Added {n} products, skipped {s}.": { ar: "اتضاف {n} منتج، واتخطى {s}." },
+  "Line {n}": { ar: "السطر {n}" },
   // ---- shell / header ----
   "Skip to the content": { ar: "تخطَّ إلى المحتوى" },
   Dismiss: { ar: "إغلاق" },

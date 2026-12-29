@@ -1,5 +1,38 @@
 <div class="d-flex align-items-center justify-content-between mb-3">
   <h3 class="mb-0">{{ 'Products' | t }}</h3>
+  <div class="border rounded p-3 mb-3">
+    <h5 class="h6">{{ 'Add many products from a file' | t }}</h5>
+    <p class="small text-muted mb-2">
+      {{ 'A CSV file with this first line:
+      name,price,stock,category,img,desc,brand,available. The pictures must be
+      uploaded first.' | t }}
+    </p>
+    <input
+      class="form-control mb-2"
+      type="file"
+      accept=".csv,text/csv"
+      [disabled]="importBusy"
+      (change)="importCsv($event)"
+      [attr.aria-label]="'Choose the CSV file' | t"
+    />
+    @if(importBusy){
+    <p class="text-muted small mb-0">{{ 'Reading the file...' | t }}</p>
+    } @if(importError){
+    <div class="alert alert-danger py-2 mb-0">{{ importError }}</div>
+    } @if(importReport){
+    <div class="alert alert-success py-2 mb-0">
+      {{ 'Added {n} products, skipped {s}.' | t: { n: importReport.created, s:
+      importReport.skipped } }} @if(importReport.errors.length){
+      <ul class="mb-0 mt-1 small">
+        @for(row of importReport.errors; track $index){
+        <li>{{ 'Line {n}' | t: { n: row.line } }}: {{ row.reason }}</li>
+        }
+      </ul>
+      }
+    </div>
+    }
+  </div>
+
   <a class="btn btn-primary" routerLink="/admin/products/add"
     >{{ 'Add product' | t }}</a
   >

@@ -1419,3 +1419,15 @@ exports.recentlyViewed = asyncError(async (req, res) => {
     .status(200)
     .json({ message: "recently viewed", count: data.length, data });
 });
+
+exports.importProducts = asyncError(async (req, res) => {
+  if (!req.file) {
+    throw new AppError("choose a CSV file first", 400);
+  }
+  const buffer = req.file.buffer;
+  const answer = await require("../services/productimport.service").importCsv({
+    admin: { id: String(req.user._id), name: req.user.name },
+    buffer,
+  });
+  res.status(200).json({ message: "products imported", data: answer });
+});

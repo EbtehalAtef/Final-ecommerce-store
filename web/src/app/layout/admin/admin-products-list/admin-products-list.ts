@@ -18,8 +18,47 @@ export class AdminProductsList implements OnInit {
   pages = 1;
   loading = false;
   staticURL = environment.filesURL;
+  importBusy = false;
+  importReport: {
+    created: number;
+    skipped: number;
+    errors: { line: number; reason: string }[];
+  } | null = null;
+  importError = "";
   private _admin = inject(AdminService);
   private _cdr = inject(ChangeDetectorRef);
+
+  importCsv(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files && input.files[0];
+    if (!file) {
+      return;
+    }
+    this.importBusy = true;
+    this.importReport = null;
+    this.importError = "";
+    const body = new FormData();
+    body.append("file", file);
+    this._admin
+      .add<{
+        created: number;
+        skipped: number;
+        errors: { line: number; reason: string }[];
+      }>("/product/import", body)
+      .subscribe({
+        next: (res) => {
+          this.importBusy = false;
+          this.importReport = res.data;
+          this.load();
+        },
+        error: (err) => {
+          this.importBusy = false;
+          this.importError = err.error?.error || "could not read the file";
+          this._cdr.detectChanges();
+        },
+      });
+    input.value = "";
+  }
 
   ngOnInit(): void {
     this.load();

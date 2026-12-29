@@ -34,6 +34,29 @@ const upload = multer({
   limits: { fileSize: 2 * MB },
 });
 
+// The product import takes a plain CSV file, so it gets its own uploader: the
+// file is read straight from memory and nothing is written to uploads/.
+const csvFilter = (req, file, cb) => {
+  const ext = path.extname(file.originalname).toLowerCase();
+  const mimes = [
+    "text/csv",
+    "text/plain",
+    "application/csv",
+    "application/vnd.ms-excel",
+    "application/octet-stream",
+  ];
+  if (ext !== ".csv" || !mimes.includes(String(file.mimetype).toLowerCase())) {
+    return cb(new AppError("only a CSV file is allowed", 400), false);
+  }
+  cb(null, true);
+};
+
+const uploadCsv = multer({
+  storage: multer.memoryStorage(),
+  fileFilter: csvFilter,
+  limits: { fileSize: 4 * MB },
+});
+
 const imageType = (buf) => {
   if (
     buf.length >= 3 &&
@@ -96,4 +119,4 @@ const checkImage = (req, res, next) => {
   });
 };
 
-module.exports = { upload, checkImage };
+module.exports = { upload, checkImage, uploadCsv };

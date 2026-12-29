@@ -1,6 +1,7 @@
 const {
   getAllProducts,
   addProduct,
+  importProducts,
   updateProduct,
   deleteProduct,
   relatedProducts,
@@ -18,7 +19,11 @@ const {
   variantOptions,
   suggestOutfit,
 } = require("../controllers/product.controller");
-const { upload, checkImage } = require("../middlewares/upload.middleware");
+const {
+  upload,
+  checkImage,
+  uploadCsv,
+} = require("../middlewares/upload.middleware");
 const { optionalAuth } = require("../middlewares/optionalauth.middleware");
 const express = require("express");
 const router = express.Router();
@@ -61,6 +66,14 @@ router.post(
   upload.single("img"),
   checkImage,
   addProduct,
+);
+router.post(
+  "/import",
+  authenticate,
+  requirePermission("products"),
+  uploadLimiter,
+  uploadCsv.single("file"),
+  importProducts,
 );
 router.put(
   "/:id/images",
