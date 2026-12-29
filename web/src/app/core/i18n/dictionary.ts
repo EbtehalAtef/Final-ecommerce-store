@@ -69,6 +69,20 @@ export const DICTIONARY: Record<string, Entry> = {
   "Five stars": { ar: "خمس نجوم" },
   "No ratings yet.": { ar: "مفيش تقييمات لسه." },
   "Order feedback": { ar: "تقييم الطلبات" },
+  // ---- automatic backup ----
+  "Automatic backup": { ar: "نسخة احتياطية تلقائية" },
+  "Take a copy of the database every day": { ar: "خد نسخة من الداتا كل يوم" },
+  "At what hour": { ar: "الساعة كام" },
+  "How many copies to keep": { ar: "تحتفظ بكام نسخة" },
+  "The copy is saved on the server inside the store folder. Older copies are removed so the space does not fill up.":
+    {
+      ar: "النسخة بتتحفظ على السيرفر جوه فولدر المتجر. النسخ القديمة بتتشال عشان المساحة ما تتمليش.",
+    },
+  "Last copy": { ar: "آخر نسخة" },
+  "Save the backup schedule": { ar: "احفظ مواعيد النسخ" },
+  "Take a copy now": { ar: "خد نسخة دلوقتي" },
+  "The backup schedule is saved.": { ar: "مواعيد النسخ اتحفظت." },
+  "The backup is ready.": { ar: "النسخة جاهزة." },
   // ---- shell / header ----
   "Skip to the content": { ar: "تخطَّ إلى المحتوى" },
   Dismiss: { ar: "إغلاق" },

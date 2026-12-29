@@ -140,6 +140,7 @@ export class AdminSettings implements OnInit {
     this.loadCartReminder();
     this.loadLoyalty();
     this.loadMinOrder();
+    this.loadBackupSchedule();
   }
 
   loadLoyalty() {
@@ -409,6 +410,93 @@ export class AdminSettings implements OnInit {
           this._cdr.detectChanges();
         },
       });
+  }
+
+  backupSchedule = {
+    isActive: false,
+    hour: 3,
+    keep: 7,
+    lastRunAt: "",
+    lastResult: "",
+    lastFile: "",
+  };
+  backupList: string[] = [];
+  backupBusy = false;
+  backupSaved = "";
+  backupProblem = "";
+
+  loadBackupSchedule() {
+    this._admin
+      .getOne<{
+        isActive: boolean;
+        hour: number;
+        keep: number;
+        lastRunAt: string;
+        lastResult: string;
+        lastFile: string;
+      }>("/setting/backup-schedule")
+      .subscribe({
+        next: (res) => {
+          this.backupSchedule = res.data;
+          const list = (res as unknown as { backups?: string[] }).backups;
+          this.backupList = list || [];
+          this._cdr.detectChanges();
+        },
+        error: () => {
+          this.backupList = [];
+        },
+      });
+  }
+
+  saveBackupSchedule() {
+    if (this.backupBusy) {
+      return;
+    }
+    this.backupBusy = true;
+    this.backupSaved = "";
+    this.backupProblem = "";
+    this._admin
+      .update<unknown>("/setting/backup-schedule", {
+        isActive: this.backupSchedule.isActive,
+        hour: Number(this.backupSchedule.hour) || 0,
+        keep: Number(this.backupSchedule.keep) || 1,
+      })
+      .subscribe({
+        next: () => {
+          this.backupBusy = false;
+          this.backupSaved = "The backup schedule is saved.";
+          this.loadBackupSchedule();
+          this._cdr.detectChanges();
+        },
+        error: (err) => {
+          this.backupBusy = false;
+          this.backupProblem =
+            err.error?.error || "could not save the backup schedule";
+          this._cdr.detectChanges();
+        },
+      });
+  }
+
+  runBackupNow() {
+    if (this.backupBusy) {
+      return;
+    }
+    this.backupBusy = true;
+    this.backupSaved = "";
+    this.backupProblem = "";
+    this._admin.add<unknown>("/setting/backup-now", {}).subscribe({
+      next: () => {
+        this.backupBusy = false;
+        this.backupSaved = "The backup is ready.";
+        this.loadBackupSchedule();
+        this._cdr.detectChanges();
+      },
+      error: (err) => {
+        this.backupBusy = false;
+        this.backupProblem = err.error?.error || "the backup did not finish";
+        this._cdr.detectChanges();
+      },
+    });
   }
 
   loadMinOrder() {

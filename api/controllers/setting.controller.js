@@ -11,6 +11,8 @@ const {
 } = require("../config/returnPolicy");
 const cache = require("../utils/memoryCache");
 const shippingConfig = require("../config/shipping");
+const backupConfig = require("../config/backupSchedule");
+const backupSchedule = require("../services/backupschedule.service");
 const walletConfig = require("../config/wallet");
 const sizeGuideConfig = require("../config/sizeguide");
 const cartReminder = require("../services/cartreminder.service");
@@ -459,4 +461,35 @@ exports.setMinOrder = asyncError(async (req, res) => {
     message: "smallest order saved",
     data: { amount },
   });
+});
+
+exports.getBackupSchedule = asyncError(async (req, res) => {
+  res.status(200).json({
+    message: "backup schedule",
+    data: await backupConfig.getSchedule(),
+    backups: backupSchedule.autoBackups().slice(-10).reverse(),
+  });
+});
+
+exports.setBackupSchedule = asyncError(async (req, res) => {
+  const before = await backupConfig.getSchedule();
+  const after = await backupConfig.saveSchedule(req.body);
+  await record(req.user, {
+    action: "BACKUP_SCHEDULE_CHANGED",
+    entity: "Setting",
+    entityName: backupConfig.KEY,
+    from: before.isActive + " at " + before.hour,
+    to: after.isActive + " at " + after.hour,
+  });
+  res.status(200).json({ message: "backup schedule saved", data: after });
+});
+
+exports.runBackupNow = asyncError(async (req, res) => {
+  const answer = await backupSchedule.runBackup({ force: true });
+  await record(req.user, {
+    action: "BACKUP_CREATED",
+    entity: "Database",
+    entityName: answer.file || "",
+  });
+  res.status(201).json({ message: "backup created", data: answer });
 });

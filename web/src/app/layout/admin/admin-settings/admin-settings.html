@@ -14,6 +14,95 @@
 <p class="text-muted">{{ 'Loading the store settings...' | t }}</p>
 } @if(loaded){
 <div class="border rounded p-3 mb-4">
+  <h5 class="h6">{{ 'Automatic backup' | t }}</h5>
+  <div class="form-check mb-2">
+    <input
+      class="form-check-input"
+      type="checkbox"
+      id="backup-on"
+      [(ngModel)]="backupSchedule.isActive"
+    />
+    <label class="form-check-label small" for="backup-on">
+      {{ 'Take a copy of the database every day' | t }}
+    </label>
+  </div>
+  @if(backupSchedule.isActive){
+  <div class="row g-2 mb-2">
+    <div class="col-6 col-md-4">
+      <label class="form-label small" for="backup-hour"
+        >{{ 'At what hour' | t }}</label
+      >
+      <select
+        class="form-select form-select-sm"
+        id="backup-hour"
+        [(ngModel)]="backupSchedule.hour"
+      >
+        @for(h of
+        [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23]; track
+        h){
+        <option [ngValue]="h">{{ h }}:00</option>
+        }
+      </select>
+    </div>
+    <div class="col-6 col-md-4">
+      <label class="form-label small" for="backup-keep"
+        >{{ 'How many copies to keep' | t }}</label
+      >
+      <input
+        class="form-control form-control-sm"
+        id="backup-keep"
+        type="number"
+        min="1"
+        max="30"
+        step="1"
+        [(ngModel)]="backupSchedule.keep"
+      />
+    </div>
+  </div>
+  <p class="small text-muted">
+    {{ 'The copy is saved on the server inside the store folder. Older copies
+    are removed so the space does not fill up.' | t }}
+  </p>
+  } @if(backupSchedule.lastRunAt){
+  <p class="small mb-2">
+    {{ 'Last copy' | t }}: {{ backupSchedule.lastFile || '-' }} | {{
+    backupSchedule.lastResult }}
+  </p>
+  } @if(backupList.length){
+  <ul class="small mb-2">
+    @for(name of backupList; track name){
+    <li>{{ name }}</li>
+    }
+  </ul>
+  }
+  <button
+    class="btn btn-primary me-2"
+    type="button"
+    [disabled]="backupBusy"
+    (click)="saveBackupSchedule()"
+  >
+    {{ (backupBusy ? 'Saving...' : 'Save the backup schedule') | t }}
+  </button>
+  <button
+    class="btn btn-outline-primary"
+    type="button"
+    [disabled]="backupBusy"
+    (click)="runBackupNow()"
+  >
+    {{ 'Take a copy now' | t }}
+  </button>
+  @if(backupSaved){
+  <div class="alert alert-success mt-2 mb-0" role="status">
+    {{ backupSaved | t }}
+  </div>
+  } @if(backupProblem){
+  <div class="alert alert-danger mt-2 mb-0" role="status">
+    {{ backupProblem }}
+  </div>
+  }
+</div>
+
+<div class="border rounded p-3 mb-4">
   <h5>{{ 'Store logo' | t }}</h5>
   @if(store.logo){
   <img

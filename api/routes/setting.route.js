@@ -24,6 +24,9 @@ const {
   setCartReminder,
   getLoyalty,
   setLoyalty,
+  getBackupSchedule,
+  setBackupSchedule,
+  runBackupNow,
 } = require("../controllers/setting.controller");
 const { upload, checkImage } = require("../middlewares/upload.middleware");
 const express = require("express");
@@ -43,6 +46,24 @@ router.put(
   authenticate,
   requirePermission("settings"),
   setShipping,
+);
+router.get(
+  "/backup-schedule",
+  authenticate,
+  requirePermission("settings"),
+  getBackupSchedule,
+);
+router.put(
+  "/backup-schedule",
+  authenticate,
+  requirePermission("settings"),
+  setBackupSchedule,
+);
+router.post(
+  "/backup-now",
+  authenticate,
+  requirePermission("settings"),
+  runBackupNow,
 );
 router.get("/wallet", getWallet);
 router.put("/wallet", authenticate, requirePermission("settings"), setWallet);
