@@ -512,10 +512,16 @@
               [attr.placeholder]="'It goes on a small card with the parcel' | t"
             />
           </div>
+          @if(belowMinOrder){
+          <div class="alert alert-warning py-2 small" role="status">
+            {{ 'The smallest order here is {min} EGP. Add {left} EGP more to go
+            on.' | t: { min: minOrder, left: minOrderLeft } }}
+          </div>
+          }
           <button
             class="btn btn-primary"
             type="submit"
-            [disabled]="hasUnavailable || hasOverStock || placing"
+            [disabled]="hasUnavailable || hasOverStock || placing || belowMinOrder"
           >
             {{ (placing ? 'Placing the order...' : 'Place order') | t }}
           </button>
@@ -682,10 +688,16 @@
               [attr.placeholder]="'It goes on a small card with the parcel' | t"
             />
           </div>
+          @if(belowMinOrder){
+          <div class="alert alert-warning py-2 small" role="status">
+            {{ 'The smallest order here is {min} EGP. Add {left} EGP more to go
+            on.' | t: { min: minOrder, left: minOrderLeft } }}
+          </div>
+          }
           <button
             class="btn btn-primary w-100"
             type="submit"
-            [disabled]="guestPlacing || hasUnavailable || hasOverStock"
+            [disabled]="guestPlacing || hasUnavailable || hasOverStock || belowMinOrder"
           >
             {{ (guestPlacing ? 'Placing the order...' : 'Place order') | t }}
           </button>

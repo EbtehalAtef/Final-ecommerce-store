@@ -4,6 +4,8 @@ const {
   getTax,
   setTax,
   getStore,
+  getMinOrder,
+  setMinOrder,
   setStore,
   setLogo,
   setHeroImage,
@@ -71,6 +73,13 @@ router.put(
   authenticate,
   requirePermission("settings"),
   setReturnWindow,
+);
+router.get("/min-order", getMinOrder);
+router.put(
+  "/min-order",
+  authenticate,
+  requirePermission("settings"),
+  setMinOrder,
 );
 router.get("/store", getStore);
 router.put("/store", authenticate, requirePermission("settings"), setStore);

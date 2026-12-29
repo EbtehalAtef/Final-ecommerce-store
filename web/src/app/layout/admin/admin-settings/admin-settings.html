@@ -558,6 +558,39 @@
 </div>
 
 <div class="border rounded p-3 mb-4">
+  <h5 class="h6">{{ 'Smallest order' | t }}</h5>
+  <p class="small text-muted">
+    {{ 'A customer can not place an order under this amount. 0 means no smallest
+    order.' | t }}
+  </p>
+  <input
+    class="form-control mb-2"
+    type="number"
+    min="0"
+    step="1"
+    [(ngModel)]="minOrderAmount"
+    [attr.aria-label]="'Smallest order in EGP' | t"
+  />
+  <button
+    class="btn btn-primary"
+    type="button"
+    [disabled]="minOrderSaving"
+    (click)="saveMinOrder()"
+  >
+    {{ (minOrderSaving ? 'Saving...' : 'Save') | t }}
+  </button>
+  @if(minOrderSaved){
+  <div class="alert alert-success mt-2 mb-0" role="status">
+    {{ minOrderSaved | t }}
+  </div>
+  } @if(minOrderProblem){
+  <div class="alert alert-danger mt-2 mb-0" role="status">
+    {{ minOrderProblem }}
+  </div>
+  }
+</div>
+
+<div class="border rounded p-3 mb-4">
   <h5>{{ 'Return window' | t }}</h5>
   <p class="text-muted small">
     {{ 'How many days after the delivery a customer can ask to return an order.

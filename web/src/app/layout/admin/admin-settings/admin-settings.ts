@@ -72,6 +72,10 @@ export class AdminSettings implements OnInit {
   }[] = [];
   shippingFallback = { fee: 0, etaFrom: 0, etaTo: 0 };
   shippingFreeOver = 0;
+  minOrderAmount = 0;
+  minOrderSaving = false;
+  minOrderSaved = "";
+  minOrderProblem = "";
   shippingLoading = false;
   shippingSaving = false;
   shippingProblem = "";
@@ -119,6 +123,7 @@ export class AdminSettings implements OnInit {
     this.loadSizeGuide();
     this.loadCartReminder();
     this.loadLoyalty();
+    this.loadMinOrder();
   }
 
   loadLoyalty() {
@@ -355,6 +360,45 @@ export class AdminSettings implements OnInit {
           this.shippingLoading = false;
           this.shippingProblem =
             err.error?.error || "could not load the shipping prices";
+          this._cdr.detectChanges();
+        },
+      });
+  }
+
+  loadMinOrder() {
+    this._admin.getOne<{ amount: number }>("/setting/min-order").subscribe({
+      next: (res) => {
+        this.minOrderAmount = Number(res.data.amount) || 0;
+        this._cdr.detectChanges();
+      },
+      error: () => {
+        this.minOrderAmount = 0;
+      },
+    });
+  }
+
+  saveMinOrder() {
+    if (this.minOrderSaving) {
+      return;
+    }
+    this.minOrderSaved = "";
+    this.minOrderProblem = "";
+    this.minOrderSaving = true;
+    this._admin
+      .update<{ amount: number }>("/setting/min-order", {
+        amount: Number(this.minOrderAmount) || 0,
+      })
+      .subscribe({
+        next: (res) => {
+          this.minOrderSaving = false;
+          this.minOrderAmount = res.data.amount;
+          this.minOrderSaved = "The smallest order is saved.";
+          this._cdr.detectChanges();
+        },
+        error: (err) => {
+          this.minOrderSaving = false;
+          this.minOrderProblem =
+            err.error?.error || "could not save the smallest order";
           this._cdr.detectChanges();
         },
       });

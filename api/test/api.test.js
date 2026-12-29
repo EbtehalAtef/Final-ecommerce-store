@@ -687,3 +687,51 @@ test("a customer asks for a change before shipping and the admin answers it", as
   );
   assert.equal(twice.status, 400);
 });
+
+test("the smallest order stops a small order, and 0 lets it through", async () => {
+  const adminToken = await login("admin@test.local");
+  const saved = await api(
+    "PUT",
+    "/setting/min-order",
+    { amount: 100000 },
+    adminToken,
+  );
+  assert.equal(saved.status, 200);
+  assert.equal(saved.body.data.amount, 100000);
+
+  const seen = await api("GET", "/setting/min-order");
+  assert.equal(seen.body.data.amount, 100000);
+
+  const token = await login("customer@test.local");
+  await fillCart(token, 1);
+  const address = await api("GET", "/address", undefined, token);
+  const addressId = address.body.data[0]._id;
+  const refused = await api(
+    "POST",
+    "/order",
+    { addressId, expectedTotal: 0, paymentMethod: "cod" },
+    token,
+  );
+  assert.equal(refused.status, 400);
+  assert.match(refused.body.error, /smallest order/);
+
+  await api("PUT", "/setting/min-order", { amount: 0 }, adminToken);
+  const probe = await api(
+    "POST",
+    "/order",
+    { addressId, expectedTotal: 0, paymentMethod: "cod" },
+    token,
+  );
+  assert.equal(probe.status, 409, "the total should be the only thing missing");
+  const made = await api(
+    "POST",
+    "/order",
+    {
+      addressId,
+      expectedTotal: probe.body.data.currentTotal,
+      paymentMethod: "cod",
+    },
+    token,
+  );
+  assert.equal(made.status, 201);
+});

@@ -15,6 +15,7 @@ import { ICartRow, ICouponQuote } from "../../core/models/cart.model";
 import { IAddress, IOrder, addressText } from "../../core/models/user.model";
 import { phoneProblem } from "../../core/validators/phone";
 import { TPipe } from "../../core/i18n/t.pipe";
+import { HttpClient } from "@angular/common/http";
 
 @Component({
   imports: [TPipe, RouterLink, ReactiveFormsModule, FormsModule],
@@ -65,6 +66,7 @@ export class Cart implements OnInit {
   paymentChoice = "cod";
 
   orderNote = "";
+  minOrder = 0;
   giftMessage = "";
   guestForm = new FormGroup({
     name: new FormControl(""),
@@ -110,6 +112,7 @@ export class Cart implements OnInit {
   private _guestCart = inject(GuestCartService);
   private _shop = inject(ShopService);
   private _cdr = inject(ChangeDetectorRef);
+  private _http = inject(HttpClient);
   auth = inject(AuthService);
 
   fillPhone() {
@@ -122,6 +125,7 @@ export class Cart implements OnInit {
   }
 
   ngOnInit(): void {
+    this.loadMinOrder();
     this.loadPaymentConfig();
     this.loadLoyalty();
     this.loadCart();
@@ -164,6 +168,22 @@ export class Cart implements OnInit {
       return this.shipping.fee;
     }
     return this.guestQuote ? this.guestQuote.fee : 0;
+  }
+
+  loadMinOrder() {
+    this._http
+      .get<{ data: { amount: number } }>(
+        environment.apiURL + "/setting/min-order",
+      )
+      .subscribe({
+        next: (res) => {
+          this.minOrder = Number(res.data.amount) || 0;
+          this._cdr.detectChanges();
+        },
+        error: () => {
+          this.minOrder = 0;
+        },
+      });
   }
 
   loadLoyalty() {
@@ -1040,6 +1060,14 @@ export class Cart implements OnInit {
           100,
       ) / 100
     );
+  }
+
+  get belowMinOrder() {
+    return this.minOrder > 0 && this.shownProducts < this.minOrder;
+  }
+
+  get minOrderLeft() {
+    return Math.round((this.minOrder - this.shownProducts) * 100) / 100;
   }
 
   get hasOverStock() {

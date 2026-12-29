@@ -1417,4 +1417,12 @@ export const DICTIONARY: Record<string, Entry> = {
   "Not now": { ar: "مش دلوقتي" },
   "The store will look at it.": { ar: "المتجر هيبص عليها." },
   "Write what you want changed first.": { ar: "اكتبي عايزة تعدلي إيه الأول." },
+  "Smallest order": { ar: "أقل قيمة للطلب" },
+  "A customer can not place an order under this amount. 0 means no smallest order.":
+    { ar: "العميل مش يقدر يعمل طلب أقل من المبلغ ده. ٠ معناها مفيش حد أدنى." },
+  "Smallest order in EGP": { ar: "أقل قيمة للطلب بالجنيه" },
+  "The smallest order here is {min} EGP. Add {left} EGP more to go on.": {
+    ar: "أقل قيمة للطلب هنا {min} ج.م. ضيفي {left} ج.م كمان وتكملي.",
+  },
+  "The smallest order is saved.": { ar: "أقل قيمة للطلب اتحفظت." },
 };

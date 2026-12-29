@@ -15,6 +15,7 @@ const walletConfig = require("../config/wallet");
 const sizeGuideConfig = require("../config/sizeguide");
 const cartReminder = require("../services/cartreminder.service");
 const loyaltyConfig = require("../config/loyalty");
+const minOrderConfig = require("../config/minorder");
 const { record } = require("../utils/audit.util");
 const fs = require("fs");
 const path = require("path");
@@ -425,4 +426,32 @@ exports.setLoyalty = asyncError(async (req, res) => {
     to: `${after.pointsPer100} points per 100 EGP, 1 point = ${after.valuePerPoint} EGP`,
   });
   res.status(200).json({ message: "loyalty saved", data: after });
+});
+
+exports.getMinOrder = asyncError(async (req, res) => {
+  res.status(200).json({
+    message: "smallest order",
+    data: { amount: await minOrderConfig.getMinOrder() },
+  });
+});
+
+exports.setMinOrder = asyncError(async (req, res) => {
+  const amount = minOrderConfig.readValue(req.body && req.body.amount);
+  const before = await minOrderConfig.getMinOrder();
+  await Setting.updateOne(
+    { key: minOrderConfig.KEY },
+    { $set: { value: String(amount) } },
+    { upsert: true },
+  );
+  await record(req.user, {
+    action: "SETTING_CHANGED",
+    entity: "Setting",
+    entityName: "smallest order",
+    from: String(before),
+    to: String(amount),
+  });
+  res.status(200).json({
+    message: "smallest order saved",
+    data: { amount },
+  });
 });

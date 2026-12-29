@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const crypto = require("crypto");
 const Order = require("../models/order.model");
+const minOrderConfig = require("../config/minorder");
 const Cart = require("../models/cart.model");
 const Product = require("../models/product.model");
 const Return = require("../models/return.model");
@@ -599,6 +600,10 @@ const checkout = async ({ user, body, key }) => {
         total = round2(total + myProduct.price * item.quantity);
       }
       const price = calcPrice(total, await getTaxRate(session));
+      const minOrder = await minOrderConfig.getMinOrder(session);
+      if (minOrderConfig.belowMinimum(minOrder, price.subtotal)) {
+        throw stopCheckout(400, minOrderConfig.minimumMessage(minOrder));
+      }
       const itemsForOffers = items.map((i) => ({
         ...i,
         category: (byId.get(String(i.productId)) || {}).category,
@@ -1710,6 +1715,10 @@ const guestCheckout = async ({ body, key }) => {
       subtotal = round2(subtotal + myProduct.price * row.quantity);
     }
     const price = calcPrice(subtotal, await getTaxRate(session));
+    const minOrderGuest = await minOrderConfig.getMinOrder(session);
+    if (minOrderConfig.belowMinimum(minOrderGuest, price.subtotal)) {
+      throw stopCheckout(400, minOrderConfig.minimumMessage(minOrderGuest));
+    }
     const shipQuote = shippingConfig.quote(
       await shippingConfig.getShipping(session),
       governorate,
