@@ -12,8 +12,6 @@ const DEFAULTS = {
   lastFile: "",
 };
 
-const round = (n) => Math.round(n);
-
 const cleanHour = (value) => {
   const n = Number(value);
   if (!Number.isInteger(n) || n < 0 || n > 23) {
@@ -118,5 +116,4 @@ module.exports = {
   cleanHour,
   cleanKeep,
   dayOf,
-  round,
 };
