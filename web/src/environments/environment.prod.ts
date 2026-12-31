@@ -1,4 +1,4 @@
 export const environment = {
-  apiURL: "https://YOUR-API-DOMAIN/api/v1",
-  filesURL: "https://YOUR-API-DOMAIN/files/",
+  apiURL: "https://moda-store-api-l2o4.onrender.com/api/v1",
+  filesURL: "https://moda-store-api-l2o4.onrender.com/files/",
 };
