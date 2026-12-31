@@ -49,7 +49,12 @@
     {{message}}
   </div>
   } @if(toast){
-  <div class="toast-note" role="status">{{toast}}</div>
+  <div class="toast-note" role="status">
+    {{toast}}
+    @if(toastHasCart){
+    <a class="toast-action" routerLink="/cart">{{ 'Go to cart' | t }}</a>
+    }
+  </div>
   }
 
   <form [formGroup]="filterForm" (ngSubmit)="search()" class="filters">

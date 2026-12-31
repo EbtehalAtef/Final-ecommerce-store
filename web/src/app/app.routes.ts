@@ -137,6 +137,15 @@ export const routes: Routes = [
         title: "My orders - Store",
       },
       {
+        path: "orders/:id",
+        loadComponent: () =>
+          import("./layout/shop/order-detail/order-detail").then(
+            (m) => m.OrderDetail,
+          ),
+        canActivate: [authGuard],
+        title: "Order - Store",
+      },
+      {
         path: "orders/:id/invoice",
         loadComponent: () =>
           import("./layout/shop/invoice/invoice").then((m) => m.Invoice),

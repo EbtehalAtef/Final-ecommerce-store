@@ -1,0 +1,143 @@
+<div class="container">
+  <div class="page-head">
+    <p class="eyebrow">{{ 'Your order' | t }}</p>
+    <h1>
+      @if(order?.code){ {{ 'Order' | t }}
+      <span dir="ltr">#{{ order?.code }}</span> } @else { {{ 'Order' | t }} }
+    </h1>
+  </div>
+
+  @if(state == 'loading'){
+  <p class="text-muted">{{ 'Loading the order...' | t }}</p>
+  } @else if(state == 'failed'){
+  <div class="alert alert-danger">{{error}}</div>
+  <p>
+    <a class="link-arrow" routerLink="/orders">{{ 'My Orders' | t }}</a>
+  </p>
+  } @else if(order){
+  @if(isNew){
+  <div class="alert alert-success" role="status">
+    {{ 'Your order is with us. We sent the details to your email.' | t }}
+    @if(order.code){ <span dir="ltr">#{{ order.code }}</span> }
+  </div>
+  }
+
+  <div class="row g-3">
+    <div class="col-lg-8">
+      <div class="panel mb-3">
+        <div class="d-flex flex-wrap gap-3 mb-2">
+          <div>
+            <div class="label">{{ 'Order number' | t }}</div>
+            <strong dir="ltr">{{ order.code || order._id }}</strong>
+          </div>
+          <div>
+            <div class="label">{{ 'Status' | t }}</div>
+            <strong>{{ order.status }}</strong>
+          </div>
+          <div>
+            <div class="label">{{ 'Placed' | t }}</div>
+            <strong>{{ cairoDate(order.createdAt) }}</strong>
+          </div>
+          @if(estimate){
+          <div>
+            <div class="label">{{ 'Delivery estimate' | t }}</div>
+            <strong>{{ estimate }}</strong>
+          </div>
+          }
+        </div>
+        @if(order.shipping?.trackingNumber){
+        <p class="small mb-0">
+          {{ 'Tracking number' | t }}:
+          <span dir="ltr">{{ order.shipping?.trackingNumber }}</span>
+        </p>
+        }
+      </div>
+
+      <div class="panel mb-3">
+        <h5>{{ 'The pieces' | t }}</h5>
+        <ul class="order-items mb-0">
+          @for(i of order.items; track i.productId + '-' + (i.size || '') + '-'
+          + (i.color || '')){
+          <li>
+            <span dir="auto">{{ i.name }}</span>
+            @if(i.size || i.color){
+            <span class="small text-muted"
+              >({{ i.size }}{{ i.size && i.color ? ' / ' : '' }}{{
+              i.color }})</span
+            >
+            }
+            <span class="qty" dir="ltr">× {{ i.quantity }}</span>
+            <span class="price" dir="ltr"
+              >{{ i.lineTotal || i.price * i.quantity }} {{ 'EGP' | t }}</span
+            >
+          </li>
+          }
+        </ul>
+      </div>
+
+      <div class="panel">
+        <h5>{{ 'Delivery address' | t }}</h5>
+        <p class="mb-1" dir="auto">{{ order.addressText }}</p>
+        <p class="small text-muted mb-0" dir="ltr">
+          {{ order.phoneSnapshot }}
+        </p>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="panel mb-3">
+        <h5>{{ 'The total' | t }}</h5>
+        @if(order.subtotal !== undefined){
+        <div class="row-line">
+          <span>{{ 'Products' | t }}</span>
+          <span dir="ltr">{{ order.subtotal }} {{ 'EGP' | t }}</span>
+        </div>
+        } @if(order.discount){
+        <div class="row-line">
+          <span>{{ 'Discount' | t }}</span>
+          <span dir="ltr">-{{ order.discount }} {{ 'EGP' | t }}</span>
+        </div>
+        } @if(order.tax){
+        <div class="row-line">
+          <span>{{ 'Tax' | t }}</span>
+          <span dir="ltr">{{ order.tax }} {{ 'EGP' | t }}</span>
+        </div>
+        } @if(order.shippingFee !== undefined){
+        <div class="row-line">
+          <span>{{ 'Shipping' | t }}</span>
+          <span dir="ltr">{{ order.shippingFee }} {{ 'EGP' | t }}</span>
+        </div>
+        }
+        <div class="row-line total">
+          <span>{{ 'Total' | t }}</span>
+          <span dir="ltr">{{ order.total }} {{ 'EGP' | t }}</span>
+        </div>
+        <p class="small mb-0">
+          {{ 'Payment' | t }}: {{ order.payment?.method || '-' }} · {{
+          order.payment?.status || '-' }}
+        </p>
+      </div>
+
+      <div class="panel">
+        <a
+          class="btn btn-outline-secondary w-100 mb-2"
+          routerLink="/track"
+          [queryParams]="{ order: order.code || order._id }"
+          >{{ 'Track my order' | t }}</a
+        >
+        <a class="btn btn-outline-secondary w-100 mb-2" routerLink="/orders"
+          >{{ 'My Orders' | t }}</a
+        >
+        @if(canReturn){
+        <a class="btn btn-outline-secondary w-100 mb-2" routerLink="/orders"
+          >{{ 'Ask to return a piece' | t }}</a
+        >
+        }
+        <a class="btn btn-primary w-100" routerLink="/products"
+          >{{ 'Keep shopping' | t }}</a
+        >
+      </div>
+    </div>
+  </div>
+  }
+</div>

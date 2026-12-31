@@ -1,6 +1,9 @@
 import { DOCUMENT, inject, Service } from "@angular/core";
 import { NavigationEnd, NavigationStart, Router } from "@angular/router";
 import { filter } from "rxjs";
+import { ContentService } from "./services/content-service";
+import { I18nService, LANG_EVENT } from "./i18n/i18n.service";
+import { DICTIONARY } from "./i18n/dictionary";
 
 export interface IPageSeo {
   title: string;
@@ -14,10 +17,17 @@ export interface IPageSeo {
 export class SeoService {
   private _router = inject(Router);
   private _document = inject(DOCUMENT);
+  private _content = inject(ContentService);
+  private _i18n = inject(I18nService);
+  private _brand = "Moda Store";
+  private _label = "";
 
   constructor() {
     this.setCanonical(this._router.url);
     this.setSiteJsonLd();
+    this.readBrand();
+    window.addEventListener(LANG_EVENT, () => this.applyTitle());
+    this._i18n.lang();
     this._router.events
       .pipe(filter((e) => e instanceof NavigationStart))
       .subscribe((e) => {
@@ -32,7 +42,8 @@ export class SeoService {
   }
 
   setPage(page: IPageSeo) {
-    const title = page.title;
+    const title = this.compose(page.title);
+    this._label = page.title;
     this._document.title = title;
     const description = page.description || "";
     this.setMeta("name", "description", description);
@@ -64,9 +75,11 @@ export class SeoService {
   }
 
   private resetPage(url: string) {
-    this._document.title = "Store";
+    // the title is set from the route data on NavigationEnd; a reset in between
+    // must not leave the tab showing the bare brand
+
     this.setMeta("name", "description", "");
-    this.setMeta("property", "og:title", "Store");
+    this.setMeta("property", "og:title", this._brand);
     this.setMeta("property", "og:description", "");
     this.setMeta("property", "og:type", "website");
     this.setMeta(
@@ -75,11 +88,60 @@ export class SeoService {
       this._document.location.origin + url.split("?")[0].split("#")[0],
     );
     this.setMeta("name", "twitter:card", "summary");
-    this.setMeta("name", "twitter:title", "Store");
+    this.setMeta("name", "twitter:title", this._brand);
     this.setMeta("name", "twitter:description", "");
     this.removeMeta("property", "og:image");
     this.removeMeta("name", "twitter:image");
     this.clearPageJsonLd();
+  }
+
+  private readBrand() {
+    this._content.getStoreData().subscribe({
+      next: (store) => {
+        this._brand = (store && store.storeName) || "Moda Store";
+        this.applyTitle();
+      },
+    });
+  }
+
+  /** "Products - Admin" becomes "Products — Moda Store Admin", in the page language. */
+  private compose(raw: string): string {
+    let label = (raw || "").trim();
+    const brandNow = this._brand;
+    for (const tail of [" — " + brandNow + " Admin", " — " + brandNow]) {
+      if (label.endsWith(tail)) {
+        label = label.slice(0, -tail.length).trim();
+      }
+    }
+    let admin = false;
+    if (label.endsWith(" - Admin")) {
+      admin = true;
+      label = label.slice(0, -8).trim();
+    } else if (label.endsWith(" - Store")) {
+      label = label.slice(0, -8).trim();
+    }
+    if (!label) {
+      label = "Home";
+    }
+    if (this._i18n.lang() == "ar") {
+      const entry = DICTIONARY[label];
+      if (entry && entry.ar) {
+        label = entry.ar;
+      }
+    }
+    return admin ? label + " — " + this._brand + " Admin" : label + " — " + this._brand;
+  }
+
+  private applyTitle() {
+    this._document.title = this.compose(this._label);
+  }
+
+  /** Called by the title strategy for every route. */
+  useRouteTitle(raw: string) {
+    this._label = raw;
+    this.applyTitle();
+    this.setMeta("property", "og:title", this._document.title);
+    this.setMeta("name", "twitter:title", this._document.title);
   }
 
   private removeMeta(attribute: "name" | "property", key: string) {

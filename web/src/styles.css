@@ -1806,6 +1806,15 @@ app-footer {
   box-shadow: 0 16px 40px rgba(20, 24, 21, 0.24);
 }
 
+.toast-action {
+  display: inline-block;
+  margin-inline-start: 12px;
+  color: var(--bg);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+
 .empty-state {
   text-align: center;
   padding: clamp(30px, 5vw, 56px) 16px;

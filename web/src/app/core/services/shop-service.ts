@@ -284,6 +284,12 @@ export class ShopService {
       total: number;
     }>(this.apiURL + "/order/mine?page=" + page, { context: customerOnly() });
   }
+  getMyOrder(id: string) {
+    return this._http.get<{ message: string; data: IOrder }>(
+      this.apiURL + "/order/mine/" + id,
+      { context: customerOnly() },
+    );
+  }
   cancelOrder(id: string) {
     return this._http.put(
       this.apiURL + "/order/mine/" + id + "/cancel",

@@ -325,7 +325,9 @@
         } @else if(addressesList.length == 0){
         <p class="mb-0">
           {{ 'You need an address first.' | t }}
-          <a routerLink="/addresses">{{ 'Add address' | t }}</a>
+          <a [routerLink]="['/addresses']" [queryParams]="{ returnUrl: '/cart' }"
+          >{{ 'Add address' | t }}</a
+        >
         </p>
         } @else{
         <form [formGroup]="checkoutForm" (ngSubmit)="checkout()">

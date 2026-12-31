@@ -22,6 +22,7 @@ export class Login {
   error = "";
   done = false;
   sending = false;
+  note = "";
   loginForm = new FormGroup({
     email: new FormControl("", [Validators.required, Validators.email]),
     password: new FormControl("", [Validators.required]),
@@ -34,6 +35,17 @@ export class Login {
   private _cdr = inject(ChangeDetectorRef);
   private _router = inject(Router);
   private _route = inject(ActivatedRoute);
+
+  constructor() {
+    const q = this._route.snapshot.queryParamMap;
+    if (q.get("changed")) {
+      this.note =
+        "Your password changed and the old session ended. Log in with the new password.";
+    } else if (q.get("registered")) {
+      this.note =
+        "Your account is made. If the store asks you to confirm your email, open the link we sent you, then log in.";
+    }
+  }
 
   private goNext() {
     this._auth

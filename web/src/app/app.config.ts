@@ -4,7 +4,8 @@ import {
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from "@angular/core";
-import { provideRouter } from "@angular/router";
+import { TitleStrategy, provideRouter } from "@angular/router";
+import { StoreTitleStrategy } from "./core/store-title-strategy";
 import { provideHttpClient, withInterceptors } from "@angular/common/http";
 import { authInterceptor } from "./core/auth-interceptor";
 import { errorHandlerInterceptor } from "./core/error-handler-interceptor";
@@ -15,6 +16,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
+    { provide: TitleStrategy, useClass: StoreTitleStrategy },
     provideHttpClient(
       withInterceptors([errorHandlerInterceptor, authInterceptor]),
     ),

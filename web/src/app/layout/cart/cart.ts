@@ -113,6 +113,9 @@ export class Cart implements OnInit {
       this.goLogin();
       return;
     }
+    if (history.state && history.state.addressSaved) {
+      this.customerNote = "The address was saved. Pick it and finish the order.";
+    }
     this.loadMinOrder();
     this.loadPaymentConfig();
     this.loadLoyalty();
@@ -646,6 +649,9 @@ export class Cart implements OnInit {
           this.couponMessage = "";
           this.couponForm.patchValue({ code: "" });
           this._cdr.detectChanges();
+          this._router.navigate(["/orders", res.data._id], {
+            queryParams: { new: "1" },
+          });
         },
         error: (err) => {
           this.placing = false;

@@ -5,7 +5,7 @@ import {
   ReactiveFormsModule,
   Validators,
 } from "@angular/forms";
-import { ActivatedRoute, RouterLink } from "@angular/router";
+import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 import { PasswordValidators } from "../../../core/validators/password.validator";
 import { AuthService } from "../../../core/services/auth-service";
 import { TPipe } from "../../../core/i18n/t.pipe";
@@ -32,6 +32,7 @@ export class ResetPassword {
   private _auth = inject(AuthService);
   private _route = inject(ActivatedRoute);
   private _cdr = inject(ChangeDetectorRef);
+  private _router = inject(Router);
 
   constructor() {
     this.token = this._route.snapshot.queryParamMap.get("token") || "";
@@ -61,7 +62,13 @@ export class ResetPassword {
         next: () => {
           this.done = true;
           this.sending = false;
+          this.token = "";
           this._cdr.detectChanges();
+          // the link must not stay in the address bar, and the old session is gone
+          this._router.navigate(["/login"], {
+            queryParams: { changed: "1" },
+            replaceUrl: true,
+          });
         },
         error: (err) => {
           this.error = err.error?.error || "could not change the password now";

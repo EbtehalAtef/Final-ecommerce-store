@@ -1536,4 +1536,19 @@ export const DICTIONARY: Record<string, Entry> = {
     ar: "أقل قيمة للطلب هنا {min} ج.م. ضيفي {left} ج.م كمان وتكملي.",
   },
   "The smallest order is saved.": { ar: "أقل قيمة للطلب اتحفظت." },
+
+  // ---- order confirmation, titles, small gaps ----
+  "Your order": { ar: "طلبك" },
+  "Loading the order...": { ar: "بنحمّل الطلب..." },
+  "Placed": { ar: "اتعمل في" },
+  "Delivery estimate": { ar: "التسليم المتوقع" },
+  "The pieces": { ar: "القطع" },
+  "Delivery address": { ar: "عنوان التسليم" },
+  "The total": { ar: "الإجمالي" },
+  "Ask to return a piece": { ar: "اطلب استرجاع قطعة" },
+  "Open the order": { ar: "افتح الطلب" },
+  "Go to cart": { ar: "روح للسلة" },
+  "Please login to send a message.": { ar: "سجّل دخولك عشان تبعت رسالة." },
+  "Delivery": { ar: "التوصيل" },
+  "Add a picture (up to 3)": { ar: "ضيف صورة (٣ بالكتير)" },
 };

@@ -6,7 +6,7 @@ import {
   Validators,
 } from "@angular/forms";
 import { phoneValidator } from "../../../core/validators/phone";
-import { RouterLink } from "@angular/router";
+import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 import { AuthService } from "../../../core/services/auth-service";
 import { ShopService } from "../../../core/services/shop-service";
 import { IAddress, addressText } from "../../../core/models/user.model";
@@ -25,6 +25,7 @@ export class Addresses implements OnInit {
   editId = "";
   confirmId = "";
   auth = inject(AuthService);
+  saved = false;
   addressForm = new FormGroup({
     label: new FormControl("", [Validators.required, Validators.maxLength(40)]),
     country: new FormControl("Egypt", [
@@ -55,6 +56,8 @@ export class Addresses implements OnInit {
   i18n = inject(I18nService);
   private _shop = inject(ShopService);
   private _cdr = inject(ChangeDetectorRef);
+  private _route = inject(ActivatedRoute);
+  private _router = inject(Router);
 
   ngOnInit(): void {
     this.load();
@@ -123,6 +126,16 @@ export class Addresses implements OnInit {
       next: () => {
         this.resetForm();
         this.load();
+        // the customer came here from the checkout: take them back to it
+        const back = this._route.snapshot.queryParamMap.get("returnUrl");
+        if (back) {
+          this._router.navigateByUrl(back, {
+            state: { addressSaved: true },
+          });
+        } else {
+          this.saved = true;
+        }
+        this._cdr.detectChanges();
       },
       error: (err) => {
         this.error = err.error?.error || "could not save";

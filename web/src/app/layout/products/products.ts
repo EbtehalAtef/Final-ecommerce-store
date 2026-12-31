@@ -37,6 +37,8 @@ export class Products implements OnInit, OnDestroy {
   loading = false;
   suggestions: string[] = [];
   toast = "";
+  toastHasCart = false;
+  private toastTimer: ReturnType<typeof setTimeout> | null = null;
   compareList: { id: string; slug: string; name: string }[] = [];
   page = 1;
   pages = 1;
@@ -371,11 +373,16 @@ export class Products implements OnInit, OnDestroy {
 
   showToast(text: string) {
     this.toast = text;
+    this.toastHasCart = true;
     this._cdr.detectChanges();
-    setTimeout(() => {
+    if (this.toastTimer) {
+      clearTimeout(this.toastTimer);
+    }
+    this.toastTimer = setTimeout(() => {
       this.toast = "";
+      this.toastHasCart = false;
       this._cdr.detectChanges();
-    }, 2500);
+    }, 5000);
   }
 
   suggest() {

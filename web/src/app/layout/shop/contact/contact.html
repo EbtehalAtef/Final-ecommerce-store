@@ -23,10 +23,13 @@
     }
   </div>
   } @if(!auth.isLoggedIn){
-  <p>
-    {{ 'Please' | t }} <a [routerLink]="['/login']" [queryParams]="{ returnUrl: '/contact' }">{{ 'login' | t }}</a>
-    {{ 'to send a message.' | t }}
-  </p>
+  <p>{{ 'Please login to send a message.' | t }}</p>
+  <a
+    class="btn btn-primary"
+    [routerLink]="['/login']"
+    [queryParams]="{ returnUrl: '/contact' }"
+    >{{ 'Login' | t }}</a
+  >
   } @else if(auth.isAdmin){
   <div class="alert alert-info">
     {{ 'Sending a message from this form is for customers only. You are logged

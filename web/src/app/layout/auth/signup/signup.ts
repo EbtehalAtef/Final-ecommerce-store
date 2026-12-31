@@ -5,7 +5,7 @@ import {
   ReactiveFormsModule,
   Validators,
 } from "@angular/forms";
-import { RouterLink } from "@angular/router";
+import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 import { PasswordValidators } from "../../../core/validators/password.validator";
 import { AuthService } from "../../../core/services/auth-service";
 import { TPipe } from "../../../core/i18n/t.pipe";
@@ -32,6 +32,8 @@ export class Signup {
 
   private _auth = inject(AuthService);
   private _cdr = inject(ChangeDetectorRef);
+  private _router = inject(Router);
+  private _route = inject(ActivatedRoute);
 
   signup() {
     if (this.sending) {
@@ -58,9 +60,31 @@ export class Signup {
       )
       .subscribe({
         next: () => {
-          this.sending = false;
-          this.done = true;
-          this._cdr.detectChanges();
+          // the account exists: sign the customer in and carry on where they were
+          const back = this._route.snapshot.queryParamMap.get("returnUrl");
+          this._auth
+            .login({
+              email: String(this.signupForm.value.email || ""),
+              password: String(this.signupForm.value.password || ""),
+            })
+            .subscribe({
+              next: (res) => {
+                this.sending = false;
+                this._auth.setToken(res.data);
+                this._router.navigateByUrl(back || "/home");
+                this._cdr.detectChanges();
+              },
+              error: () => {
+                // the store asks for the email to be confirmed first
+                this.sending = false;
+                this._router.navigate(["/login"], {
+                  queryParams: back
+                    ? { registered: "1", returnUrl: back }
+                    : { registered: "1" },
+                });
+                this._cdr.detectChanges();
+              },
+            });
         },
         error: (err) => {
           this.sending = false;
