@@ -7,7 +7,7 @@ import {
   OnDestroy,
   OnInit,
 } from "@angular/core";
-import { ActivatedRoute } from "@angular/router";
+import { ActivatedRoute, RouterLink } from "@angular/router";
 import { Subscription } from "rxjs";
 import {
   FormControl,
@@ -54,7 +54,7 @@ interface IJsonLdProduct {
 }
 
 @Component({
-  imports: [TPipe, ReactiveFormsModule, FormsModule, ProductCard],
+  imports: [TPipe, ReactiveFormsModule, FormsModule, ProductCard, RouterLink],
   selector: "app-product-details",
   styleUrl: "./product-details.css",
   templateUrl: "./product-details.html",

@@ -320,6 +320,11 @@ export class AuthService {
       });
   }
 
+  /** The password changed: the old session is not ours any more. */
+  forgetSession() {
+    this.clearLocal();
+  }
+
   private clearLocal() {
     this.token = "";
     this.currentUser.next(null);

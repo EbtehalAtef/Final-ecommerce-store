@@ -63,6 +63,7 @@ export class ResetPassword {
           this.done = true;
           this.sending = false;
           this.token = "";
+          this._auth.forgetSession();
           this._cdr.detectChanges();
           // the link must not stay in the address bar, and the old session is gone
           this._router.navigate(["/login"], {

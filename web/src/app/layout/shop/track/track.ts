@@ -1,5 +1,6 @@
-import { ChangeDetectorRef, Component, inject } from "@angular/core";
+import { ChangeDetectorRef, Component, OnInit, inject } from "@angular/core";
 import { FormsModule } from "@angular/forms";
+import { ActivatedRoute } from "@angular/router";
 import { HttpClient } from "@angular/common/http";
 import { environment } from "../../../../environments/environment";
 import { TPipe } from "../../../core/i18n/t.pipe";
@@ -23,7 +24,7 @@ interface ITrackedOrder {
   selector: "app-track",
   templateUrl: "./track.html",
 })
-export class Track {
+export class Track implements OnInit {
   code = "";
   phone = "";
   busy = false;
@@ -31,6 +32,16 @@ export class Track {
   order: ITrackedOrder | null = null;
   private _http = inject(HttpClient);
   private _cdr = inject(ChangeDetectorRef);
+  private _route = inject(ActivatedRoute);
+
+  ngOnInit(): void {
+    // the order page, My Orders and the footer link here with the number ready
+    const code = this._route.snapshot.queryParamMap.get("order") || "";
+    if (code) {
+      this.code = code;
+      this._cdr.detectChanges();
+    }
+  }
 
   look() {
     if (this.busy) {

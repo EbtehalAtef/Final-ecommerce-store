@@ -433,7 +433,6 @@ export class Cart implements OnInit {
             [];
           this.hasPriceChanges = res.data.hasPriceChanges;
           this.taxRate = res.data.taxRate || 0;
-          this.customerNote = "";
           this.cartState = "ready";
           this.refreshQuote();
           this.loadShipping();

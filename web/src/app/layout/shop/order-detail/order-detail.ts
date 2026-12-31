@@ -61,6 +61,27 @@ export class OrderDetail implements OnInit {
     return done && this.order.items.some((i) => (i.returnable || 0) > 0);
   }
 
+  get paymentLabel(): string {
+    const method = String(this.order?.payment?.method || "");
+    if (method == "wallet") {
+      return "Wallet transfer";
+    }
+    if (method == "card") {
+      return "Card";
+    }
+    if (method == "cod") {
+      return "Cash on delivery";
+    }
+    return method || "-";
+  }
+
+  get paymentStatus(): string {
+    const status = String(this.order?.payment?.status || "");
+    return status && status != String(this.order?.payment?.method || "")
+      ? status
+      : "";
+  }
+
   get estimate(): string {
     const from = this.order?.estimatedDeliveryFrom;
     const to = this.order?.estimatedDeliveryTo;

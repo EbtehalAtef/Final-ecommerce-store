@@ -36,6 +36,10 @@ export class Login {
   private _router = inject(Router);
   private _route = inject(ActivatedRoute);
 
+  get returnUrl(): string {
+    return this._route.snapshot.queryParamMap.get("returnUrl") || "";
+  }
+
   constructor() {
     const q = this._route.snapshot.queryParamMap;
     if (q.get("changed")) {

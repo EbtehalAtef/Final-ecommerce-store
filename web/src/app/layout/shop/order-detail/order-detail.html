@@ -113,8 +113,8 @@
           <span dir="ltr">{{ order.total }} {{ 'EGP' | t }}</span>
         </div>
         <p class="small mb-0">
-          {{ 'Payment' | t }}: {{ order.payment?.method || '-' }} · {{
-          order.payment?.status || '-' }}
+          {{ 'Payment' | t }}: {{ paymentLabel | t }}
+          @if(paymentStatus){ · {{ paymentStatus }} }
         </p>
       </div>
 

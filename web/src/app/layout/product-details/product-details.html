@@ -169,6 +169,9 @@
         [attr.role]="messageKind == 'bad' ? 'alert' : 'status'"
       >
         {{message}}
+        @if(messageKind == 'ok'){
+        <a class="toast-action" routerLink="/cart">{{ 'Go to cart' | t }}</a>
+        }
       </div>
       } @if(auth.isAdmin){
       <div class="alert alert-info">

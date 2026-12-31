@@ -50,7 +50,12 @@
         <a routerLink="/forgot-password">{{ 'Forgot password?' | t }}</a>
       </p>
       <p>
-        {{ 'No account?' | t }} <a routerLink="/signup">{{ 'Sign up' | t }}</a>
+        {{ 'No account?' | t }}
+        <a
+          [routerLink]="['/signup']"
+          [queryParams]="returnUrl ? { returnUrl: returnUrl } : {}"
+          >{{ 'Sign up' | t }}</a
+        >
       </p>
     </div>
     }
