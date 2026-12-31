@@ -4,6 +4,7 @@ import { ShopService } from "../../../core/services/shop-service";
 import { IOrder } from "../../../core/models/user.model";
 import { cairoDate } from "../../../core/date";
 import { TPipe } from "../../../core/i18n/t.pipe";
+import { SeoService } from "../../../core/seo-service";
 
 /**
  * One order, on its own page: the confirmation straight after checkout and the
@@ -27,6 +28,7 @@ export class OrderDetail implements OnInit {
   private _route = inject(ActivatedRoute);
   private _shop = inject(ShopService);
   private _cdr = inject(ChangeDetectorRef);
+  private _seo = inject(SeoService);
 
   ngOnInit(): void {
     this.isNew = this._route.snapshot.queryParamMap.get("new") == "1";
@@ -35,6 +37,10 @@ export class OrderDetail implements OnInit {
       next: (res) => {
         this.order = res.data;
         this.state = "ready";
+        this._seo.setPage({
+          title: res.data.code ? "Order #" + res.data.code : "Order",
+          description: "Your order at the store.",
+        });
         this._cdr.detectChanges();
       },
       error: (err) => {
