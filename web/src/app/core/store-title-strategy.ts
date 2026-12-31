@@ -16,23 +16,47 @@ export class StoreTitleStrategy extends TitleStrategy {
   private _title = inject(Title);
   private _injector = inject(Injector);
   private _brand = "Moda Store";
+  private _last: RouterStateSnapshot | null = null;
+  private _watching = false;
 
   override updateTitle(snapshot: RouterStateSnapshot): void {
-    const raw = this.buildTitle(snapshot) || "";
-    this._title.setTitle(composeTitle(raw, this.brand(), this.lang()));
+    this._last = snapshot;
+    this.watchStore();
+    this.apply();
   }
 
-  private brand(): string {
+  private apply(): void {
+    if (!this._last) {
+      return;
+    }
+    const raw = this.buildTitle(this._last) || "";
+    this._title.setTitle(composeTitle(raw, this._brand, this.lang()));
+  }
+
+  /**
+   * The settings arrive after the first route, so the title is written again
+   * with the real store name the moment it lands - a hard load included.
+   */
+  private watchStore(): void {
+    if (this._watching) {
+      return;
+    }
+    this._watching = true;
     try {
       const content = this._injector.get(ContentService);
       content.getStoreData().subscribe({
         next: (store) => {
-          this._brand = (store && store.storeName) || this._brand;
+          const name = (store && store.storeName) || "";
+          if (name && name != this._brand) {
+            this._brand = name;
+            this.apply();
+          }
         },
       });
-      return this._brand;
+      // a page that never asks for the settings would keep the seeded name
+      content.refreshStore();
     } catch {
-      return this._brand;
+      this._watching = false;
     }
   }
 

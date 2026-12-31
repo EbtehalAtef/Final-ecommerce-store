@@ -13,13 +13,15 @@
   } @if(error){
   <div class="alert alert-danger" role="alert">{{error}}</div>
   } @if(customerNote){
-  <div class="alert alert-info">{{customerNote}}</div>
-  <p>
-    <a class="link-arrow" routerLink="/admin"
+  <div class="alert alert-info" role="status">
+    {{customerNote}}
+    @if(auth.isAdmin){
+    <a class="link-arrow ms-2" routerLink="/admin"
       >{{ 'Go to the admin panel' | t }}</a
     >
-  </p>
-  } @else if(cartState == 'loading'){
+    }
+  </div>
+  } @if(cartState == 'loading'){
   <div class="panel">
     <p class="mb-0">{{ 'Loading your cart...' | t }}</p>
   </div>
