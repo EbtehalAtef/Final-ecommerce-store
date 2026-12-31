@@ -14,7 +14,7 @@
   </div>
   <div class="page-head"><h1>{{ 'My Orders' | t }}</h1></div>
   @if(!auth.isLoggedIn){
-  <p>{{ 'Please' | t }} <a routerLink="/login">{{ 'login' | t }}</a>.</p>
+  <p>{{ 'Please' | t }} <a [routerLink]="['/login']" [queryParams]="{ returnUrl: '/orders' }">{{ 'login' | t }}</a>.</p>
   } @else{ @if(error){
   <div class="alert alert-danger" role="alert">{{error}}</div>
   } @if(cancelError){

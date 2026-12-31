@@ -42,7 +42,7 @@
   <div class="alert alert-danger" role="alert">{{message}}</div>
   } @if(!auth.isLoggedIn){
   <p>
-    {{ 'Please' | t }} <a routerLink="/login">{{ 'login' | t }}</a>
+    {{ 'Please' | t }} <a [routerLink]="['/login']" [queryParams]="{ returnUrl: '/notifications' }">{{ 'login' | t }}</a>
     {{ 'to see your notifications.' | t }}
   </p>
   } @else{ @if(listState == 'loading'){

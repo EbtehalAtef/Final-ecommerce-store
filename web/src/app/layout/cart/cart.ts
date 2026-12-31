@@ -6,9 +6,8 @@ import {
   FormsModule,
   ReactiveFormsModule,
 } from "@angular/forms";
-import { RouterLink } from "@angular/router";
+import { Router, RouterLink } from "@angular/router";
 import { ProductAPIService } from "../../core/services/product-apiservice";
-import { GuestCartService } from "../../core/services/guest-cart-service";
 import { AuthService } from "../../core/services/auth-service";
 import { ShopService } from "../../core/services/shop-service";
 import { ICartRow, ICouponQuote } from "../../core/models/cart.model";
@@ -74,31 +73,6 @@ export class Cart implements OnInit {
   orderNote = "";
   minOrder = 0;
   giftMessage = "";
-  guestForm = new FormGroup({
-    name: new FormControl(""),
-    email: new FormControl(""),
-    phone: new FormControl(""),
-    country: new FormControl("Egypt"),
-    governorate: new FormControl(""),
-    area: new FormControl(""),
-    street: new FormControl(""),
-    floor: new FormControl(""),
-  });
-  guestGovernorates: string[] = [];
-  guestZones: {
-    governorate: string;
-    fee: number;
-    etaFrom: number;
-    etaTo: number;
-  }[] = [];
-  guestFreeOver = 0;
-  guestWeight = { isActive: false, includedKg: 0, perKg: 0, maxFee: 0 };
-  guestCountries: {
-    country: string;
-    fee: number;
-    etaFrom: number;
-    etaTo: number;
-  }[] = [];
   loyalty = {
     isActive: false,
     pointsPer100: 0,
@@ -110,10 +84,6 @@ export class Cart implements OnInit {
   giftCardBalance = 0;
   giftCardMsg = "";
   giftCardBusy = false;
-  guestPlacing = false;
-  guestError = "";
-  guestDoneId = "";
-  guestRetried = false;
 
   checkoutForm = new FormGroup({
     addressId: new FormControl(""),
@@ -123,7 +93,7 @@ export class Cart implements OnInit {
   });
 
   private _productService = inject(ProductAPIService);
-  private _guestCart = inject(GuestCartService);
+  private _router = inject(Router);
   private _shop = inject(ShopService);
   private _cdr = inject(ChangeDetectorRef);
   private _http = inject(HttpClient);
@@ -139,19 +109,15 @@ export class Cart implements OnInit {
   }
 
   ngOnInit(): void {
+    if (!this.auth.isLoggedIn) {
+      this.goLogin();
+      return;
+    }
     this.loadMinOrder();
     this.loadPaymentConfig();
     this.loadLoyalty();
     this.loadCart();
-    if (this.auth.isLoggedIn) {
-      this.loadAddresses();
-    } else {
-      this.loadGuestGovernorates();
-      this.loadTaxForGuest();
-    }
-    this.guestForm.controls.governorate.valueChanges.subscribe(() => {
-      this._cdr.detectChanges();
-    });
+    this.loadAddresses();
     this.checkoutForm.controls.addressId.valueChanges.subscribe(() => {
       this.fillPhone();
       this.loadShipping();
@@ -201,10 +167,13 @@ export class Cart implements OnInit {
   }
 
   get shippingFee() {
-    if (this.shipping) {
-      return this.shipping.fee;
-    }
-    return this.guestQuote ? this.guestQuote.fee : 0;
+    return this.shipping ? this.shipping.fee : 0;
+  }
+
+  private goLogin() {
+    this._router.navigate(["/login"], {
+      queryParams: { returnUrl: "/cart" },
+    });
   }
 
   loadMinOrder() {
@@ -332,214 +301,6 @@ export class Cart implements OnInit {
   useAllPoints() {
     this.pointsToUse = this.maxPointsForOrder;
     this._cdr.detectChanges();
-  }
-
-  loadTaxForGuest() {
-    this._http
-      .get<{ data: { taxRate: number | null } }>(
-        environment.apiURL + "/setting/tax",
-      )
-      .subscribe({
-        next: (res) => {
-          this.taxRate = Number(res.data.taxRate) || 0;
-          this._cdr.detectChanges();
-        },
-        error: () => {
-          this.taxRate = 0;
-        },
-      });
-  }
-
-  loadGuestGovernorates() {
-    this._shop.shippingSettings().subscribe({
-      next: (res) => {
-        this.guestZones = res.data.zones.map((z) => ({
-          governorate: z.governorate,
-          fee: z.fee,
-          etaFrom: z.etaFrom,
-          etaTo: z.etaTo,
-        }));
-        this.guestGovernorates = res.data.zones.map((z) => z.governorate);
-        this.guestFreeOver = Number(res.data.freeOver) || 0;
-        this.guestWeight = res.data.weight || {
-          isActive: false,
-          includedKg: 0,
-          perKg: 0,
-          maxFee: 0,
-        };
-        const intl = res.data.international;
-        this.guestCountries =
-          intl && intl.isActive
-            ? intl.countries.map((c) => ({
-                country: c.country,
-                fee: c.fee,
-                etaFrom: c.etaFrom,
-                etaTo: c.etaTo,
-              }))
-            : [];
-        this._cdr.detectChanges();
-      },
-      error: () => {
-        this.guestGovernorates = [];
-      },
-    });
-  }
-
-  get guestCountry() {
-    return String(this.guestForm.value.country || "Egypt");
-  }
-
-  get guestWeightExtra() {
-    const rules = this.guestWeight;
-    if (!rules || !rules.isActive) {
-      return 0;
-    }
-    const kg = this.totalWeightKg;
-    if (kg <= Number(rules.includedKg || 0)) {
-      return 0;
-    }
-    const extraKilos = Math.ceil(
-      Math.round((kg - Number(rules.includedKg || 0)) * 100) / 100,
-    );
-    let extra = Math.round(extraKilos * Number(rules.perKg || 0) * 100) / 100;
-    const cap = Number(rules.maxFee || 0);
-    if (cap > 0 && extra > cap) {
-      extra = cap;
-    }
-    return extra;
-  }
-
-  get guestQuote(): { fee: number; etaFrom: number; etaTo: number } | null {
-    if (this.guestCountry !== "Egypt") {
-      const row = this.guestCountries.find(
-        (c) => c.country === this.guestCountry,
-      );
-      if (!row) {
-        return null;
-      }
-      return {
-        fee: row.fee + this.guestWeightExtra,
-        etaFrom: row.etaFrom,
-        etaTo: row.etaTo,
-      };
-    }
-    const governorate = String(this.guestForm.value.governorate || "");
-    if (!governorate) {
-      return null;
-    }
-    const zone = this.guestZones.find((z) => z.governorate === governorate);
-    if (!zone) {
-      return null;
-    }
-    const free = this.guestFreeOver > 0 && this.total >= this.guestFreeOver;
-    return {
-      fee: free ? 0 : zone.fee + this.guestWeightExtra,
-      etaFrom: zone.etaFrom,
-      etaTo: zone.etaTo,
-    };
-  }
-
-  setGuestWalletReference(event: Event) {
-    this.checkoutForm.patchValue({
-      walletReference: (event.target as HTMLInputElement).value,
-    });
-  }
-
-  placeGuestOrder() {
-    if (this.guestPlacing) {
-      return;
-    }
-    this.guestError = "";
-    const v = this.guestForm.value;
-    const missing: string[] = [];
-    if (!String(v.name || "").trim()) {
-      missing.push("your name");
-    }
-    if (!String(v.email || "").trim()) {
-      missing.push("your email");
-    }
-    if (!String(v.phone || "").trim()) {
-      missing.push("your phone");
-    }
-    if (!String(v.governorate || "").trim()) {
-      missing.push("the governorate");
-    }
-    if (!String(v.area || "").trim()) {
-      missing.push("the area");
-    }
-    if (!String(v.street || "").trim()) {
-      missing.push("the street");
-    }
-    if (missing.length > 0) {
-      this.guestError = "Write " + missing.join(", ") + ".";
-      return;
-    }
-    const phoneIssue = phoneProblem(String(v.phone || ""));
-    if (phoneIssue) {
-      this.guestError =
-        phoneIssue.charAt(0).toUpperCase() + phoneIssue.slice(1) + ".";
-      return;
-    }
-    if (this.paymentChoice == "wallet") {
-      if (
-        String(this.checkoutForm.value.walletReference || "").trim().length < 4
-      ) {
-        this.guestError =
-          "Write the transfer reference or the number you sent the money from.";
-        return;
-      }
-    }
-    this.guestPlacing = true;
-    const items = this.rowsList
-      .filter((r) => !r.isUnavailable && !r.overStock)
-      .map((r) => ({
-        productId: r.productId,
-        variantId: r.variantId || "",
-        quantity: r.quantity,
-      }));
-    this._shop
-      .placeGuestOrder({
-        name: String(v.name || ""),
-        email: String(v.email || ""),
-        phone: String(v.phone || ""),
-        country: this.guestCountry,
-        governorate: String(v.governorate || ""),
-        area: String(v.area || ""),
-        street: String(v.street || ""),
-        floor: String(v.floor || ""),
-        items,
-        expectedTotal: this.shownFinal,
-        paymentMethod: this.paymentChoice == "wallet" ? "wallet" : "cod",
-        walletType: String(this.checkoutForm.value.walletType || ""),
-        walletReference: String(this.checkoutForm.value.walletReference || ""),
-        couponCode: this.appliedCode || "",
-        giftCardCode: this.giftCardCode || undefined,
-        note: this.orderNote || undefined,
-        giftMessage: this.giftMessage || undefined,
-      })
-      .subscribe({
-        next: (res) => {
-          this.guestPlacing = false;
-          this.guestDoneId = res.data._id;
-          this._guestCart.clear();
-          this.rowsList = [];
-          this.quote = null;
-          this.appliedCode = "";
-          this._cdr.detectChanges();
-        },
-        error: (err) => {
-          this.guestPlacing = false;
-          this.guestError =
-            err.error?.error || "could not place the order, try again";
-          if (err.error?.data?.currentTotal !== undefined) {
-            this.guestError =
-              "The total changed to " +
-              err.error.data.currentTotal +
-              ". Check the cart, then place the order again.";
-          }
-          this.loadCart();
-        },
-      });
   }
 
   get shippingFree() {
@@ -697,117 +458,8 @@ export class Cart implements OnInit {
         },
       });
     } else {
-      this.loadGuestCart(done);
+      this.goLogin();
     }
-  }
-
-  loadGuestCart(done?: () => void) {
-    const items = this._guestCart.getItems();
-    if (items.length == 0) {
-      this.rowsList = [];
-      this.cartState = "ready";
-      this._cdr.detectChanges();
-      if (done) {
-        done();
-      }
-      return;
-    }
-    this._productService
-      .getAllProducts("ids=" + items.map((i) => i.productId).join(","))
-      .subscribe({
-        next: (res) => {
-          const rows: ICartRow[] = [];
-          this.hasPriceChanges = false;
-          for (const item of items) {
-            const myProduct = res.data.find((p) => p._id == item.productId);
-            if (!myProduct) {
-              rows.push({
-                productId: item.productId,
-                variantId: item.variantId || "",
-                size: item.size || "",
-                color: item.color || "",
-                variantLabel: [item.size, item.color]
-                  .filter(Boolean)
-                  .join(" / "),
-                name: "Product not available anymore",
-                slug: "",
-                imgURL: "",
-                quantity: item.quantity,
-                priceWhenAdded: item.price,
-                currentPrice: item.price,
-                isPriceChanged: false,
-                priceChange: null,
-                isUnavailable: true,
-              });
-              continue;
-            }
-            const isPriceChanged = myProduct.price != item.price;
-            if (isPriceChanged) {
-              this.hasPriceChanges = true;
-            }
-            const variant = (myProduct.variants || []).find(
-              (row) => row._id == (item.variantId || ""),
-            );
-            const lostVariant = !!myProduct.hasVariants && !variant;
-            const left = myProduct.hasVariants
-              ? variant
-                ? Number(variant.stock || 0)
-                : 0
-              : Number.POSITIVE_INFINITY;
-            rows.push({
-              productId: item.productId,
-              variantId: item.variantId || "",
-              size: variant ? variant.size : item.size || "",
-              color: variant ? variant.color : item.color || "",
-              variantLabel: variant
-                ? [variant.size, variant.color].filter(Boolean).join(" / ")
-                : [item.size, item.color].filter(Boolean).join(" / "),
-              name: myProduct.name,
-              slug: myProduct.slug,
-              imgURL: myProduct.imgURL,
-              weight: Number(myProduct.weight || 0),
-              quantity: item.quantity,
-              priceWhenAdded: item.price,
-              currentPrice: myProduct.price,
-              isPriceChanged,
-              priceChange: isPriceChanged
-                ? myProduct.price > item.price
-                  ? "up"
-                  : "down"
-                : null,
-              isUnavailable: !myProduct.isAvailable || lostVariant || left <= 0,
-              reason: !myProduct.isAvailable
-                ? myProduct.outOfStock
-                  ? "stock"
-                  : "hidden"
-                : lostVariant
-                  ? "variant"
-                  : left <= 0
-                    ? "stock"
-                    : null,
-              stockLeft: left > 0 && left <= 3 ? left : null,
-              overStock:
-                myProduct.isAvailable && !lostVariant && item.quantity > left,
-            });
-          }
-          this.rowsList = rows;
-          this.cartState = "ready";
-          this._cdr.detectChanges();
-          if (done) {
-            done();
-          }
-        },
-        error: (err) => {
-          this.failLoad(
-            err.error?.error ||
-              "could not load the products of your cart. The pieces are still saved in this browser. Try again in a moment.",
-          );
-          this._cdr.detectChanges();
-          if (done) {
-            done();
-          }
-        },
-      });
   }
 
   changeQuantity(row: ICartRow, event: Event) {
@@ -831,8 +483,7 @@ export class Cart implements OnInit {
         },
       });
     } else {
-      this._guestCart.setQuantity(row.productId, quantity, row.variantId);
-      this.loadCart(() => this.restoreQuantity(input, key, row.quantity));
+      this.goLogin();
     }
   }
 
@@ -855,8 +506,7 @@ export class Cart implements OnInit {
         },
       });
     } else {
-      this._guestCart.setPrice(row.productId, row.currentPrice, row.variantId);
-      this.loadCart();
+      this.goLogin();
     }
   }
 
@@ -923,8 +573,7 @@ export class Cart implements OnInit {
         },
       });
     } else {
-      this._guestCart.deleteItem(row.productId, row.variantId);
-      this.loadCart();
+      this.goLogin();
     }
   }
 

@@ -55,7 +55,7 @@ export class Header implements OnInit, OnDestroy {
   private _content = inject(ContentService);
   private _categories = inject(CategoryService);
   private _guestCart = inject(GuestCartService);
-  private _router = inject(Router);
+  readonly router = inject(Router);
   private _cdr = inject(ChangeDetectorRef);
   private subscriptions = new Subscription();
 
@@ -84,7 +84,7 @@ export class Header implements OnInit, OnDestroy {
       }),
     );
     this.subscriptions.add(
-      this._router.events
+      this.router.events
         .pipe(filter((e) => e instanceof NavigationEnd))
         .subscribe(() => {
           this.menuOpen = false;

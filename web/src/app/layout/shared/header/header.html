@@ -155,7 +155,10 @@
             {{ 'Logout' | t }}
           </button>
           } @else{
-          <a routerLink="/login" class="btn btn-sm btn-outline-secondary"
+          <a
+            [routerLink]="['/login']"
+            [queryParams]="{ returnUrl: router.url }"
+            class="btn btn-sm btn-outline-secondary"
             >{{ 'Login' | t }}</a
           >
           <a routerLink="/signup" class="btn btn-sm btn-primary"

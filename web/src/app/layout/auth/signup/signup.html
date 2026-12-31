@@ -36,13 +36,13 @@
       <label class="form-label" for="signup-password"
         >{{ 'Password' | t }}</label
       >
-      <input
-        id="signup-password"
-        class="form-control mb-2"
-        type="password"
+      <app-password-field
+        class="mb-2"
+        inputId="signup-password"
         formControlName="password"
-        [attr.placeholder]="'Password' | t"
-        [attr.aria-label]="'Password' | t"
+        autocomplete="new-password"
+        [placeholder]="'Password' | t"
+        [ariaLabel]="'Password' | t"
       />
       <div class="form-text mb-2">
         {{ 'At least 8 characters, with a number, an uppercase letter, a

@@ -24,7 +24,7 @@
   </div>
   } @if(!auth.isLoggedIn){
   <p>
-    {{ 'Please' | t }} <a routerLink="/login">{{ 'login' | t }}</a>
+    {{ 'Please' | t }} <a [routerLink]="['/login']" [queryParams]="{ returnUrl: '/contact' }">{{ 'login' | t }}</a>
     {{ 'to send a message.' | t }}
   </p>
   } @else if(auth.isAdmin){

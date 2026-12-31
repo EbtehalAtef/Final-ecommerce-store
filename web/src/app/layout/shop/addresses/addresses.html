@@ -14,7 +14,7 @@
   </div>
   <div class="page-head"><h1>{{ 'My Addresses' | t }}</h1></div>
   @if(!auth.isLoggedIn){
-  <p>{{ 'Please' | t }} <a routerLink="/login">{{ 'login' | t }}</a>.</p>
+  <p>{{ 'Please' | t }} <a [routerLink]="['/login']" [queryParams]="{ returnUrl: '/addresses' }">{{ 'login' | t }}</a>.</p>
   } @else{ @for(a of addressesList; track a._id){
   <div class="panel mb-2">
     <strong>{{a.label}}</strong> @if(a.isDefault){

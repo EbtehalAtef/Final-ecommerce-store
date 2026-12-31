@@ -9,9 +9,10 @@ import { RouterLink } from "@angular/router";
 import { PasswordValidators } from "../../../core/validators/password.validator";
 import { AuthService } from "../../../core/services/auth-service";
 import { TPipe } from "../../../core/i18n/t.pipe";
+import { PasswordField } from "../../shared/password-field/password-field";
 
 @Component({
-  imports: [TPipe, ReactiveFormsModule, RouterLink],
+  imports: [TPipe, ReactiveFormsModule, RouterLink, PasswordField],
   selector: "app-signup",
   templateUrl: "./signup.html",
 })

@@ -351,6 +351,8 @@ export const DICTIONARY: Record<string, Entry> = {
   },
   Email: { ar: "البريد الإلكتروني" },
   Password: { ar: "كلمة السر" },
+  "Show password": { ar: "اعرض كلمة السر" },
+  "Hide password": { ar: "اخفي كلمة السر" },
   "Logging in...": { ar: "بنسجّل الدخول..." },
   "Forgot password?": { ar: "نسيت كلمة السر؟" },
   "No account?": { ar: "معندكش حساب؟" },

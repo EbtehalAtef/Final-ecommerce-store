@@ -30,13 +30,13 @@
       <label class="form-label" for="login-password"
         >{{ 'Password' | t }}</label
       >
-      <input
-        id="login-password"
-        class="form-control mb-2"
-        type="password"
+      <app-password-field
+        class="mb-2"
+        inputId="login-password"
         formControlName="password"
-        [attr.placeholder]="'Password' | t"
-        [attr.aria-label]="'Password' | t"
+        autocomplete="current-password"
+        [placeholder]="'Password' | t"
+        [ariaLabel]="'Password' | t"
       />
       <button class="btn btn-primary" type="submit" [disabled]="sending">
         {{ (sending ? 'Logging in...' : 'Login') | t }}

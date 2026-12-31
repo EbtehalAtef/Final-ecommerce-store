@@ -11,9 +11,10 @@ import { AuthService } from "../../../core/services/auth-service";
 import { GuestCartService } from "../../../core/services/guest-cart-service";
 import { ShopService } from "../../../core/services/shop-service";
 import { TPipe } from "../../../core/i18n/t.pipe";
+import { PasswordField } from "../../shared/password-field/password-field";
 
 @Component({
-  imports: [TPipe, ReactiveFormsModule, RouterLink],
+  imports: [TPipe, ReactiveFormsModule, RouterLink, PasswordField],
   selector: "app-login",
   templateUrl: "./login.html",
 })

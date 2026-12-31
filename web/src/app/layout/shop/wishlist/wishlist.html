@@ -15,7 +15,7 @@
   <div class="page-head"><h1>{{ 'My Wishlist' | t }}</h1></div>
   @if(!auth.isLoggedIn){
   <p>
-    {{ 'Please' | t }} <a routerLink="/login">{{ 'login' | t }}</a>
+    {{ 'Please' | t }} <a [routerLink]="['/login']" [queryParams]="{ returnUrl: '/wishlist' }">{{ 'login' | t }}</a>
     {{ 'to see your wishlist.' | t }}
   </p>
   } @else{ @if(message){
