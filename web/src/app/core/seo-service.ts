@@ -3,7 +3,7 @@ import { NavigationEnd, NavigationStart, Router } from "@angular/router";
 import { filter } from "rxjs";
 import { ContentService } from "./services/content-service";
 import { I18nService, LANG_EVENT } from "./i18n/i18n.service";
-import { DICTIONARY } from "./i18n/dictionary";
+import { composeTitle } from "./title-format";
 
 export interface IPageSeo {
   title: string;
@@ -99,49 +99,22 @@ export class SeoService {
     this._content.getStoreData().subscribe({
       next: (store) => {
         this._brand = (store && store.storeName) || "Moda Store";
-        this.applyTitle();
+        // only re-title when a page has set its own title; the route title
+        // belongs to the title strategy
+        if (this._label) {
+          this.applyTitle();
+        }
       },
     });
   }
 
   /** "Products - Admin" becomes "Products — Moda Store Admin", in the page language. */
   private compose(raw: string): string {
-    let label = (raw || "").trim();
-    const brandNow = this._brand;
-    for (const tail of [" — " + brandNow + " Admin", " — " + brandNow]) {
-      if (label.endsWith(tail)) {
-        label = label.slice(0, -tail.length).trim();
-      }
-    }
-    let admin = false;
-    if (label.endsWith(" - Admin")) {
-      admin = true;
-      label = label.slice(0, -8).trim();
-    } else if (label.endsWith(" - Store")) {
-      label = label.slice(0, -8).trim();
-    }
-    if (!label) {
-      label = "Home";
-    }
-    if (this._i18n.lang() == "ar") {
-      const entry = DICTIONARY[label];
-      if (entry && entry.ar) {
-        label = entry.ar;
-      }
-    }
-    return admin ? label + " — " + this._brand + " Admin" : label + " — " + this._brand;
+    return composeTitle(raw, this._brand, this._i18n.lang());
   }
 
   private applyTitle() {
     this._document.title = this.compose(this._label);
-  }
-
-  /** Called by the title strategy for every route. */
-  useRouteTitle(raw: string) {
-    this._label = raw;
-    this.applyTitle();
-    this.setMeta("property", "og:title", this._document.title);
-    this.setMeta("name", "twitter:title", this._document.title);
   }
 
   private removeMeta(attribute: "name" | "property", key: string) {
